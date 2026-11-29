@@ -162,6 +162,10 @@
                         librarySwitchBtn.focus();
                     }
                 });
+
+                window.addEventListener('scroll', closeLibraryMenu, { passive: true });
+                window.addEventListener('wheel', closeLibraryMenu, { passive: true });
+                window.addEventListener('touchmove', closeLibraryMenu, { passive: true });
             }
 
             function resetBottomSpace() {
@@ -386,7 +390,7 @@
             });
 
             function getSelectedCategory() {
-                var selected = control.querySelector('input[name="author"]:checked');
+                var selected = control.querySelector('input[name="library-category"]:checked');
                 return selected ? selected.value : '全部';
             }
 
@@ -1237,7 +1241,6 @@
 
                 control.hidden = false;
                 authorSelectWrap.hidden = false;
-                control.classList.toggle('segmented-control--compact', CATEGORIES.length > 6);
 
                 slider = document.createElement('span');
                 slider.className = 'slider';

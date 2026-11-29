@@ -496,7 +496,7 @@
     }
 
     .appearance-hint {
-        margin-left: 0;
+        margin-left: auto;
         color: #9a9082;
         font-size: 14px;
         font-weight: 400;
@@ -1366,10 +1366,6 @@
         display: none !important;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-list="open"]) .nav-links {
-        display: none !important;
-    }
-
     html[data-nav-position="bottom"] .bottom-text-nav {
         display: flex;
         order: 1;
@@ -1425,8 +1421,8 @@
         outline: none;
     }
 
-    /* 三横线打开与顶栏模式相同的纵向导航列表 */
-    html[data-nav-position="bottom"][data-bottom-list="open"] .nav-links {
+    /* 与顶栏模式相同的全屏导航列表，动画改为自下而上 */
+    html[data-nav-position="bottom"] .nav-links {
         position: absolute;
         top: auto;
         bottom: 100%;
@@ -1438,16 +1434,30 @@
         align-items: stretch;
         gap: 0;
         width: 100%;
-        height: auto;
-        max-height: min(72vh, 640px);
+        height: calc(100vh - 56px);
+        height: calc(100dvh - 56px);
         margin: 0;
         padding: 8px 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         background: #fbfaf7;
         border-top: 1px solid rgba(0, 0, 0, 0.06);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.08);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(100%);
+        transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+    }
+
+    @media (min-width: 1100px) {
+        html[data-nav-position="bottom"] .nav-links {
+            height: calc(100vh - 64px);
+            height: calc(100dvh - 64px);
+        }
+    }
+
+    html[data-nav-position="bottom"][data-bottom-list="open"] .nav-links {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
@@ -1470,11 +1480,11 @@
         justify-content: flex-start;
         width: 100%;
         height: auto;
-        padding: 14px 1.5rem;
+        padding: 15px 1.5rem;
         gap: 13px;
         border-radius: 0;
         border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 600;
         color: #222;
     }

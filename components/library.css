@@ -372,11 +372,6 @@
             display: none !important;
         }
 
-        .segmented-control.segmented-control--compact label {
-            padding: 10px 17px;
-            font-size: 0.97rem;
-        }
-
         .segmented-control input {
             display: none;
         }
