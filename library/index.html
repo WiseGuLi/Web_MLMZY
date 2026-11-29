@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛经典文库 | 马列毛主义学习站</title>
-    <link rel="stylesheet" href="/components/library.css?v=5" />
+    <link rel="stylesheet" href="/components/library.css?v=6" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=5"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=1" />
@@ -116,7 +116,7 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=53')
+        fetch('/components/nav.html?v=54')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
@@ -132,8 +132,8 @@
     </script>
 
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
-    <script src="/components/library.js?v=5"></script>
+    <script src="/components/library.js?v=6"></script>
 
-    <script src="/components/nav.js?v=28"></script>
+    <script src="/components/nav.js?v=29"></script>
 </body>
 </html>

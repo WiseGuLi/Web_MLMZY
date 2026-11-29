@@ -20,6 +20,10 @@ var navCloseSuppressUntil = 0;
         return window.matchMedia('(min-width: 1100px)').matches;
     }
 
+    function isBottomListOpen() {
+        return document.documentElement.getAttribute('data-bottom-list') === 'open';
+    }
+
     var wideQuery = window.matchMedia('(min-width: 1100px)');
     var lastMode = wideQuery.matches ? 'wide' : 'narrow';
 
@@ -57,16 +61,19 @@ var navCloseSuppressUntil = 0;
     });
 
     window.addEventListener('scroll', function () {
+        if (isBottomListOpen()) return;
         /* 切换字体可能引起页面轻微回流滚动，此时不要关闭已经打开的外观菜单。 */
         if (navCloseSuppressUntil && Date.now() < navCloseSuppressUntil) return;
         if (isWideScreen()) closeMore();
     }, { passive: true });
 
     window.addEventListener('wheel', function () {
+        if (isBottomListOpen()) return;
         if (isWideScreen()) closeMore();
     }, { passive: true });
 
     window.addEventListener('touchmove', function () {
+        if (isBottomListOpen()) return;
         if (isWideScreen()) closeMore();
     }, { passive: true });
 

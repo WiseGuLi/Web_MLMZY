@@ -1443,6 +1443,7 @@
         padding: 8px 0 max(8px, env(safe-area-inset-bottom));
         overflow-y: auto;
         overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         background: #fbfaf7;
         border-top: 1px solid rgba(0, 0, 0, 0.06);
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
@@ -1457,6 +1458,18 @@
         html[data-nav-position="bottom"] .nav-links {
             height: calc(100vh - 64px);
             height: calc(100dvh - 64px);
+        }
+    }
+
+    /* 宽屏下把导航项收成居中一列，避免图标与箭头被拉得太开 */
+    @media (min-width: 901px) {
+        html[data-nav-position="bottom"] .nav-links {
+            align-items: center;
+        }
+
+        html[data-nav-position="bottom"] .nav-links > li {
+            width: 100%;
+            max-width: 720px;
         }
     }
 
@@ -1480,6 +1493,7 @@
     html[data-nav-position="bottom"] .nav-more > details > summary {
         display: flex;
         align-items: center;
+        justify-content: flex-start;
         width: 100%;
         height: auto;
         padding: 15px 1.5rem;
