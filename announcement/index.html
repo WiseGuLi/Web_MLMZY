@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>公告 | 马列毛主义学习站</title>
+    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
+    <style>
+        :root {
+            --paper: #faf9f5;
+            --ink: #1d1b19;
+            --muted: #68625b;
+            --red: #9e1414;
+            --red-dark: #7c0d0d;
+            --line: #e2ddd2;
+            --card: #fffefb;
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        #nav-placeholder,
+        #footer-placeholder {
+            flex-shrink: 0;
+        }
+
+        .notice-page {
+            flex: 1;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: clamp(42px, 6vw, 72px) 1.5rem 80px;
+        }
+
+        .notice-kicker {
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            line-height: 1.5;
+        }
+
+        .notice-title {
+            margin-top: 6px;
+            font-family: var(--serif);
+            font-size: clamp(2.2rem, 4.6vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            line-height: 1.3;
+        }
+
+        .notice-intro {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .notice-status {
+            padding: 32px 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .notice-status[hidden] {
+            display: none;
+        }
+
+        .notice-section {
+            margin-top: 38px;
+        }
+
+        .notice-section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .notice-section-title {
+            font-family: var(--serif);
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .notice-section-count {
+            color: #8a8278;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .notice-latest {
+            margin-top: 18px;
+            padding: 24px 26px;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--red);
+            border-radius: 4px;
+            background: var(--card);
+            box-shadow: 0 8px 24px rgba(50, 43, 35, 0.05);
+        }
+
+        .notice-latest-label {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            background: rgba(158, 20, 20, 0.08);
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .notice-latest-date {
+            margin-left: 9px;
+            color: #8a8278;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .notice-latest-content {
+            margin-top: 12px;
+            color: #3d3934;
+            font-family: var(--serif);
+            font-size: 17px;
+            line-height: 2;
+            white-space: pre-line;
+        }
+
+        .notice-history {
+            margin-top: 14px;
+            list-style: none;
+            border-top: 1px solid var(--line);
+        }
+
+        .notice-item {
+            padding: 20px 2px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .notice-item-date {
+            display: block;
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .notice-item-content {
+            margin-top: 6px;
+            color: #47423b;
+            font-size: 16px;
+            line-height: 1.95;
+            white-space: pre-line;
+        }
+
+        .notice-empty {
+            padding: 26px 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .notice-empty[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .notice-page {
+                padding: 32px 1.25rem 60px;
+            }
+
+            .notice-latest {
+                padding: 20px 18px;
+            }
+
+            .notice-latest-content {
+                font-size: 16px;
+            }
+
+            .notice-item {
+                padding: 17px 0;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/components/loading.css?v=4" />
+    <script src="/components/site-font.js?v=5"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=1" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="notice-page">
+        <header>
+            <p class="notice-kicker">网站公告</p>
+            <h1 class="notice-title">公告</h1>
+            <p class="notice-intro">本站的重要通知与更新说明。</p>
+        </header>
+
+        <p class="notice-status is-loading" id="noticeStatus" role="status">正在加载公告…</p>
+
+        <section class="notice-section" id="latestSection" hidden>
+            <div class="notice-section-head">
+                <h2 class="notice-section-title">最新公告</h2>
+            </div>
+            <div class="notice-latest">
+                <span class="notice-latest-label">最新</span>
+                <span class="notice-latest-date" id="latestDate"></span>
+                <p class="notice-latest-content" id="latestContent"></p>
+            </div>
+        </section>
+
+        <section class="notice-section" id="historySection" hidden>
+            <div class="notice-section-head">
+                <h2 class="notice-section-title">历史公告</h2>
+                <span class="notice-section-count" id="historyCount"></span>
+            </div>
+            <ul class="notice-history" id="historyList"></ul>
+            <p class="notice-empty" id="historyEmpty" hidden>暂无历史公告。</p>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=48')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=11')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
+    </script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var status = document.getElementById('noticeStatus');
+            var latestSection = document.getElementById('latestSection');
+            var latestDate = document.getElementById('latestDate');
+            var latestContent = document.getElementById('latestContent');
+            var historySection = document.getElementById('historySection');
+            var historyList = document.getElementById('historyList');
+            var historyCount = document.getElementById('historyCount');
+            var historyEmpty = document.getElementById('historyEmpty');
+
+            function parseCsv(text) {
+                var input = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+                var rows = [];
+                var row = [];
+                var field = '';
+                var inQuotes = false;
+
+                for (var i = 0; i < input.length; i++) {
+                    var ch = input.charAt(i);
+                    if (inQuotes) {
+                        if (ch === '"') {
+                            if (input.charAt(i + 1) === '"') {
+                                field += '"';
+                                i++;
+                            } else {
+                                inQuotes = false;
+                            }
+                        } else {
+                            field += ch;
+                        }
+                    } else if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        row.push(field);
+                        field = '';
+                    } else if (ch === '\n') {
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += ch;
+                    }
+                }
+
+                if (field.length || row.length) {
+                    row.push(field);
+                    rows.push(row);
+                }
+
+                return rows.filter(function (cells) {
+                    return cells.some(function (cell) { return String(cell).trim() !== ''; });
+                });
+            }
+
+            function parseDate(value) {
+                var match = String(value || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+                if (!match) return 0;
+                return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            }
+
+            function cleanContent(value) {
+                return String(value || '')
+                    .replace(/\\r\\n/g, '\n')
+                    .replace(/\\n/g, '\n')
+                    .replace(/\r\n?/g, '\n')
+                    .trim();
+            }
+
+            function render(notices) {
+                if (!notices.length) {
+                    status.hidden = false;
+                    status.textContent = '暂无公告。';
+                    return;
+                }
+
+                status.hidden = true;
+                latestSection.hidden = false;
+
+                var latest = notices[0];
+                latestDate.textContent = latest.date;
+                latestContent.textContent = latest.content;
+
+                var history = notices.slice(1);
+                historySection.hidden = false;
+                historyCount.textContent = history.length ? '共 ' + history.length + ' 条' : '';
+
+                if (!history.length) {
+                    historyEmpty.hidden = false;
+                    return;
+                }
+
+                historyEmpty.hidden = true;
+                history.forEach(function (notice) {
+                    var item = document.createElement('li');
+                    item.className = 'notice-item';
+
+                    var date = document.createElement('span');
+                    date.className = 'notice-item-date';
+                    date.textContent = notice.date;
+
+                    var content = document.createElement('p');
+                    content.className = 'notice-item-content';
+                    content.textContent = notice.content;
+
+                    item.appendChild(date);
+                    item.appendChild(content);
+                    historyList.appendChild(item);
+                });
+            }
+
+            fetch('/data/公告.csv?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                })
+                .then(function (text) {
+                    var rows = parseCsv(text);
+                    if (rows.length < 2) {
+                        render([]);
+                        return;
+                    }
+
+                    var headers = rows[0].map(function (cell) { return cell.trim(); });
+                    var dateIndex = headers.indexOf('日期');
+                    var contentIndex = headers.indexOf('公告内容');
+                    if (dateIndex === -1 || contentIndex === -1) {
+                        throw new Error('公告 CSV 缺少“日期”或“公告内容”列');
+                    }
+
+                    var notices = rows.slice(1).map(function (cells, index) {
+                        var date = String(cells[dateIndex] || '').trim();
+                        var content = cleanContent(cells[contentIndex]);
+                        if (!date || !content) return null;
+                        return {
+                            date: date,
+                            content: content,
+                            time: parseDate(date),
+                            order: index
+                        };
+                    }).filter(Boolean);
+
+                    notices.sort(function (a, b) {
+                        return (b.time - a.time) || (a.order - b.order);
+                    });
+
+                    render(notices);
+                })
+                .catch(function (error) {
+                    console.warn('公告加载失败:', error);
+                    status.hidden = false;
+                    status.textContent = '公告加载失败，请尝试刷新网页。';
+                });
+        })();
+    </script>
+
+    <script src="/components/nav.js?v=25"></script>
+</body>
+</html>

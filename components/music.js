@@ -189,12 +189,7 @@
             title.className = 'music-title';
             title.textContent = song.title;
 
-            var meta = document.createElement('span');
-            meta.className = 'music-meta';
-            meta.textContent = '革命文艺 · 音乐';
-
             info.appendChild(title);
-            info.appendChild(meta);
 
             var lyricsButton = document.createElement('button');
             lyricsButton.type = 'button';

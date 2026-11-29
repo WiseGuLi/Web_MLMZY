@@ -52,7 +52,6 @@
         }
 
         .library-head {
-            position: relative;
             text-align: center;
             margin-bottom: 1.35rem;
         }
@@ -64,75 +63,66 @@
             gap: 12px;
         }
 
-        /* 宽屏时文库切换固定在页面右上角，不随标题位置移动 */
-        .library-source {
-            position: fixed;
-            top: 84px;
-            right: clamp(18px, 2.6vw, 40px);
-            z-index: 60;
-        }
-
-        .library-source::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            right: 12px;
-            width: 7px;
-            height: 7px;
-            border-right: 2px solid #6f675e;
-            border-bottom: 2px solid #6f675e;
-            transform: translateY(-65%) rotate(45deg);
-            pointer-events: none;
-        }
-
-        .library-source select {
-            max-width: 230px;
-            height: 38px;
-            padding: 0 34px 0 12px;
-            border: 1px solid var(--line);
-            border-radius: 3px;
-            background: var(--card);
-            color: var(--ink);
-            font-family: var(--sans);
-            font-size: 14px;
-            cursor: pointer;
-            appearance: none;
-            -webkit-appearance: none;
-        }
-
-        .library-source select:hover,
-        .library-source select:focus {
-            border-color: rgba(158, 20, 20, 0.45);
-            outline: none;
-        }
-
+        /* 宽屏时贴在页面右上角，随页面滚动，不固定在屏幕上 */
         .library-switch {
-            display: contents;
+            position: absolute;
+            top: 78px;
+            right: 16px;
+            z-index: 60;
+            display: inline-flex;
+            align-items: center;
         }
 
         .library-switch-btn {
-            display: none;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid rgba(158, 20, 20, 0.35);
+            height: 46px;
+            padding: 0 20px;
+            border: 1px solid var(--red);
             border-radius: 3px;
-            background: var(--card);
-            color: var(--red);
+            background: var(--red);
+            color: #fffaf2;
             font-family: var(--sans);
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 600;
             line-height: 1;
             white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(158, 20, 20, 0.2);
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .library-switch:hover .library-switch-btn {
+            background: var(--red-dark);
+            border-color: var(--red-dark);
+            box-shadow: 0 4px 14px rgba(158, 20, 20, 0.28);
+        }
+
+        /* 透明原生选择框覆盖在按钮上，点击直接打开浏览器选择框 */
+        .library-source {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+
+        .library-source select {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            border-radius: 3px;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .library-source select:focus-visible {
+            outline: 2px solid rgba(158, 20, 20, 0.4);
+            outline-offset: 2px;
         }
 
         @media (max-width: 900px) {
-            .library-head {
-                padding-top: 0;
-            }
-
             .library-title-row {
+                justify-content: space-between;
                 gap: 8px;
             }
 
@@ -143,40 +133,18 @@
 
             .library-switch {
                 position: relative;
+                top: auto;
+                right: auto;
                 display: inline-flex;
                 align-items: center;
                 flex: 0 0 auto;
             }
 
             .library-switch-btn {
-                display: inline-flex;
-            }
-
-            /* 透明原生选择框覆盖在按钮上，点击直接打开浏览器选择框 */
-            .library-source {
-                position: absolute;
-                inset: 0;
-                z-index: 2;
-            }
-
-            .library-source::after {
-                display: none;
-            }
-
-            .library-source select {
-                width: 100%;
-                height: 100%;
-                max-width: none;
-                padding: 0;
-                border: 0;
-                opacity: 0;
-                cursor: pointer;
-            }
-
-            .library-source select:focus-visible {
-                outline: 2px solid rgba(158, 20, 20, 0.4);
-                outline-offset: 2px;
-                border-radius: 3px;
+                height: 36px;
+                padding: 0 12px;
+                font-size: 14px;
+                box-shadow: none;
             }
         }
 
@@ -348,6 +316,16 @@
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
             margin-bottom: 1.2rem;
             user-select: none;
+        }
+
+        .segmented-control[hidden],
+        .author-select-wrap[hidden] {
+            display: none !important;
+        }
+
+        .segmented-control.segmented-control--compact label {
+            padding: 10px 17px;
+            font-size: 0.97rem;
         }
 
         .segmented-control input {
@@ -1369,16 +1347,16 @@
     <main class="library-container">
         <header class="library-head">
             <div class="library-title-row">
-                <h1 class="library-title">马列毛经典文库</h1>
+                <h1 class="library-title" id="libraryTitle">马列毛经典文库</h1>
                 <div class="library-switch">
                     <button class="library-switch-btn" type="button" aria-hidden="true" tabindex="-1">切换文库</button>
                     <div class="library-source">
                         <select id="librarySource" aria-label="切换文库">
                             <option value="classic" selected>马列毛经典文库</option>
-                            <option value="historical" disabled>历史书籍文库（锁定）</option>
-                            <option value="literature" disabled>文学类文库（锁定）</option>
-                            <option value="non-zh" disabled>非汉语文库（锁定）</option>
-                            <option value="other" disabled>其他文库（锁定）</option>
+                            <option value="historical">历史书籍文库</option>
+                            <option value="literature">文学类文库</option>
+                            <option value="non-zh">非汉语文库</option>
+                            <option value="other">其他文库</option>
                         </select>
                     </div>
                 </div>
@@ -1421,32 +1399,9 @@
             </div>
         </div>
 
-        <div class="segmented-control" id="segmentedControl">
-            <span class="slider" id="slider"></span>
+        <div class="segmented-control" id="segmentedControl" hidden></div>
 
-            <input type="radio" name="author" id="author-all" value="全部" checked>
-            <label for="author-all">全部</label>
-
-            <input type="radio" name="author" id="author-marx" value="马克思 &amp; 恩格斯">
-            <label for="author-marx">马克思 &amp; 恩格斯</label>
-
-            <input type="radio" name="author" id="author-lenin" value="列宁">
-            <label for="author-lenin">列宁</label>
-
-            <input type="radio" name="author" id="author-stalin" value="斯大林">
-            <label for="author-stalin">斯大林</label>
-
-            <input type="radio" name="author" id="author-mao" value="毛泽东">
-            <label for="author-mao">毛泽东</label>
-
-            <input type="radio" name="author" id="author-other" value="其他">
-            <label for="author-other">其他</label>
-
-            <input type="radio" name="author" id="author-collection" value="全集">
-            <label for="author-collection">全集</label>
-        </div>
-
-        <div class="author-select-wrap">
+        <div class="author-select-wrap" id="authorSelectWrap" hidden>
             <select class="author-select" id="authorSelect" aria-label="选择文库分类"></select>
         </div>
 
@@ -1477,7 +1432,7 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=47')
+        fetch('/components/nav.html?v=48')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
@@ -1492,40 +1447,66 @@
             .catch(error => console.error('页脚加载失败:', error));
     </script>
 
-    <!-- 文库：运行时读取 data/文库/文库.csv 与全集配置，不在源码中写死书籍数据 -->
+    <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
     <script>
         (function () {
             'use strict';
 
             var R2_BASE = 'https://files.mlmzy.org/';
-            /* 主文库和“全集”分开维护，全集不并入普通书籍列表。 */
-            var LIBRARY_CONFIG_URL = '/data/文库/文库.csv';
-            var COLLECTION_CONFIG_URL = '/data/文库/文库_全集.csv';
-            var MERGED_AUTHOR = '马克思 & 恩格斯';
-            var KNOWN_AUTHORS = ['马克思 & 恩格斯', '列宁', '斯大林', '毛泽东'];
-            var CATEGORY_PATHS = {
-                '马克思 & 恩格斯': '马克思&恩格斯',
-                '列宁': '列宁',
-                '斯大林': '斯大林',
-                '毛泽东': '毛泽东'
+            var LIBRARIES = {
+                classic: {
+                    title: '马列毛经典文库',
+                    config: '/data/文库/马列毛经典文库.csv',
+                    collections: '/data/文库/马列毛经典文库_全集.csv',
+                    dir: '马列毛经典文库',
+                    useCategory: true
+                },
+                historical: {
+                    title: '历史书籍文库',
+                    config: '/data/文库/历史书籍文库.csv',
+                    dir: '历史书籍文库',
+                    useCategory: true
+                },
+                literature: {
+                    title: '文学类文库',
+                    config: '/data/文库/文学类文库.csv',
+                    dir: '文学类文库',
+                    useCategory: false
+                },
+                'non-zh': {
+                    title: '非汉语文库',
+                    config: '/data/文库/非汉语文库.csv',
+                    dir: '非汉语文库',
+                    useCategory: true
+                },
+                other: {
+                    title: '其他文库',
+                    config: '/data/文库/其他文库.csv',
+                    dir: '其他文库',
+                    useCategory: true
+                }
             };
+            var libraryKey = new URLSearchParams(window.location.search).get('library') || 'classic';
+            if (!LIBRARIES[libraryKey]) libraryKey = 'classic';
+            var LIB = LIBRARIES[libraryKey];
+            var LIBRARY_CONFIG_URL = LIB.config;
+            var COLLECTION_CONFIG_URL = LIB.collections || '';
+            var MERGED_AUTHOR = '马克思 & 恩格斯';
             var CATEGORY_ORDER = [];
             var CATEGORIES = ['全部'];
 
-            var control = document.getElementById('segmentedControl');
-            var slider = document.getElementById('slider');
-            var radios = Array.prototype.slice.call(control.querySelectorAll('input[type="radio"]'));
-            var labels = Array.prototype.slice.call(control.querySelectorAll('label'));
+            document.title = LIB.title + ' | 马列毛主义学习站';
+            document.getElementById('libraryTitle').textContent = LIB.title;
 
-            CATEGORY_ORDER = radios.map(function (radio) {
-                return radio.value;
-            }).filter(function (value) {
-                return value !== '全部';
-            });
-            CATEGORIES = ['全部'].concat(CATEGORY_ORDER);
+            var control = document.getElementById('segmentedControl');
+            var slider = null;
+            var radios = [];
+            var labels = [];
 
             var authorSelect = document.getElementById('authorSelect');
+            var authorSelectWrap = document.getElementById('authorSelectWrap');
             var librarySource = document.getElementById('librarySource');
+            if (librarySource) librarySource.value = libraryKey;
             var statusBox = document.getElementById('libraryStatus');
             var bookList = document.getElementById('bookList');
             var searchInput = document.getElementById('librarySearch');
@@ -1782,7 +1763,7 @@
             }
 
             function updateSlider() {
-                if (!control.offsetParent) return;
+                if (!slider || !control.offsetParent) return;
 
                 /* 白色胶囊只覆盖当前分类标签，宽度跟随文字实时变化。 */
                 var index = 0;
@@ -1890,21 +1871,6 @@
                 return authors;
             }
 
-            function getCategoryForAuthor(author) {
-                if (author === '马克思' || author === '恩格斯' || author === MERGED_AUTHOR) {
-                    return MERGED_AUTHOR;
-                }
-                return KNOWN_AUTHORS.indexOf(author) !== -1 ? author : '其他';
-            }
-
-            function getDownloadPath(author) {
-                if (author === '马克思' || author === '恩格斯' || author === MERGED_AUTHOR) {
-                    return CATEGORY_PATHS[MERGED_AUTHOR];
-                }
-                /* 已知作者使用作者目录，其余作者统一归档到“其他”。 */
-                return CATEGORY_PATHS[author] || '其他';
-            }
-
             function stripBookMarks(value) {
                 var text = String(value == null ? '' : value).trim();
                 if (text.length >= 2 && text.charAt(0) === '《' && text.charAt(text.length - 1) === '》') {
@@ -1942,11 +1908,11 @@
                 var authors = normalizeAuthorList(splitList(cells[columns.authors]));
                 if (!authors.length) authors.push('佚名');
 
-                var categories = [];
-                authors.forEach(function (author) {
-                    var category = getCategoryForAuthor(author);
-                    if (categories.indexOf(category) === -1) categories.push(category);
-                });
+                /* 子分类只读取“分类”列，不再按作者归类。 */
+                var category = columns.category !== -1
+                    ? String(cells[columns.category] || '').trim()
+                    : '';
+                var categories = category ? [category] : [];
 
                 formats = formats.filter(function (format, index) {
                     return formats.indexOf(format) === index;
@@ -1963,6 +1929,7 @@
                     title: title,
                     authors: authors,
                     authorDisplay: authors.join('、'),
+                    category: category,
                     categories: categories,
                     formats: formats,
                     featured: /^(true|1|yes|是)$/i.test(featuredValue),
@@ -1983,26 +1950,15 @@
                 return name.slice(dot + 1).toLowerCase();
             }
 
-            function buildFileUrl(directory, fileName, format) {
-                return R2_BASE + ['文库', directory, fileName + format]
-                    .map(encodeURIComponent)
-                    .join('/');
-            }
-
-            function getDownloadDirectory(book, category) {
-                if (category === '其他') {
-                    return '其他';
-                }
-
-                if (category !== '全部' && category !== '全集' && KNOWN_AUTHORS.indexOf(category) !== -1) {
-                    return getDownloadPath(category);
-                }
-
-                return getDownloadPath(book.authors[0]);
+            function buildBookFileUrl(book, format) {
+                var parts = ['文库', LIB.dir];
+                if (LIB.useCategory && book.category) parts.push(book.category);
+                parts.push(book.fileName + format);
+                return R2_BASE + parts.map(encodeURIComponent).join('/');
             }
 
             function buildCollectionFileUrl(collectionName, fileName, format) {
-                return R2_BASE + ['文库', '全集', collectionName, fileName + format]
+                return R2_BASE + ['文库', LIB.dir, '全集', collectionName, fileName + format]
                     .map(encodeURIComponent)
                     .join('/');
             }
@@ -2220,11 +2176,10 @@
                 var actions = document.createElement('div');
                 actions.className = 'book-actions';
 
-                var downloadDirectory = getDownloadDirectory(book, category);
                 var files = book.formats.map(function (format) {
                     return {
                         format: format,
-                        url: buildFileUrl(downloadDirectory, book.fileName, format)
+                        url: buildBookFileUrl(book, format)
                     };
                 });
 
@@ -2494,13 +2449,17 @@
                     title: findColumn(headers, ['书名']),
                     authors: findColumn(headers, ['作者']),
                     formats: findColumn(headers, ['格式']),
+                    category: findColumn(headers, ['分类']),
                     featured: findColumn(headers, ['推荐']),
                     description: findColumn(headers, ['简介']),
                     quote: findColumn(headers, ['引用'])
                 };
 
+                /* “分类”列可以缺省（文学类文库暂时没有分类）。 */
                 Object.keys(columns).forEach(function (key) {
-                    if (columns[key] === -1) throw new Error('文库 CSV 缺少列：' + key);
+                    if (key !== 'category' && columns[key] === -1) {
+                        throw new Error('文库 CSV 缺少列：' + key);
+                    }
                 });
 
                 var books = rows.slice(1).map(function (cells, order) {
@@ -2587,6 +2546,71 @@
                 label.textContent = '总收录 ' + formatCount(totalBookCount) + ' 本 · 当前分类 ' + formatCount(categoryCount) + ' 本';
             }
 
+            /* 子分类完全来自 CSV 的“分类”列；全集作为经典文库的额外分类。 */
+            function buildCategories() {
+                var seen = Object.create(null);
+                var categoryNames = [];
+
+                books.forEach(function (book) {
+                    if (!book.category || seen[book.category]) return;
+                    seen[book.category] = true;
+                    categoryNames.push(book.category);
+                });
+
+                CATEGORIES = ['全部'].concat(categoryNames);
+                if (collections.length) CATEGORIES.push('全集');
+                CATEGORY_ORDER = CATEGORIES.slice(1);
+
+                control.innerHTML = '';
+                authorSelect.innerHTML = '';
+
+                if (CATEGORIES.length <= 1) {
+                    control.hidden = true;
+                    authorSelectWrap.hidden = true;
+                    radios = [];
+                    labels = [];
+                    slider = null;
+                    return;
+                }
+
+                control.hidden = false;
+                authorSelectWrap.hidden = false;
+                control.classList.toggle('segmented-control--compact', CATEGORIES.length > 6);
+
+                slider = document.createElement('span');
+                slider.className = 'slider';
+                slider.id = 'slider';
+                control.appendChild(slider);
+
+                radios = [];
+                labels = [];
+
+                CATEGORIES.forEach(function (category, index) {
+                    var input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'library-category';
+                    input.id = 'library-category-' + index;
+                    input.value = category;
+                    input.checked = index === 0;
+
+                    var label = document.createElement('label');
+                    label.setAttribute('for', input.id);
+                    label.textContent = category;
+
+                    control.appendChild(input);
+                    control.appendChild(label);
+                    radios.push(input);
+                    labels.push(label);
+
+                    var option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    authorSelect.appendChild(option);
+                });
+
+                window.requestAnimationFrame(updateSlider);
+            }
+
             async function loadBooks() {
                 /* 两个 CSV 并行加载；全集为空或缺失时不影响主文库。 */
                 statusBox.hidden = false;
@@ -2596,23 +2620,30 @@
                 bookList.innerHTML = '';
 
                 try {
-                    var results = await Promise.all([
-                        fetchLibraryBooks(LIBRARY_CONFIG_URL),
-                        fetchCollections(COLLECTION_CONFIG_URL).catch(function (error) {
+                    var requests = [fetchLibraryBooks(LIBRARY_CONFIG_URL)];
+                    if (COLLECTION_CONFIG_URL) {
+                        requests.push(fetchCollections(COLLECTION_CONFIG_URL).catch(function (error) {
                             console.warn('全集配置加载失败:', error);
                             return { collections: [], rowCount: 0 };
-                        })
-                    ]);
+                        }));
+                    } else {
+                        requests.push(Promise.resolve({ collections: [], rowCount: 0 }));
+                    }
+
+                    var results = await Promise.all(requests);
 
                     books = results[0].books;
                     collections = results[1].collections;
-                    totalBookCount = results[0].rowCount + results[1].rowCount;
+                    totalBookCount = results[0].rowCount + (COLLECTION_CONFIG_URL ? results[1].rowCount : 0);
+
+                    buildCategories();
 
                     if (!initialSelectionDone) {
                         selectFirstAvailableCategory();
                         initialSelectionDone = true;
                     }
 
+                    syncCategorySelect();
                     renderBooks();
                 } catch (error) {
                     console.error('文库配置加载失败:', error);
@@ -2624,12 +2655,11 @@
                 }
             }
 
-            radios.forEach(function (radio) {
-                radio.addEventListener('change', function () {
-                    updateSlider();
-                    syncCategorySelect();
-                    renderBooks();
-                });
+            control.addEventListener('change', function (event) {
+                if (!event.target.matches('input[name="library-category"]')) return;
+                updateSlider();
+                syncCategorySelect();
+                renderBooks();
             });
 
             authorSelect.addEventListener('change', function () {
@@ -2645,7 +2675,11 @@
 
             if (librarySource) {
                 librarySource.addEventListener('change', function () {
-                    if (librarySource.value !== 'classic') librarySource.value = 'classic';
+                    var key = librarySource.value;
+                    if (!LIBRARIES[key] || key === libraryKey) return;
+                    window.location.href = key === 'classic'
+                        ? '/library/'
+                        : '/library/?library=' + encodeURIComponent(key);
                 });
             }
 
@@ -2749,6 +2783,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=24"></script>
+    <script src="/components/nav.js?v=25"></script>
 </body>
 </html>

@@ -399,3 +399,155 @@ var navCloseSuppressUntil = 0;
         if (window.matchMedia('(min-width: 1100px)').matches) closePanel();
     });
 })();
+
+/* 底栏模式：纯文字快捷栏，点击三横线展开完整导航。 */
+(function () {
+    'use strict';
+
+    var html = document.documentElement;
+    var button = null;
+    var navToggle = null;
+
+    function isExpanded() {
+        return html.getAttribute('data-bottom-expanded') === 'true';
+    }
+
+    function closeAppearancePanel() {
+        var menu = document.getElementById('mobileAppearanceMenu');
+        var trigger = document.querySelector('.nav-appearance-trigger');
+        if (menu) {
+            menu.hidden = true;
+            menu.classList.remove('is-open');
+        }
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function closeMoreMenus() {
+        var openMenus = document.querySelectorAll('.nav-more details[open]');
+        for (var i = 0; i < openMenus.length; i++) {
+            openMenus[i].open = false;
+        }
+    }
+
+    /* 只显示完整放得下的文字入口，避免半个字被裁切。 */
+    function fitBottomLinks() {
+        var nav = document.getElementById('bottomTextNav');
+        if (!nav || !nav.offsetParent) return;
+
+        var items = nav.querySelectorAll('a, button');
+        for (var i = 0; i < items.length; i++) {
+            items[i].style.display = '';
+        }
+
+        var available = nav.clientWidth;
+        var used = 0;
+        for (var j = 0; j < items.length; j++) {
+            var width = items[j].getBoundingClientRect().width;
+            var gap = j === 0 ? 0 : 2;
+            if (used + gap + width > available + 0.5) {
+                for (var k = j; k < items.length; k++) {
+                    items[k].style.display = 'none';
+                }
+                break;
+            }
+            used += gap + width;
+        }
+    }
+
+    function setExpanded(open, targetLabel) {
+        if (open) {
+            html.setAttribute('data-bottom-expanded', 'true');
+            if (button) {
+                button.setAttribute('aria-expanded', 'true');
+                button.setAttribute('aria-label', '收起完整导航');
+            }
+            if (navToggle) navToggle.checked = true;
+            closeAppearancePanel();
+            closeMoreMenus();
+
+            if (targetLabel) {
+                window.requestAnimationFrame(function () {
+                    var summaries = document.querySelectorAll('.nav-more > details > summary');
+                    for (var i = 0; i < summaries.length; i++) {
+                        var label = summaries[i].querySelector('.label');
+                        if (label && label.textContent.trim() === targetLabel) {
+                            var details = summaries[i].closest('details');
+                            if (details) details.open = true;
+                            break;
+                        }
+                    }
+                });
+            }
+        } else {
+            html.removeAttribute('data-bottom-expanded');
+            if (button) {
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-label', '展开完整导航');
+            }
+            if (navToggle && navToggle.checked) {
+                navToggle.checked = false;
+                navToggle.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            closeMoreMenus();
+            window.requestAnimationFrame(fitBottomLinks);
+        }
+    }
+
+    function bind() {
+        var nextButton = document.getElementById('bottomMenuBtn');
+        if (!nextButton) return;
+        if (nextButton === button) return;
+
+        button = nextButton;
+        navToggle = document.getElementById('nav-toggle');
+
+        button.addEventListener('click', function () {
+            setExpanded(!isExpanded());
+        });
+
+        var targets = document.querySelectorAll('[data-bottom-target]');
+        for (var i = 0; i < targets.length; i++) {
+            targets[i].addEventListener('click', function () {
+                setExpanded(true, this.getAttribute('data-bottom-target'));
+            });
+        }
+
+        window.requestAnimationFrame(fitBottomLinks);
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isExpanded()) setExpanded(false);
+    });
+
+    /* 切回顶栏模式时恢复默认状态 */
+    if (typeof window.MutationObserver === 'function') {
+        new window.MutationObserver(function () {
+            if (html.getAttribute('data-nav-position') !== 'bottom' && isExpanded()) {
+                setExpanded(false);
+            }
+            window.requestAnimationFrame(fitBottomLinks);
+        }).observe(html, { attributes: true, attributeFilter: ['data-nav-position'] });
+    }
+
+    window.addEventListener('resize', function () {
+        window.requestAnimationFrame(fitBottomLinks);
+    }, { passive: true });
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+            window.requestAnimationFrame(fitBottomLinks);
+        });
+    }
+
+    bind();
+    document.addEventListener('DOMContentLoaded', bind);
+    window.addEventListener('load', bind);
+
+    var placeholder = document.getElementById('nav-placeholder');
+    if (placeholder && typeof window.MutationObserver === 'function') {
+        new window.MutationObserver(bind).observe(placeholder, {
+            childList: true,
+            subtree: true
+        });
+    }
+})();
