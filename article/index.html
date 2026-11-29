@@ -109,6 +109,15 @@
             transition: opacity 0.16s ease, transform 0.26s ease, visibility 0s linear 0.26s;
         }
 
+        /* 底栏模式没有顶部导航，固定侧栏和按钮同步上移 */
+        html[data-nav-position="bottom"] .article-corner-toggle {
+            top: 8px;
+        }
+
+        html[data-nav-position="bottom"] .article-sidebar {
+            top: 58px;
+        }
+
         .sidebar-title {
             display: inline-block;
             padding-left: 13px;
@@ -959,7 +968,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=51')
+        fetch('/components/nav.html?v=53')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -984,6 +993,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=26"></script>
+    <script src="/components/nav.js?v=28"></script>
 </body>
 </html>

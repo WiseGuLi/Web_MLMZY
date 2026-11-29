@@ -116,7 +116,7 @@
             top: calc(100% + 7px);
             right: 0;
             z-index: 80;
-            width: 240px;
+            width: 200px;
             padding: 5px;
             border: 1px solid var(--line);
             border-radius: 5px;
@@ -204,6 +204,13 @@
             color: var(--ink);
             line-height: 1.3;
             letter-spacing: 0.08em;
+        }
+
+        /* 底栏模式没有顶部导航，切换按钮贴到页面右上角 */
+        @media (min-width: 901px) {
+            html[data-nav-position="bottom"] .library-switch {
+                top: 16px;
+            }
         }
 
         .library-subtitle {

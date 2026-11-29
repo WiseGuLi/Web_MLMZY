@@ -428,30 +428,6 @@ var navCloseSuppressUntil = 0;
         }
     }
 
-    /* 只显示完整放得下的文字入口，避免半个字被裁切。 */
-    function fitBottomLinks() {
-        var nav = document.getElementById('bottomTextNav');
-        if (!nav || !nav.offsetParent) return;
-
-        var items = nav.querySelectorAll('a');
-        for (var i = 0; i < items.length; i++) {
-            items[i].style.display = '';
-        }
-
-        var available = nav.clientWidth;
-        var used = 0;
-        for (var j = 0; j < items.length; j++) {
-            var width = items[j].getBoundingClientRect().width;
-            if (used + width > available + 0.5) {
-                for (var k = j; k < items.length; k++) {
-                    items[k].style.display = 'none';
-                }
-                break;
-            }
-            used += width;
-        }
-    }
-
     function setListOpen(open) {
         if (open) {
             html.setAttribute('data-bottom-list', 'open');
@@ -472,7 +448,6 @@ var navCloseSuppressUntil = 0;
                 button.setAttribute('aria-label', '展开导航列表');
             }
             closeMoreMenus();
-            window.requestAnimationFrame(fitBottomLinks);
         }
     }
 
@@ -485,8 +460,6 @@ var navCloseSuppressUntil = 0;
         button.addEventListener('click', function () {
             setListOpen(!isListOpen());
         });
-
-        window.requestAnimationFrame(fitBottomLinks);
     }
 
     document.addEventListener('keydown', function (event) {
@@ -502,18 +475,7 @@ var navCloseSuppressUntil = 0;
             if (html.getAttribute('data-nav-position') !== 'bottom' && isListOpen()) {
                 setListOpen(false);
             }
-            window.requestAnimationFrame(fitBottomLinks);
         }).observe(html, { attributes: true, attributeFilter: ['data-nav-position'] });
-    }
-
-    window.addEventListener('resize', function () {
-        window.requestAnimationFrame(fitBottomLinks);
-    }, { passive: true });
-
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () {
-            window.requestAnimationFrame(fitBottomLinks);
-        });
     }
 
     bind();
