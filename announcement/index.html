@@ -152,6 +152,16 @@
             white-space: pre-line;
         }
 
+        .notice-latest-title {
+            margin-top: 12px;
+            color: var(--red);
+            font-family: var(--serif);
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
         .notice-history {
             margin-top: 14px;
             list-style: none;
@@ -170,6 +180,16 @@
             font-weight: 600;
             line-height: 1.5;
             font-variant-numeric: tabular-nums;
+        }
+
+        .notice-item-title {
+            margin-top: 3px;
+            color: var(--ink);
+            font-family: var(--serif);
+            font-size: 1.14rem;
+            font-weight: 700;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
         }
 
         .notice-item-content {
@@ -232,6 +252,7 @@
             <div class="notice-latest">
                 <span class="notice-latest-label">最新</span>
                 <span class="notice-latest-date" id="latestDate"></span>
+                <h3 class="notice-latest-title" id="latestTitle"></h3>
                 <p class="notice-latest-content" id="latestContent"></p>
             </div>
         </section>
@@ -249,7 +270,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=48')
+        fetch('/components/nav.html?v=50')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
@@ -267,6 +288,7 @@
             var status = document.getElementById('noticeStatus');
             var latestSection = document.getElementById('latestSection');
             var latestDate = document.getElementById('latestDate');
+            var latestTitle = document.getElementById('latestTitle');
             var latestContent = document.getElementById('latestContent');
             var historySection = document.getElementById('historySection');
             var historyList = document.getElementById('historyList');
@@ -344,6 +366,7 @@
 
                 var latest = notices[0];
                 latestDate.textContent = latest.date;
+                latestTitle.textContent = latest.title;
                 latestContent.textContent = latest.content;
 
                 var history = notices.slice(1);
@@ -364,11 +387,16 @@
                     date.className = 'notice-item-date';
                     date.textContent = notice.date;
 
+                    var title = document.createElement('h3');
+                    title.className = 'notice-item-title';
+                    title.textContent = notice.title;
+
                     var content = document.createElement('p');
                     content.className = 'notice-item-content';
                     content.textContent = notice.content;
 
                     item.appendChild(date);
+                    item.appendChild(title);
                     item.appendChild(content);
                     historyList.appendChild(item);
                 });
@@ -388,17 +416,20 @@
 
                     var headers = rows[0].map(function (cell) { return cell.trim(); });
                     var dateIndex = headers.indexOf('日期');
+                    var titleIndex = headers.indexOf('公告标题');
                     var contentIndex = headers.indexOf('公告内容');
-                    if (dateIndex === -1 || contentIndex === -1) {
-                        throw new Error('公告 CSV 缺少“日期”或“公告内容”列');
+                    if (dateIndex === -1 || titleIndex === -1 || contentIndex === -1) {
+                        throw new Error('公告 CSV 缺少“日期”、“公告标题”或“公告内容”列');
                     }
 
                     var notices = rows.slice(1).map(function (cells, index) {
                         var date = String(cells[dateIndex] || '').trim();
+                        var title = String(cells[titleIndex] || '').trim();
                         var content = cleanContent(cells[contentIndex]);
-                        if (!date || !content) return null;
+                        if (!date || !title || !content) return null;
                         return {
                             date: date,
+                            title: title,
                             content: content,
                             time: parseDate(date),
                             order: index
@@ -419,6 +450,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=25"></script>
+    <script src="/components/nav.js?v=26"></script>
 </body>
 </html>

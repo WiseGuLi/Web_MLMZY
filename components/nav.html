@@ -1350,66 +1350,64 @@
         }
     }
 
-    /* ===== 底栏模式：类似手机 App 的纯文字快捷栏 ===== */
+    /* ===== 底栏模式：手机 App 式纯文字栏 ===== */
     html[data-nav-position="bottom"] .nav-toggle,
     html[data-nav-position="bottom"] .nav-toggle-input {
         display: none !important;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .top-bar {
-        height: 56px;
-        padding: 0 12px;
-        gap: 6px;
+    html[data-nav-position="bottom"] .top-bar {
+        padding: 0 8px;
+        gap: 2px;
         justify-content: flex-start;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .site-title {
+    html[data-nav-position="bottom"] .site-title {
         display: none !important;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .nav-links {
+    html[data-nav-position="bottom"]:not([data-bottom-list="open"]) .nav-links {
         display: none !important;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .bottom-text-nav {
+    html[data-nav-position="bottom"] .bottom-text-nav {
         display: flex;
         order: 1;
-        align-items: center;
+        align-items: stretch;
+        align-self: stretch;
         flex: 1 1 auto;
-        gap: 2px;
+        gap: 0;
         min-width: 0;
         overflow: hidden;
         white-space: nowrap;
     }
 
-    html[data-nav-position="bottom"] .bottom-text-nav a,
-    html[data-nav-position="bottom"] .bottom-text-nav button {
+    html[data-nav-position="bottom"] .bottom-text-nav a {
+        display: flex;
+        align-items: center;
         flex: 0 0 auto;
-        padding: 6px 8px;
+        height: 100%;
+        padding: 0 9px;
         border: 0;
-        border-radius: 6px;
         background: transparent;
         color: #222;
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 500;
         line-height: 1.4;
         text-decoration: none;
         white-space: nowrap;
-        cursor: pointer;
         transition: background 0.15s ease, color 0.15s ease;
     }
 
     html[data-nav-position="bottom"] .bottom-text-nav a:hover,
-    html[data-nav-position="bottom"] .bottom-text-nav a:focus-visible,
-    html[data-nav-position="bottom"] .bottom-text-nav button:hover,
-    html[data-nav-position="bottom"] .bottom-text-nav button:focus-visible {
+    html[data-nav-position="bottom"] .bottom-text-nav a:focus-visible {
         background: rgba(255, 0, 0, 0.08);
         color: #cc0000;
         outline: none;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .nav-quick-appearance {
+    html[data-nav-position="bottom"] .nav-quick-appearance {
         display: flex;
         order: 2;
         margin-left: 0;
@@ -1427,40 +1425,119 @@
         outline: none;
     }
 
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) body {
-        padding-bottom: 56px;
-    }
-
-    html[data-nav-position="bottom"]:not([data-bottom-expanded="true"]) .site-back-to-top {
-        bottom: 84px;
-    }
-
-    /* 展开后显示正常的完整导航 */
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .bottom-text-nav {
-        display: none !important;
-    }
-
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .site-title {
-        display: flex !important;
-    }
-
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .nav-quick-appearance {
-        display: none !important;
-    }
-
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .nav-links {
+    /* 三横线打开与顶栏模式相同的纵向导航列表 */
+    html[data-nav-position="bottom"][data-bottom-list="open"] .nav-links {
+        position: absolute;
+        top: auto;
+        bottom: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1100;
         display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        width: 100%;
+        height: auto;
+        max-height: min(72vh, 640px);
+        margin: 0;
+        padding: 8px 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: #fbfaf7;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.08);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
     }
 
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .bottom-menu-btn span:nth-child(1) {
+    html[data-nav-position="bottom"][data-bottom-list="open"] body {
+        overflow: hidden;
+    }
+
+    html[data-nav-position="bottom"] .nav-links li {
+        width: 100%;
+        flex-shrink: 0;
+    }
+
+    html[data-nav-position="bottom"] .nav-links > li > a,
+    html[data-nav-position="bottom"] .nav-more > details > summary {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        height: auto;
+        padding: 14px 1.5rem;
+        gap: 13px;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        font-size: 16px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    html[data-nav-position="bottom"] .nav-links a img,
+    html[data-nav-position="bottom"] .nav-more summary img {
+        width: 20px;
+        height: 20px;
+    }
+
+    html[data-nav-position="bottom"] .nav-links .nav-art-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    html[data-nav-position="bottom"] .nav-more summary .caret {
+        position: static;
+        margin-left: auto;
+        margin-top: -4px;
+        transform: rotate(45deg);
+    }
+
+    html[data-nav-position="bottom"] .nav-more details[open] .caret {
+        margin-top: 2px;
+        transform: rotate(225deg);
+    }
+
+    html[data-nav-position="bottom"] .nav-more .nav-sub {
+        position: static;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        background: #f4f1ea;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    html[data-nav-position="bottom"] .nav-sub a,
+    html[data-nav-position="bottom"] .nav-sub .nav-sub-link,
+    html[data-nav-position="bottom"] .nav-sub .appearance-toggle {
+        width: 100%;
+        padding: 13px 1.5rem 13px 3.4rem;
+        gap: 12px;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    html[data-nav-position="bottom"] .nav-links .nav-appearance {
+        display: none;
+    }
+
+    html[data-nav-position="bottom"][data-bottom-list="open"] .bottom-menu-btn span:nth-child(1) {
         transform: translateY(6px) rotate(45deg);
     }
 
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .bottom-menu-btn span:nth-child(2) {
+    html[data-nav-position="bottom"][data-bottom-list="open"] .bottom-menu-btn span:nth-child(2) {
         opacity: 0;
     }
 
-    html[data-nav-position="bottom"][data-bottom-expanded="true"] .bottom-menu-btn span:nth-child(3) {
+    html[data-nav-position="bottom"][data-bottom-list="open"] .bottom-menu-btn span:nth-child(3) {
         transform: translateY(-6px) rotate(-45deg);
     }
 
@@ -1483,12 +1560,7 @@
         <a href="https://www.mlmzy.org/">首页</a>
         <a href="/article">文章</a>
         <a href="/library">文库</a>
-        <button type="button" data-bottom-target="专题">专题</button>
         <a href="/revolutionary-art/">革命文艺</a>
-        <button type="button" data-bottom-target="资源">资源</button>
-        <button type="button" data-bottom-target="教程">教程</button>
-        <button type="button" data-bottom-target="下载">下载</button>
-        <button type="button" data-bottom-target="更多">更多</button>
     </nav>
 
     <div class="nav-quick-appearance" role="group" aria-label="外观">

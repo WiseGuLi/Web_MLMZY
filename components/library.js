@@ -1,0 +1,1460 @@
+/* 文库页公共逻辑：按 data-library 读取对应文库。 */
+        (function () {
+            'use strict';
+
+            var R2_BASE = 'https://files.mlmzy.org/';
+            var LIBRARIES = {
+                classic: {
+                    title: '马列毛经典文库',
+                    config: '/data/文库/马列毛经典文库.csv',
+                    collections: '/data/文库/马列毛经典文库_全集.csv',
+                    dir: '马列毛经典文库',
+                    useCategory: true,
+                    fixedCategories: ['马克思 & 恩格斯', '列宁', '斯大林', '毛泽东', '其他']
+                },
+                historical: {
+                    title: '历史书籍文库',
+                    config: '/data/文库/历史书籍文库.csv',
+                    dir: '历史书籍文库',
+                    useCategory: true
+                },
+                literature: {
+                    title: '文学类文库',
+                    config: '/data/文库/文学类文库.csv',
+                    dir: '文学类文库',
+                    useCategory: false
+                },
+                'non-zh': {
+                    title: '非汉语文库',
+                    config: '/data/文库/非汉语文库.csv',
+                    dir: '非汉语文库',
+                    useCategory: true
+                },
+                other: {
+                    title: '其他文库',
+                    config: '/data/文库/其他文库.csv',
+                    dir: '其他文库',
+                    useCategory: true
+                }
+            };
+            var libraryKey = new URLSearchParams(window.location.search).get('library')
+                || document.documentElement.getAttribute('data-library')
+                || 'classic';
+            if (!LIBRARIES[libraryKey]) libraryKey = 'classic';
+            var LIB = LIBRARIES[libraryKey];
+            var LIBRARY_CONFIG_URL = LIB.config;
+            var COLLECTION_CONFIG_URL = LIB.collections || '';
+            var MERGED_AUTHOR = '马克思 & 恩格斯';
+            var CATEGORY_ORDER = [];
+            var CATEGORIES = ['全部'];
+
+            document.title = LIB.title + ' | 马列毛主义学习站';
+            document.getElementById('libraryTitle').textContent = LIB.title;
+
+            var control = document.getElementById('segmentedControl');
+            var slider = null;
+            var radios = [];
+            var labels = [];
+
+            var authorSelect = document.getElementById('authorSelect');
+            var authorSelectWrap = document.getElementById('authorSelectWrap');
+            var librarySource = document.getElementById('librarySource');
+            if (librarySource) librarySource.value = libraryKey;
+            var librarySwitchBtn = document.querySelector('.library-switch-btn');
+            var libraryMenu = document.getElementById('libraryMenu');
+            var statusBox = document.getElementById('libraryStatus');
+            var bookList = document.getElementById('bookList');
+            var searchInput = document.getElementById('librarySearch');
+            var searchClear = document.getElementById('searchClear');
+            var viewSwitch = document.getElementById('viewSwitch');
+            var viewButtons = Array.prototype.slice.call(viewSwitch.querySelectorAll('.view-btn'));
+            var libraryContainer = document.querySelector('.library-container');
+            var narrowMedia = window.matchMedia('(max-width: 700px)');
+            var threeColMedia = window.matchMedia('(min-width: 1100px)');
+            var desiredView = 'single';
+            var viewAnimationTimer = null;
+            var bottomSpace = document.getElementById('libraryBottomSpace');
+            var bottomSpaceBase = bottomSpace ? Math.round(bottomSpace.getBoundingClientRect().height) : 180;
+            var activeBookItem = null;
+            var hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
+            var progressSection = document.getElementById('libraryProgress');
+            var progressTrack = document.getElementById('downloadTrack');
+            var progressFill = document.getElementById('downloadFill');
+            var progressMonthly = document.getElementById('downloadMonthly');
+            var progressLimit = document.getElementById('downloadLimit');
+            var progressPercent = document.getElementById('downloadPercent');
+            var progressStats = null;
+            var progressTargetPercent = 0;
+            var progressAnimated = false;
+
+            function fitLibraryTitle() {
+                var row = document.querySelector('.library-title-row');
+                var title = document.getElementById('libraryTitle');
+                var switchEl = document.querySelector('.library-switch');
+                if (!row || !title || !switchEl) return;
+
+                title.style.marginRight = '';
+                row.style.justifyContent = '';
+                if (window.innerWidth > 900) return;
+
+                var titleRect = title.getBoundingClientRect();
+                var switchRect = switchEl.getBoundingClientRect();
+                if (titleRect.right > switchRect.left - 8) {
+                    row.style.justifyContent = 'flex-end';
+                    title.style.marginRight = (switchRect.width + 8) + 'px';
+                }
+            }
+
+            function closeLibraryMenu() {
+                if (!libraryMenu) return;
+                libraryMenu.hidden = true;
+                if (librarySwitchBtn) librarySwitchBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            function syncLibraryMenu() {
+                if (!libraryMenu) return;
+                var options = libraryMenu.querySelectorAll('[data-library-key]');
+                for (var i = 0; i < options.length; i++) {
+                    options[i].setAttribute(
+                        'aria-current',
+                        String(options[i].getAttribute('data-library-key') === libraryKey)
+                    );
+                }
+            }
+
+            function openLibraryMenu() {
+                if (!libraryMenu) return;
+                syncLibraryMenu();
+                libraryMenu.hidden = false;
+                if (librarySwitchBtn) librarySwitchBtn.setAttribute('aria-expanded', 'true');
+                var current = libraryMenu.querySelector('[aria-current="true"]');
+                if (current) window.requestAnimationFrame(function () { current.focus(); });
+            }
+
+            if (librarySwitchBtn && libraryMenu) {
+                librarySwitchBtn.addEventListener('click', function () {
+                    if (libraryMenu.hidden) {
+                        openLibraryMenu();
+                    } else {
+                        closeLibraryMenu();
+                    }
+                });
+
+                libraryMenu.addEventListener('click', function (event) {
+                    var option = event.target.closest('[data-library-key]');
+                    if (!option) return;
+                    var key = option.getAttribute('data-library-key');
+                    closeLibraryMenu();
+                    if (!LIBRARIES[key] || key === libraryKey) return;
+                    librarySource.value = key;
+                    librarySource.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (libraryMenu.hidden) return;
+                    if (libraryMenu.contains(event.target) || librarySwitchBtn.contains(event.target)) return;
+                    closeLibraryMenu();
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && !libraryMenu.hidden) {
+                        closeLibraryMenu();
+                        librarySwitchBtn.focus();
+                    }
+                });
+            }
+
+            function resetBottomSpace() {
+                if (activeBookItem) {
+                    activeBookItem.classList.remove('is-expanded');
+                }
+                activeBookItem = null;
+                if (bottomSpace) bottomSpace.style.height = '';
+            }
+
+            function updateBottomSpace() {
+                if (!bottomSpace) return;
+
+                if (!hoverMedia.matches || !activeBookItem) {
+                    bottomSpace.style.height = '';
+                    return;
+                }
+
+                var baseHeight = activeBookItem.bookBaseHeight || 0;
+                var growth = Math.max(0, activeBookItem.getBoundingClientRect().height - baseHeight);
+                bottomSpace.style.height = Math.max(0, bottomSpaceBase - growth) + 'px';
+            }
+
+            function rememberBookHeights() {
+                Array.prototype.forEach.call(bookList.querySelectorAll('.book-item'), function (li) {
+                    li.bookBaseHeight = li.getBoundingClientRect().height;
+                });
+            }
+
+            function getSearchTerms() {
+                return searchInput.value
+                    .trim()
+                    .toLowerCase()
+                    .split(/[\s\u3000]+/)
+                    .filter(Boolean);
+            }
+
+            /* ===== 底部下载量进度条 ===== */
+            function formatCount(value) {
+                return Number(value).toLocaleString('zh-CN');
+            }
+
+            function checkProgressInView() {
+                if (!progressSection || progressSection.hidden || !progressStats || progressAnimated) return;
+
+                var rect = progressSection.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 30 && rect.bottom > 0) {
+                    animateProgress();
+                }
+            }
+
+            function animateProgress() {
+                if (!progressSection || progressSection.hidden || !progressStats || progressAnimated) return;
+                progressAnimated = true;
+                progressSection.classList.add('is-visible');
+
+                /* 使用像素宽度，兼容下载量极小时仍能看到一段进度。 */
+                var trackWidth = progressTrack ? progressTrack.clientWidth : 0;
+                var width = Math.max(4, Math.round(trackWidth * progressTargetPercent / 100));
+                progressFill.style.width = '0px';
+                void progressFill.offsetWidth;
+                window.requestAnimationFrame(function () {
+                    progressFill.style.width = width + 'px';
+                });
+            }
+
+            function setProgressVisible(show) {
+                if (!progressSection) return;
+
+                var canShow = !!progressStats && !!show;
+                if (canShow === !progressSection.hidden) {
+                    if (canShow) window.requestAnimationFrame(checkProgressInView);
+                    return;
+                }
+
+                if (!canShow) {
+                    progressSection.hidden = true;
+                    progressSection.classList.remove('is-visible');
+                    progressAnimated = false;
+                    if (progressFill) progressFill.style.width = '0px';
+                    return;
+                }
+
+                progressSection.hidden = false;
+                progressSection.classList.remove('is-visible');
+                progressAnimated = false;
+                if (progressFill) progressFill.style.width = '0px';
+                window.requestAnimationFrame(checkProgressInView);
+            }
+
+            function parseCount(value) {
+                var number = Number(String(value == null ? '' : value).replace(/[^\d.]/g, ''));
+                return isFinite(number) && number >= 0 ? number : 0;
+            }
+
+            function formatPercent(value) {
+                return Number(value).toFixed(2) + '%';
+            }
+
+            async function loadDownloadStats() {
+                if (!progressSection) return;
+
+                try {
+                    var response = await fetch('/data/下载量.csv?t=' + Date.now(), {
+                        cache: 'no-store'
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                    var rows = parseCsv(await response.text());
+                    if (rows.length < 2) return;
+
+                    var headers = rows[0].map(function (cell) { return cell.trim(); });
+                    var monthlyIndex = findColumn(headers, ['本月下载量']);
+                    var limitIndex = findColumn(headers, ['总下载量限制', '总下载量']);
+                    if (monthlyIndex === -1 || limitIndex === -1) return;
+
+                    var monthly = parseCount(rows[1][monthlyIndex]);
+                    var limit = parseCount(rows[1][limitIndex]);
+                    if (!limit) return;
+
+                    progressStats = { monthly: monthly, limit: limit };
+                    progressTargetPercent = Math.min(100, monthly / limit * 100);
+
+                    progressMonthly.textContent = formatCount(monthly);
+                    progressLimit.textContent = formatCount(limit);
+                    progressPercent.textContent = formatPercent(progressTargetPercent);
+                    progressTrack.setAttribute('aria-valuemax', String(limit));
+                    progressTrack.setAttribute('aria-valuenow', String(monthly));
+                    progressTrack.setAttribute('aria-valuetext', '本月下载 ' + formatCount(monthly) + ' 次，总量上限 ' + formatCount(limit) + ' 次');
+
+                    setProgressVisible(getSearchTerms().length === 0);
+                } catch (error) {
+                    console.warn('下载量数据加载失败:', error);
+                    progressSection.hidden = true;
+                }
+            }
+
+            function matchesSearch(book, terms) {
+                if (!terms.length) return true;
+                var haystack = [book.title, book.searchTitle, book.searchDescription, book.searchQuote]
+                    .join(' ')
+                    .toLowerCase();
+                return terms.every(function (term) {
+                    return haystack.indexOf(term) !== -1;
+                });
+            }
+
+            function includesAll(text, terms) {
+                return terms.every(function (term) {
+                    return text.indexOf(term) !== -1;
+                });
+            }
+
+            function includesAny(text, terms) {
+                return terms.some(function (term) {
+                    return text.indexOf(term) !== -1;
+                });
+            }
+
+            /* 书名匹配 0，简介匹配 1，引用匹配 2 */
+            function getSearchRank(book, terms) {
+                var title = book.title.toLowerCase();
+                var markedTitle = book.searchTitle;
+                var description = book.searchDescription;
+                var quote = book.searchQuote;
+
+                if (includesAll(title, terms) || includesAll(markedTitle, terms)) return 0;
+                if (includesAll(description, terms)) return 1;
+                if (includesAll(quote, terms)) return 2;
+
+                if (includesAny(title, terms) || includesAny(markedTitle, terms)) return 0;
+                if (includesAny(description, terms)) return 1;
+                return 2;
+            }
+
+            /* 全集始终单列；普通书籍按当前单双列设置显示。 */
+            function syncViewClasses() {
+                var isCollection = getSelectedCategory() === '全集';
+                var actualView = (isCollection || narrowMedia.matches) ? 'single' : desiredView;
+                bookList.classList.toggle('view-double', actualView === 'double');
+                if (libraryContainer) {
+                    libraryContainer.classList.toggle(
+                        'is-three-col',
+                        actualView === 'double' && threeColMedia.matches
+                    );
+                }
+            }
+
+            /* 单列、双列、三列共用此函数；只切换 class，不重建书籍节点。 */
+            function applyViewMode() {
+                syncViewClasses();
+
+                viewButtons.forEach(function (button) {
+                    button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === desiredView));
+                });
+
+                /* 切换布局时播放一次轻微淡入，避免卡片位置突然跳变。 */
+                bookList.classList.remove('is-view-switching');
+                void bookList.offsetWidth;
+                bookList.classList.add('is-view-switching');
+                window.clearTimeout(viewAnimationTimer);
+                viewAnimationTimer = window.setTimeout(function () {
+                    bookList.classList.remove('is-view-switching');
+                }, 260);
+
+                resetBottomSpace();
+                window.requestAnimationFrame(rememberBookHeights);
+                window.requestAnimationFrame(updateSlider);
+            }
+
+            var books = [];
+            var collections = [];
+            var totalBookCount = 0;
+            var collectionPanelSeq = 0;
+            var initialSelectionDone = false;
+
+            CATEGORIES.forEach(function (category) {
+                var option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                authorSelect.appendChild(option);
+            });
+
+            function getSelectedCategory() {
+                var selected = control.querySelector('input[name="author"]:checked');
+                return selected ? selected.value : '全部';
+            }
+
+            function syncCategorySelect() {
+                authorSelect.value = getSelectedCategory();
+            }
+
+            function updateSlider() {
+                if (!slider || !control.offsetParent) return;
+
+                /* 白色胶囊只覆盖当前分类标签，宽度跟随文字实时变化。 */
+                var index = 0;
+                radios.forEach(function (radio, i) {
+                    if (radio.checked) index = i;
+                });
+                var target = labels[index];
+                if (!target) return;
+
+                var controlRect = control.getBoundingClientRect();
+                var labelRect = target.getBoundingClientRect();
+                slider.style.left = (labelRect.left - controlRect.left) + 'px';
+                slider.style.width = labelRect.width + 'px';
+            }
+
+            function parseCsv(text) {
+                var input = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+                var rows = [];
+                var row = [];
+                var field = '';
+                var inQuotes = false;
+
+                for (var i = 0; i < input.length; i++) {
+                    var ch = input.charAt(i);
+
+                    if (inQuotes) {
+                        if (ch === '"') {
+                            if (input.charAt(i + 1) === '"') {
+                                field += '"';
+                                i++;
+                            } else {
+                                inQuotes = false;
+                            }
+                        } else {
+                            field += ch;
+                        }
+                    } else if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        row.push(field);
+                        field = '';
+                    } else if (ch === '\n') {
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += ch;
+                    }
+                }
+
+                if (field.length || row.length) {
+                    row.push(field);
+                    rows.push(row);
+                }
+
+                return rows.filter(function (cells) {
+                    return cells.some(function (cell) {
+                        return cell.trim() !== '';
+                    });
+                });
+            }
+
+            function findColumn(headers, names) {
+                for (var i = 0; i < names.length; i++) {
+                    var index = headers.indexOf(names[i]);
+                    if (index !== -1) return index;
+                }
+                return -1;
+            }
+
+            function splitList(value) {
+                return String(value == null ? '' : value)
+                    .split(/[,，、;；]+/)
+                    .map(function (item) { return item.trim(); })
+                    .filter(Boolean);
+            }
+
+            /* 兼容“马克思，恩格斯”和“马克思&恩格斯”两种写法，统一为合并作者。 */
+            function isMergedAuthor(value) {                var text = String(value == null ? '' : value).trim();
+                return text === MERGED_AUTHOR ||
+                    /马克思\s*[&＆]\s*恩格斯/.test(text) ||
+                    /恩格斯\s*[&＆]\s*马克思/.test(text);
+            }
+
+            function normalizeAuthorList(rawAuthors) {
+                var authors = [];
+
+                rawAuthors.forEach(function (author) {
+                    var name = isMergedAuthor(author) ? MERGED_AUTHOR : String(author).trim();
+                    if (name && authors.indexOf(name) === -1) authors.push(name);
+                });
+
+                var hasMerged = authors.indexOf(MERGED_AUTHOR) !== -1;
+                var hasMarx = authors.indexOf('马克思') !== -1;
+                var hasEngels = authors.indexOf('恩格斯') !== -1;
+
+                if (hasMerged || (hasMarx && hasEngels)) {
+                    authors = authors.filter(function (author) {
+                        return author !== '马克思' && author !== '恩格斯';
+                    });
+                    authors.unshift(MERGED_AUTHOR);
+                }
+
+                return authors;
+            }
+
+            function normalizeCategory(value) {
+                var text = String(value == null ? '' : value).trim();
+                if (!text) return LIB.fixedCategories ? '其他' : '';
+
+                /* 保持经典文库原有规则：马克思、恩格斯统一归入一个分类。 */
+                if (text === '马克思' || text === '恩格斯' ||
+                    /马克思\s*[，,、&＆和与]?\s*恩格斯/.test(text) ||
+                    /马克思恩格斯/.test(text)) {
+                    return MERGED_AUTHOR;
+                }
+
+                if (LIB.fixedCategories && LIB.fixedCategories.indexOf(text) === -1) {
+                    return '其他';
+                }
+
+                return text;
+            }
+
+            function getDownloadDir(category) {
+                if (!category) return '';
+                if (category === MERGED_AUTHOR) return '马克思&恩格斯';
+                return category;
+            }
+
+            function stripBookMarks(value) {
+                var text = String(value == null ? '' : value).trim();
+                if (text.length >= 2 && text.charAt(0) === '《' && text.charAt(text.length - 1) === '》') {
+                    return text.slice(1, -1);
+                }
+                return text;
+            }
+
+            function stripOuterQuotes(value) {
+                var text = String(value == null ? '' : value).trim();
+                if (text.length >= 2 && text.charAt(0) === '“' && text.charAt(text.length - 1) === '”') {
+                    return text.slice(1, -1);
+                }
+                return text;
+            }
+
+            function normalizeFormat(value) {
+                var format = String(value == null ? '' : value).trim().toLowerCase();
+                if (!format) return '';
+                return format.charAt(0) === '.' ? format : '.' + format;
+            }
+
+            function normalizeBookRow(cells, columns, order) {
+                var fileName = String(cells[columns.fileName] || '').trim();
+                if (!fileName) return null;
+
+                var formats = splitList(cells[columns.formats]).map(normalizeFormat).filter(Boolean);
+                var extension = getFileExtension(fileName);
+                if (extension) {
+                    fileName = fileName.slice(0, -(extension.length + 1));
+                    if (!formats.length) formats.push(normalizeFormat(extension));
+                }
+
+                var title = stripBookMarks(cells[columns.title] || fileName);
+                var authors = normalizeAuthorList(splitList(cells[columns.authors]));
+                if (!authors.length) authors.push('佚名');
+
+                /* 子分类读取“分类”列，但沿用经典文库原有的归类与下载目录规则。 */
+                var rawCategory = columns.category !== -1
+                    ? String(cells[columns.category] || '').trim()
+                    : '';
+                var category = normalizeCategory(rawCategory);
+                var categories = category ? [category] : [];
+
+                formats = formats.filter(function (format, index) {
+                    return formats.indexOf(format) === index;
+                });
+
+                if (!title || !formats.length) return null;
+
+                var description = String(cells[columns.description] || '').trim() || '暂无简介。';
+                var quote = stripOuterQuotes(cells[columns.quote]);
+                var featuredValue = String(cells[columns.featured] || '').trim();
+
+                return {
+                    fileName: fileName,
+                    title: title,
+                    authors: authors,
+                    authorDisplay: authors.join('、'),
+                    category: category,
+                    categories: categories,
+                    downloadDir: getDownloadDir(category),
+                    formats: formats,
+                    featured: /^(true|1|yes|是)$/i.test(featuredValue),
+                    description: description,
+                    quote: quote,
+                    searchTitle: ('《' + title + '》').toLowerCase(),
+                    searchDescription: description.toLowerCase(),
+                    searchQuote: quote.toLowerCase(),
+                    order: order
+                };
+            }
+
+            function getFileExtension(file) {
+                var clean = String(file || '').split(/[?#]/)[0].replace(/\\/g, '/');
+                var name = clean.slice(clean.lastIndexOf('/') + 1);
+                var dot = name.lastIndexOf('.');
+                if (dot <= 0 || dot === name.length - 1) return '';
+                return name.slice(dot + 1).toLowerCase();
+            }
+
+            function buildBookFileUrl(book, format) {
+                var parts = ['文库', LIB.dir];
+                if (LIB.useCategory && book.downloadDir) parts.push(book.downloadDir);
+                parts.push(book.fileName + format);
+                return R2_BASE + parts.map(encodeURIComponent).join('/');
+            }
+
+            function buildCollectionFileUrl(collectionName, fileName, format) {
+                return R2_BASE + ['文库', LIB.dir, '全集', collectionName, fileName + format]
+                    .map(encodeURIComponent)
+                    .join('/');
+            }
+
+            function matchesCollection(collection, terms) {
+                if (!terms.length) return true;
+
+                var name = collection.name.toLowerCase();
+                return terms.every(function (term) {
+                    return name.indexOf(term) !== -1;
+                });
+            }
+
+            function escapeRegExp(value) {
+                return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function appendHighlightedText(element, text, terms) {
+                if (!terms.length) {
+                    element.textContent = text;
+                    return;
+                }
+
+                var pattern = new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'gi');
+                var pieces = String(text).split(pattern);
+
+                pieces.forEach(function (piece) {
+                    if (!piece) return;
+
+                    var isHit = terms.some(function (term) {
+                        return piece.toLowerCase() === term.toLowerCase();
+                    });
+
+                    if (!isHit) {
+                        element.appendChild(document.createTextNode(piece));
+                        return;
+                    }
+
+                    var mark = document.createElement('mark');
+                    mark.className = 'search-hit';
+                    mark.textContent = piece;
+                    element.appendChild(mark);
+                });
+            }
+
+            function openDownload(url) {
+                var link = document.createElement('a');
+                link.href = url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            function createDownloadDropdown(book, files) {
+                /* 多格式书籍使用 details 实现无依赖的下载菜单。 */
+                var details = document.createElement('details');
+                details.className = 'book-download';
+
+                var summary = document.createElement('summary');
+                summary.className = 'book-btn book-btn-primary';
+                summary.setAttribute('aria-label', '选择' + book.title + '的下载格式');
+
+                var summaryText = document.createElement('span');
+                summaryText.textContent = '下载';
+                summary.appendChild(summaryText);
+                summary.insertAdjacentHTML('beforeend',
+                    '<svg class="book-download-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>'
+                );
+
+                var menu = document.createElement('div');
+                menu.className = 'book-download-menu';
+
+                files.forEach(function (file) {
+                    var option = document.createElement('button');
+                    option.type = 'button';
+                    option.setAttribute('aria-label', '下载' + book.title + '的 ' + file.format + ' 版本');
+
+                    var ext = document.createElement('span');
+                    ext.className = 'download-ext';
+                    ext.textContent = file.format + '版本';
+                    option.appendChild(ext);
+
+                    option.addEventListener('click', function () {
+                        details.removeAttribute('open');
+                        openDownload(file.url);
+                    });
+                    menu.appendChild(option);
+                });
+
+                details.appendChild(summary);
+                details.appendChild(menu);
+
+                var menuFadeFrame = 0;
+
+                details.addEventListener('toggle', function () {
+                    if (!details.open) {
+                        window.cancelAnimationFrame(menuFadeFrame);
+                        menuFadeFrame = 0;
+                        menu.style.transition = '';
+                        menu.style.opacity = '';
+                        return;
+                    }
+
+                    Array.prototype.forEach.call(
+                        bookList.querySelectorAll('.book-download[open]'),
+                        function (other) {
+                            if (other !== details) other.removeAttribute('open');
+                        }
+                    );
+
+                    /* 每次只启动一个淡入 transition，连续开关也不会叠加。 */
+                    window.cancelAnimationFrame(menuFadeFrame);
+                    menu.style.transition = 'none';
+                    menu.style.opacity = '0';
+                    void menu.offsetWidth;
+
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        menu.style.opacity = '1';
+                        return;
+                    }
+
+                    menuFadeFrame = window.requestAnimationFrame(function () {
+                        if (!details.open) return;
+                        menu.style.transition = 'opacity 0.16s ease';
+                        menu.style.opacity = '1';
+                    });
+                });
+
+                return details;
+            }
+
+            function createBookItem(book, terms, category) {
+                var li = document.createElement('li');
+                li.className = 'book-item';
+
+                /* 搜索命中简介或引用时自动展开，并播放入场动画。 */
+                if (terms.length) {
+                    var descMatched = includesAny(book.searchDescription, terms);
+                    var quoteMatched = includesAny(book.searchQuote, terms);
+                    if (descMatched || quoteMatched) li.classList.add('search-open');
+                }
+
+                var info = document.createElement('div');
+                info.className = 'book-info';
+
+                var titleLine = document.createElement('div');
+                titleLine.className = 'book-title-line';
+
+                var title = document.createElement('h2');
+                title.className = 'book-title';
+
+                var titleOpen = document.createElement('span');
+                titleOpen.className = 'book-title-mark';
+                titleOpen.textContent = '《';
+                var titleText = document.createElement('span');
+                titleText.className = 'book-title-text';
+                appendHighlightedText(titleText, book.title, terms);
+                var titleClose = document.createElement('span');
+                titleClose.className = 'book-title-mark';
+                titleClose.textContent = '》';
+
+                title.appendChild(titleOpen);
+                title.appendChild(titleText);
+                title.appendChild(titleClose);
+                titleLine.appendChild(title);
+
+                if (book.featured) {
+                    var badge = document.createElement('span');
+                    badge.className = 'book-badge';
+                    badge.textContent = '推荐';
+                    titleLine.appendChild(badge);
+                }
+
+                book.formats.forEach(function (format) {
+                    var formatBadge = document.createElement('span');
+                    formatBadge.className = 'book-format';
+                    formatBadge.textContent = format;
+                    titleLine.appendChild(formatBadge);
+                });
+
+                var author = document.createElement('p');
+                author.className = 'book-author';
+                author.textContent = book.authorDisplay;
+                author.setAttribute('aria-label', '作者：' + book.authorDisplay);
+
+                var desc = document.createElement('p');
+                desc.className = 'book-desc';
+                appendHighlightedText(desc, book.description, terms);
+
+                info.appendChild(titleLine);
+                info.appendChild(author);
+                info.appendChild(desc);
+
+                if (book.quote) {
+                    var quote = document.createElement('blockquote');
+                    quote.className = 'book-quote';
+
+                    var quoteOpen = document.createElement('span');
+                    quoteOpen.className = 'book-quote-mark';
+                    quoteOpen.textContent = '“';
+                    var quoteText = document.createElement('span');
+                    appendHighlightedText(quoteText, book.quote, terms);
+                    var quoteClose = document.createElement('span');
+                    quoteClose.className = 'book-quote-mark';
+                    quoteClose.textContent = '”';
+
+                    quote.appendChild(quoteOpen);
+                    quote.appendChild(quoteText);
+                    quote.appendChild(quoteClose);
+                    info.appendChild(quote);
+                }
+
+                var actions = document.createElement('div');
+                actions.className = 'book-actions';
+
+                var files = book.formats.map(function (format) {
+                    return {
+                        format: format,
+                        url: buildBookFileUrl(book, format)
+                    };
+                });
+
+                if (files.length === 1) {
+                    var view = document.createElement('a');
+                    view.className = 'book-btn book-btn-primary';
+                    view.href = files[0].url;
+                    view.target = '_blank';
+                    view.rel = 'noopener noreferrer';
+                    view.textContent = '下载';
+                    view.setAttribute('aria-label', '下载' + book.title);
+                    actions.appendChild(view);
+                } else {
+                    actions.appendChild(createDownloadDropdown(book, files));
+                }
+
+                li.appendChild(info);
+                li.appendChild(actions);
+
+                li.addEventListener('mouseenter', function () {
+                    if (!hoverMedia.matches || bookList.classList.contains('view-double')) return;
+                    activeBookItem = li;
+                    li.classList.add('is-expanded');
+                    updateBottomSpace();
+                });
+
+                li.addEventListener('mouseleave', function () {
+                    li.classList.remove('is-expanded');
+                    if (activeBookItem === li) {
+                        activeBookItem = null;
+                        updateBottomSpace();
+                    }
+                    li.bookBaseHeight = li.getBoundingClientRect().height;
+                });
+
+                return li;
+            }
+
+            function createCollectionItem(collection, terms) {
+                var li = document.createElement('li');
+                li.className = 'collection-item';
+
+                var details = document.createElement('div');
+                details.className = 'collection-details';
+
+                var summary = document.createElement('button');
+                summary.type = 'button';
+                summary.className = 'collection-summary';
+                summary.setAttribute('aria-expanded', 'false');
+
+                var title = document.createElement('span');
+                title.className = 'collection-title';
+                appendHighlightedText(title, collection.name, terms);
+
+                var count = document.createElement('span');
+                count.className = 'collection-count';
+                count.textContent = collection.files.length + ' 个文件';
+
+                var caret = document.createElement('span');
+                caret.className = 'collection-caret';
+                caret.setAttribute('aria-hidden', 'true');
+                caret.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:100%;height:100%"><path d="m6 9 6 6 6-6"></path></svg>';
+
+                summary.appendChild(title);
+                summary.appendChild(count);
+                summary.appendChild(caret);
+
+                var panel = document.createElement('div');
+                panel.className = 'collection-panel';
+                panel.id = 'collection-panel-' + (++collectionPanelSeq);
+                panel.setAttribute('aria-hidden', 'true');
+                if ('inert' in panel) panel.inert = true;
+                summary.setAttribute('aria-controls', panel.id);
+
+                var panelInner = document.createElement('div');
+                panelInner.className = 'collection-panel-inner';
+
+                var files = document.createElement('div');
+                files.className = 'collection-files';
+
+                collection.files.forEach(function (file) {
+                    var row = document.createElement('div');
+                    row.className = 'collection-file';
+
+                    var name = document.createElement('span');
+                    name.className = 'collection-file-name';
+                    appendHighlightedText(name, file.fileName, terms);
+
+                    var format = document.createElement('span');
+                    format.className = 'collection-file-format';
+                    format.textContent = file.format;
+
+                    var download = document.createElement('a');
+                    download.className = 'book-btn book-btn-primary';
+                    download.href = buildCollectionFileUrl(collection.name, file.fileName, file.format);
+                    download.target = '_blank';
+                    download.rel = 'noopener noreferrer';
+                    download.textContent = '下载';
+                    download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+
+                    row.appendChild(name);
+                    row.appendChild(format);
+                    row.appendChild(download);
+                    files.appendChild(row);
+                });
+
+                details.appendChild(summary);
+                panelInner.appendChild(files);
+                panel.appendChild(panelInner);
+                details.appendChild(panel);
+                summary.addEventListener('click', function () {
+                    var open = !details.classList.contains('is-open');
+                    details.classList.toggle('is-open', open);
+                    summary.setAttribute('aria-expanded', String(open));
+                    panel.setAttribute('aria-hidden', String(!open));
+                    if ('inert' in panel) panel.inert = !open;
+
+                    if (open) {
+                        panelInner.style.maxHeight = files.offsetHeight + 'px';
+                    } else {
+                        if (panelInner.style.maxHeight === 'none') {
+                            panelInner.style.maxHeight = files.offsetHeight + 'px';
+                            void panelInner.offsetHeight;
+                        }
+                        panelInner.style.maxHeight = '0px';
+                    }
+                });
+                panelInner.addEventListener('transitionend', function () {
+                    if (details.classList.contains('is-open') && panelInner.style.maxHeight !== 'none') {
+                        panelInner.style.maxHeight = 'none';
+                    }
+                });
+                li.appendChild(details);
+
+                return li;
+            }
+
+            function renderCollections(terms) {
+                var filtered = collections.filter(function (collection) {
+                    return matchesCollection(collection, terms);
+                });
+
+                if (!filtered.length) {
+                    statusBox.hidden = false;
+                    statusBox.textContent = terms.length
+                        ? '没有找到匹配的全集，换个关键词试试。'
+                        : '全集正在整理中，敬请期待。';
+                    return;
+                }
+
+                statusBox.hidden = true;
+                statusBox.textContent = '';
+                filtered.forEach(function (collection) {
+                    bookList.appendChild(createCollectionItem(collection, terms));
+                });
+            }
+
+            /* 按当前分类和搜索词过滤、排序，然后重建列表节点。 */
+            function renderBooks() {
+                statusBox.classList.remove('is-loading');
+                var category = getSelectedCategory();
+                var terms = getSearchTerms();
+                updateBookCount();
+                setProgressVisible(terms.length === 0);
+
+                resetBottomSpace();
+                bookList.innerHTML = '';
+                bookList.classList.toggle('is-collection-list', category === '全集');
+                viewSwitch.hidden = category === '全集';
+                searchInput.placeholder = category === '全集'
+                    ? '搜索全集名'
+                    : '搜索书名、简介或引用 (可用空格分割关键词)';
+                searchInput.setAttribute('aria-label', category === '全集'
+                    ? '搜索全集名，可用空格分割关键词'
+                    : '搜索当前分类中的书名、简介或引用，可用空格分割关键词');
+                syncViewClasses();
+
+                if (category === '全集') {
+                    renderCollections(terms);
+                    window.requestAnimationFrame(updateSlider);
+                    return;
+                }
+
+                var filtered = books.filter(function (book) {
+                    var inCategory;
+                    if (category === '全部') {
+                        inCategory = true;
+                    } else {
+                        inCategory = book.categories.indexOf(category) !== -1;
+                    }
+                    return inCategory && matchesSearch(book, terms);
+                });
+
+                filtered.sort(function (a, b) {
+                    if (terms.length) {
+                        var rankDiff = getSearchRank(a, terms) - getSearchRank(b, terms);
+                        if (rankDiff) return rankDiff;
+                    }
+                    if (category === '全部' && a.featured !== b.featured) {
+                        return a.featured ? -1 : 1;
+                    }
+                    return a.order - b.order;
+                });
+
+                if (!filtered.length) {
+                    statusBox.hidden = false;
+                    if (terms.length) {
+                        statusBox.textContent = '没有找到匹配的书籍，换个关键词试试。';
+                    } else {
+                        statusBox.textContent = books.length ? '该分类暂无书籍，敬请期待。' : '文库正在整理中，敬请期待。';
+                    }
+                    window.requestAnimationFrame(updateSlider);
+                    return;
+                }
+
+                statusBox.hidden = true;
+                statusBox.textContent = '';
+                filtered.forEach(function (book) {
+                    bookList.appendChild(createBookItem(book, terms, category));
+                });
+                rememberBookHeights();
+                window.requestAnimationFrame(updateSlider);
+            }
+
+            function selectFirstAvailableCategory() {
+                var current = getSelectedCategory();
+                if (current === '全部' && books.length) return;
+
+                var hasCurrent = books.some(function (book) {
+                    return book.categories.indexOf(current) !== -1;
+                });
+                if (hasCurrent) return;
+
+                var firstCategory = CATEGORY_ORDER.find(function (category) {
+                    return books.some(function (book) {
+                        return book.categories.indexOf(category) !== -1;
+                    });
+                });
+                if (!firstCategory) return;
+
+                var radio = radios.find(function (item) {
+                    return item.value === firstCategory;
+                });
+                if (radio) {
+                    radio.checked = true;
+                    updateSlider();
+                    syncCategorySelect();
+                }
+            }
+
+            /* 读取主文库 CSV；rowCount 用于页面顶部的收录总数。 */
+            async function fetchLibraryBooks(url) {
+                var response = await fetch(url + '?t=' + Date.now(), {
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                var rows = parseCsv(await response.text());
+                if (rows.length < 2) return { books: [], rowCount: 0 };
+
+                var headers = rows[0].map(function (cell) {
+                    return cell.trim();
+                });
+
+                var columns = {
+                    fileName: findColumn(headers, ['文件名']),
+                    title: findColumn(headers, ['书名']),
+                    authors: findColumn(headers, ['作者']),
+                    formats: findColumn(headers, ['格式']),
+                    category: findColumn(headers, ['分类']),
+                    featured: findColumn(headers, ['推荐']),
+                    description: findColumn(headers, ['简介']),
+                    quote: findColumn(headers, ['引用'])
+                };
+
+                /* “分类”列可以缺省（文学类文库暂时没有分类）。 */
+                Object.keys(columns).forEach(function (key) {
+                    if (key !== 'category' && columns[key] === -1) {
+                        throw new Error('文库 CSV 缺少列：' + key);
+                    }
+                });
+
+                var books = rows.slice(1).map(function (cells, order) {
+                    return normalizeBookRow(cells, columns, order);
+                }).filter(Boolean);
+
+                return { books: books, rowCount: rows.length - 1 };
+            }
+
+            /* 读取全集 CSV，按“全集名”分组；每行代表全集中的一个文件。 */
+            async function fetchCollections(url) {
+                var response = await fetch(url + '?t=' + Date.now(), {
+                    cache: 'no-store'
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                var rows = parseCsv(await response.text());
+                if (rows.length < 2) return { collections: [], rowCount: 0 };
+
+                var headers = rows[0].map(function (cell) {
+                    return cell.trim();
+                });
+                var nameIndex = findColumn(headers, ['全集名']);
+                var fileNameIndex = findColumn(headers, ['文件名']);
+                var formatIndex = findColumn(headers, ['后缀', '格式']);
+                if (nameIndex === -1 || fileNameIndex === -1 || formatIndex === -1) {
+                    throw new Error('全集 CSV 缺少列：全集名、文件名或后缀');
+                }
+
+                var collections = [];
+                var byName = Object.create(null);
+
+                rows.slice(1).forEach(function (cells) {
+                    var collectionName = String(cells[nameIndex] || '').trim();
+                    var fileName = String(cells[fileNameIndex] || '').trim();
+                    var format = normalizeFormat(cells[formatIndex]);
+                    if (!collectionName || !fileName) return;
+
+                    var extension = getFileExtension(fileName);
+                    if (extension) {
+                        fileName = fileName.slice(0, -(extension.length + 1));
+                        if (!format) format = normalizeFormat(extension);
+                    }
+                    if (!format) return;
+
+                    var collection = byName[collectionName];
+                    if (!collection) {
+                        collection = {
+                            name: collectionName,
+                            files: [],
+                            order: collections.length
+                        };
+                        byName[collectionName] = collection;
+                        collections.push(collection);
+                    }
+
+                    var duplicate = collection.files.some(function (file) {
+                        return file.fileName === fileName && file.format === format;
+                    });
+                    if (!duplicate) {
+                        collection.files.push({ fileName: fileName, format: format });
+                    }
+                });
+
+                return { collections: collections, rowCount: rows.length - 1 };
+            }
+
+            function updateBookCount() {
+                var label = document.getElementById('libraryBookCount');
+                if (!label) return;
+
+                var category = getSelectedCategory();
+                var categoryCount = 0;
+                if (category === '全集') {
+                    categoryCount = collections.length;
+                } else if (category === '全部') {
+                    categoryCount = totalBookCount;
+                } else {
+                    categoryCount = books.filter(function (book) {
+                        return book.categories.indexOf(category) !== -1;
+                    }).length;
+                }
+
+                label.textContent = '总收录 ' + formatCount(totalBookCount) + ' 本 · 当前分类 ' + formatCount(categoryCount) + ' 本';
+            }
+
+            /* 子分类来自 CSV 的“分类”列；经典文库沿用原有固定分类顺序。 */
+            function buildCategories() {
+                var seen = Object.create(null);
+                var categoryNames = [];
+
+                if (LIB.fixedCategories) {
+                    categoryNames = LIB.fixedCategories.slice();
+                } else {
+                    books.forEach(function (book) {
+                        if (!book.category || seen[book.category]) return;
+                        seen[book.category] = true;
+                        categoryNames.push(book.category);
+                    });
+                }
+
+                CATEGORIES = ['全部'].concat(categoryNames);
+                if (collections.length) CATEGORIES.push('全集');
+                CATEGORY_ORDER = CATEGORIES.slice(1);
+
+                control.innerHTML = '';
+                authorSelect.innerHTML = '';
+
+                if (CATEGORIES.length <= 1) {
+                    control.hidden = true;
+                    authorSelectWrap.hidden = true;
+                    radios = [];
+                    labels = [];
+                    slider = null;
+                    return;
+                }
+
+                control.hidden = false;
+                authorSelectWrap.hidden = false;
+                control.classList.toggle('segmented-control--compact', CATEGORIES.length > 6);
+
+                slider = document.createElement('span');
+                slider.className = 'slider';
+                slider.id = 'slider';
+                control.appendChild(slider);
+
+                radios = [];
+                labels = [];
+
+                CATEGORIES.forEach(function (category, index) {
+                    var input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'library-category';
+                    input.id = 'library-category-' + index;
+                    input.value = category;
+                    input.checked = index === 0;
+
+                    var label = document.createElement('label');
+                    label.setAttribute('for', input.id);
+                    label.textContent = category;
+
+                    control.appendChild(input);
+                    control.appendChild(label);
+                    radios.push(input);
+                    labels.push(label);
+
+                    var option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    authorSelect.appendChild(option);
+                });
+
+                window.requestAnimationFrame(updateSlider);
+            }
+
+            async function loadBooks() {
+                /* 两个 CSV 并行加载；全集为空或缺失时不影响主文库。 */
+                statusBox.hidden = false;
+                statusBox.classList.add('is-loading');
+                statusBox.textContent = '正在加载文库…';
+                resetBottomSpace();
+                bookList.innerHTML = '';
+
+                try {
+                    var requests = [fetchLibraryBooks(LIBRARY_CONFIG_URL)];
+                    if (COLLECTION_CONFIG_URL) {
+                        requests.push(fetchCollections(COLLECTION_CONFIG_URL).catch(function (error) {
+                            console.warn('全集配置加载失败:', error);
+                            return { collections: [], rowCount: 0 };
+                        }));
+                    } else {
+                        requests.push(Promise.resolve({ collections: [], rowCount: 0 }));
+                    }
+
+                    var results = await Promise.all(requests);
+
+                    books = results[0].books;
+                    collections = results[1].collections;
+                    totalBookCount = results[0].rowCount + (COLLECTION_CONFIG_URL ? results[1].rowCount : 0);
+
+                    buildCategories();
+
+                    if (!initialSelectionDone) {
+                        selectFirstAvailableCategory();
+                        initialSelectionDone = true;
+                    }
+
+                    syncCategorySelect();
+                    renderBooks();
+                } catch (error) {
+                    console.error('文库配置加载失败:', error);
+                    resetBottomSpace();
+                    bookList.innerHTML = '';
+                    statusBox.hidden = false;
+                    statusBox.classList.remove('is-loading');
+                    statusBox.textContent = '文库配置加载失败，请尝试刷新网页。';
+                }
+            }
+
+            control.addEventListener('change', function (event) {
+                if (!event.target.matches('input[name="library-category"]')) return;
+                updateSlider();
+                syncCategorySelect();
+                renderBooks();
+            });
+
+            authorSelect.addEventListener('change', function () {
+                var radio = radios.find(function (item) {
+                    return item.value === authorSelect.value;
+                });
+                if (!radio) return;
+
+                radio.checked = true;
+                updateSlider();
+                renderBooks();
+            });
+
+            if (librarySource) {
+                librarySource.addEventListener('change', function () {
+                    var key = librarySource.value;
+                    if (!LIBRARIES[key] || key === libraryKey) return;
+                    window.location.href = key === 'classic'
+                        ? '/library/'
+                        : '/library/' + encodeURIComponent(key) + '/';
+                });
+            }
+
+            searchInput.addEventListener('input', function () {
+                searchClear.hidden = !searchInput.value;
+                renderBooks();
+            });
+
+            searchInput.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape' || !searchInput.value) return;
+                searchInput.value = '';
+                searchClear.hidden = true;
+                renderBooks();
+            });
+
+            searchClear.addEventListener('click', function () {
+                searchInput.value = '';
+                searchClear.hidden = true;
+                searchInput.focus();
+                renderBooks();
+            });
+
+            viewButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    desiredView = button.getAttribute('data-view') === 'double' ? 'double' : 'single';
+                    applyViewMode();
+                });
+            });
+
+            window.addEventListener('resize', updateSlider);
+            window.addEventListener('resize', fitLibraryTitle);
+            window.addEventListener('resize', function () {
+                resetBottomSpace();
+                window.requestAnimationFrame(rememberBookHeights);
+            });
+            window.addEventListener('load', updateSlider);
+
+            if (typeof window.ResizeObserver === 'function') {
+                new window.ResizeObserver(function () {
+                    window.requestAnimationFrame(updateSlider);
+                }).observe(control);
+            }
+
+            function closeDownloadMenus() {
+                Array.prototype.forEach.call(
+                    bookList.querySelectorAll('.book-download[open]'),
+                    function (download) {
+                        download.removeAttribute('open');
+                    }
+                );
+            }
+
+            document.addEventListener('click', function (event) {
+                Array.prototype.forEach.call(
+                    bookList.querySelectorAll('.book-download[open]'),
+                    function (download) {
+                        if (!download.contains(event.target)) download.removeAttribute('open');
+                    }
+                );
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeDownloadMenus();
+            });
+
+            window.addEventListener('scroll', closeDownloadMenus, { passive: true });
+            window.addEventListener('wheel', closeDownloadMenus, { passive: true });
+            window.addEventListener('touchmove', closeDownloadMenus, { passive: true });
+
+            if (hoverMedia.addEventListener) {
+                hoverMedia.addEventListener('change', resetBottomSpace);
+            } else if (hoverMedia.addListener) {
+                hoverMedia.addListener(resetBottomSpace);
+            }
+
+            if (narrowMedia.addEventListener) {
+                narrowMedia.addEventListener('change', applyViewMode);
+            } else if (narrowMedia.addListener) {
+                narrowMedia.addListener(applyViewMode);
+            }
+
+            if (threeColMedia.addEventListener) {
+                threeColMedia.addEventListener('change', applyViewMode);
+            } else if (threeColMedia.addListener) {
+                threeColMedia.addListener(applyViewMode);
+            }
+
+            applyViewMode();
+            syncCategorySelect();
+            updateSlider();
+            fitLibraryTitle();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(function () {
+                    window.requestAnimationFrame(fitLibraryTitle);
+                });
+            }
+            if (typeof window.MutationObserver === 'function') {
+                new window.MutationObserver(function () {
+                    window.requestAnimationFrame(fitLibraryTitle);
+                }).observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-font']
+                });
+            }
+            loadBooks().then(function () {
+                loadDownloadStats();
+            });
+
+            if (progressSection && typeof window.IntersectionObserver === 'function') {
+                new window.IntersectionObserver(function (entries) {
+                    if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                        animateProgress();
+                    }
+                }, { threshold: 0.2 }).observe(progressSection);
+            }
+        })();

@@ -400,16 +400,15 @@ var navCloseSuppressUntil = 0;
     });
 })();
 
-/* 底栏模式：纯文字快捷栏，点击三横线展开完整导航。 */
+/* 底栏模式：纯文字快捷栏，三横线打开与顶栏模式相同的导航列表。 */
 (function () {
     'use strict';
 
     var html = document.documentElement;
     var button = null;
-    var navToggle = null;
 
-    function isExpanded() {
-        return html.getAttribute('data-bottom-expanded') === 'true';
+    function isListOpen() {
+        return html.getAttribute('data-bottom-list') === 'open';
     }
 
     function closeAppearancePanel() {
@@ -434,7 +433,7 @@ var navCloseSuppressUntil = 0;
         var nav = document.getElementById('bottomTextNav');
         if (!nav || !nav.offsetParent) return;
 
-        var items = nav.querySelectorAll('a, button');
+        var items = nav.querySelectorAll('a');
         for (var i = 0; i < items.length; i++) {
             items[i].style.display = '';
         }
@@ -443,50 +442,34 @@ var navCloseSuppressUntil = 0;
         var used = 0;
         for (var j = 0; j < items.length; j++) {
             var width = items[j].getBoundingClientRect().width;
-            var gap = j === 0 ? 0 : 2;
-            if (used + gap + width > available + 0.5) {
+            if (used + width > available + 0.5) {
                 for (var k = j; k < items.length; k++) {
                     items[k].style.display = 'none';
                 }
                 break;
             }
-            used += gap + width;
+            used += width;
         }
     }
 
-    function setExpanded(open, targetLabel) {
+    function setListOpen(open) {
         if (open) {
-            html.setAttribute('data-bottom-expanded', 'true');
+            html.setAttribute('data-bottom-list', 'open');
             if (button) {
                 button.setAttribute('aria-expanded', 'true');
-                button.setAttribute('aria-label', '收起完整导航');
+                button.setAttribute('aria-label', '收起导航列表');
             }
-            if (navToggle) navToggle.checked = true;
             closeAppearancePanel();
             closeMoreMenus();
-
-            if (targetLabel) {
-                window.requestAnimationFrame(function () {
-                    var summaries = document.querySelectorAll('.nav-more > details > summary');
-                    for (var i = 0; i < summaries.length; i++) {
-                        var label = summaries[i].querySelector('.label');
-                        if (label && label.textContent.trim() === targetLabel) {
-                            var details = summaries[i].closest('details');
-                            if (details) details.open = true;
-                            break;
-                        }
-                    }
-                });
-            }
+            window.requestAnimationFrame(function () {
+                var first = document.querySelector('.nav-links > li > a, .nav-links > li > details > summary');
+                if (first) first.focus({ preventScroll: true });
+            });
         } else {
-            html.removeAttribute('data-bottom-expanded');
+            html.removeAttribute('data-bottom-list');
             if (button) {
                 button.setAttribute('aria-expanded', 'false');
-                button.setAttribute('aria-label', '展开完整导航');
-            }
-            if (navToggle && navToggle.checked) {
-                navToggle.checked = false;
-                navToggle.dispatchEvent(new Event('change', { bubbles: true }));
+                button.setAttribute('aria-label', '展开导航列表');
             }
             closeMoreMenus();
             window.requestAnimationFrame(fitBottomLinks);
@@ -499,31 +482,25 @@ var navCloseSuppressUntil = 0;
         if (nextButton === button) return;
 
         button = nextButton;
-        navToggle = document.getElementById('nav-toggle');
-
         button.addEventListener('click', function () {
-            setExpanded(!isExpanded());
+            setListOpen(!isListOpen());
         });
-
-        var targets = document.querySelectorAll('[data-bottom-target]');
-        for (var i = 0; i < targets.length; i++) {
-            targets[i].addEventListener('click', function () {
-                setExpanded(true, this.getAttribute('data-bottom-target'));
-            });
-        }
 
         window.requestAnimationFrame(fitBottomLinks);
     }
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && isExpanded()) setExpanded(false);
+        if (event.key === 'Escape' && isListOpen()) {
+            setListOpen(false);
+            if (button) button.focus({ preventScroll: true });
+        }
     });
 
     /* 切回顶栏模式时恢复默认状态 */
     if (typeof window.MutationObserver === 'function') {
         new window.MutationObserver(function () {
-            if (html.getAttribute('data-nav-position') !== 'bottom' && isExpanded()) {
-                setExpanded(false);
+            if (html.getAttribute('data-nav-position') !== 'bottom' && isListOpen()) {
+                setListOpen(false);
             }
             window.requestAnimationFrame(fitBottomLinks);
         }).observe(html, { attributes: true, attributeFilter: ['data-nav-position'] });
