@@ -51,7 +51,7 @@ var navCloseSuppressUntil = 0;
     }
 
     document.addEventListener('click', function (event) {
-        if (!isWideScreen()) return;
+        if (!isWideScreen() || isBottomListOpen()) return;
         var openMenus = document.querySelectorAll('.nav-more details[open]');
         for (var i = 0; i < openMenus.length; i++) {
             if (!openMenus[i].contains(event.target)) {
