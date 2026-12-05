@@ -30,6 +30,9 @@
     var books = [];
     var articles = [];
     var activeType = 'library';
+    var activePanel = 'nav';
+    var panelButtons = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel-content]'));
 
     function parseCsv(text) {
         var source = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -172,16 +175,33 @@
     }
 
     function updateSearchUrl() {
-        var parts = [];
-        var terms = input.value.trim();
-        if (terms) parts.push('=' + encodeURIComponent(terms));
+        if (activePanel !== 'search') {
+            try {
+                window.history.replaceState(null, '', window.location.pathname);
+            } catch (error) {
+                /* 忽略不支持 history 的环境 */
+            }
+            return;
+        }
+
+        var parts = ['=' + encodeURIComponent(input.value.trim())];
         if (activeType !== 'library') parts.push('type=' + activeType);
-        var query = parts.length ? '?' + parts.join('&') : '';
         try {
-            window.history.replaceState(null, '', window.location.pathname + query);
+            window.history.replaceState(null, '', window.location.pathname + '?' + parts.join('&'));
         } catch (error) {
             /* 忽略不支持 history 的环境 */
         }
+    }
+
+    function setPanel(panel, updateUrl) {
+        activePanel = panel === 'search' ? 'search' : 'nav';
+        panelButtons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.getAttribute('data-navigation-panel') === activePanel));
+        });
+        panels.forEach(function (section) {
+            section.hidden = section.getAttribute('data-navigation-panel-content') !== activePanel;
+        });
+        if (updateUrl) updateSearchUrl();
     }
 
     function bookHref(book) {
@@ -368,6 +388,12 @@
         });
     });
 
+    panelButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            setPanel(button.getAttribute('data-navigation-panel'), true);
+        });
+    });
+
     clearButton.addEventListener('click', function () {
         input.value = '';
         input.focus();
@@ -388,7 +414,11 @@
     });
 
     setInitialQuery();
-    if (window.location.search) updateSearchUrl();
+    var initialParams = new URLSearchParams(window.location.search);
+    var hasSearchLink = initialParams.has('') || initialParams.has('q') ||
+        initialParams.has('search') || initialParams.has('type');
+    setPanel(hasSearchLink ? 'search' : 'nav', false);
+    if (hasSearchLink) updateSearchUrl();
     status.hidden = false;
     status.textContent = '正在加载全站文库与文章…';
 

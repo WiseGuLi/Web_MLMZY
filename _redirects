@@ -1,1 +1,11 @@
 # Article routes are handled by functions/article/[[path]].js
+
+# 旧教程地址跳到新的 /tutorial/ 结构
+/tutorial-1 /tutorial/from-zero/ 301
+/tutorial-1/ /tutorial/from-zero/ 301
+/tutorial-1/navigation /tutorial/navigation/ 301
+/tutorial-1/navigation/ /tutorial/navigation/ 301
+/tutorial-2 /tutorial/practice/ 301
+/tutorial-2/ /tutorial/practice/ 301
+/tutorial/navigation/search /tutorial/navigation/?= 301
+/tutorial/navigation/search/ /tutorial/navigation/?= 301

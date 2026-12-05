@@ -265,16 +265,14 @@
         object-position: center;
     }
 
-    /* 普通下拉图标统一为灰色；蓝色主题入口使用 currentColor 的图标保持不变。 */
+    /* 普通下拉图标与顶栏按钮一致：原色显示，悬停转为顶栏红色。 */
     .nav-sub .nav-sub-link img {
-        filter: grayscale(1);
-        opacity: 0.78;
-        transition: filter 0.15s ease, opacity 0.15s ease;
+        transition: filter 0.15s ease;
     }
 
     .nav-sub a.nav-sub-link:hover img,
     .nav-sub a.nav-sub-link:focus-visible img {
-        filter: grayscale(1) brightness(0.82);
+        filter: invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
         opacity: 1;
     }
 
@@ -303,8 +301,8 @@
 
     .nav-sub a.nav-sub-link:hover,
     .nav-sub a.nav-sub-link:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.08);
+        color: #cc0000;
         outline: none;
     }
 
@@ -326,14 +324,14 @@
 
     .nav-sub a.nav-art:hover,
     .nav-sub a.nav-art:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.08);
+        color: #cc0000;
         outline: none;
     }
 
     .nav-sub a.nav-art:hover .nav-art-icon,
     .nav-sub a.nav-art:focus-visible .nav-art-icon {
-        background-color: #9e1414;
+        background-color: #cc0000;
     }
 
     /* 视频入口与革命文艺保持同一套普通样式 */
@@ -354,14 +352,14 @@
 
     .nav-sub a.nav-video:hover,
     .nav-sub a.nav-video:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.08);
+        color: #cc0000;
         outline: none;
     }
 
     .nav-sub a.nav-video:hover .nav-video-icon,
     .nav-sub a.nav-video:focus-visible .nav-video-icon {
-        background-color: #9e1414;
+        background-color: #cc0000;
     }
 
     .nav-sub .nav-sub-link img {
@@ -386,8 +384,8 @@
 
     .nav-sub a.nav-install:hover,
     .nav-sub a.nav-install:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.08);
+        color: #cc0000;
         outline: none;
     }
 
@@ -472,13 +470,13 @@
 
     .nav-sub .appearance-toggle:hover,
     .nav-sub .appearance-toggle:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.08);
+        color: #cc0000;
         outline: none;
     }
 
     .nav-sub .appearance-toggle:active {
-        background: rgba(158, 20, 20, 0.1);
+        background: rgba(255, 0, 0, 0.1);
     }
 
     /* 颜色模式仍锁定，只显示不可用状态 */
@@ -760,8 +758,8 @@
 
     .mobile-appearance-item:hover,
     .mobile-appearance-item:focus-visible {
-        background: rgba(158, 20, 20, 0.07);
-        color: #9e1414;
+        background: rgba(255, 0, 0, 0.06);
+        color: #cc0000;
         outline: none;
     }
 
@@ -1321,6 +1319,12 @@
             color: #1a5fb4;
         }
 
+        .nav-sub a.nav-sub-link:hover,
+        .nav-sub a.nav-sub-link:focus-visible {
+            background: rgba(255, 0, 0, 0.06);
+            color: #cc0000;
+        }
+
         .nav-sub a.nav-xi:hover,
         .nav-sub a.nav-xi:active,
         .nav-sub a.nav-law:hover,
@@ -1335,8 +1339,8 @@
 
         .nav-sub a.nav-art:hover,
         .nav-sub a.nav-art:active {
-            background: rgba(158, 20, 20, 0.07);
-            color: #9e1414;
+            background: rgba(255, 0, 0, 0.06);
+            color: #cc0000;
         }
 
         .nav-sub a.nav-video {
@@ -1345,8 +1349,8 @@
 
         .nav-sub a.nav-video:hover,
         .nav-sub a.nav-video:active {
-            background: rgba(158, 20, 20, 0.07);
-            color: #9e1414;
+            background: rgba(255, 0, 0, 0.06);
+            color: #cc0000;
         }
 
         /* 展开 / 收起 */
@@ -1726,13 +1730,13 @@
                         </a>
                     </li>
                     <li>
-                        <a class="nav-sub-link" href="/tutorial-1/">
+                        <a class="nav-sub-link" href="/tutorial/from-zero/">
                             <img src="/icons/顶栏/教程/从0学习.svg?v=3" alt="理论教程图标">
                             <span class="label">理论：从“0”学习马列毛主义</span>
                         </a>
                     </li>
                     <li>
-                        <a class="nav-sub-link nav-disabled" href="/tutorial-2" aria-disabled="true" title="功能暂未开放">
+                        <a class="nav-sub-link nav-disabled" href="/tutorial/practice/" aria-disabled="true" title="功能暂未开放">
                             <img src="/icons/顶栏/教程/实践.svg?v=2" alt="实践教程图标">
                             <span class="label">实践：将马列毛主义与实践结合</span>
                         </a>
