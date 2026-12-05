@@ -6,14 +6,14 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="从零学习马列毛主义：准备期、奠基期、第一轮十篇、历史背景与进阶分流。" />
-    <title>从零学习马列毛主义 | 马列毛主义学习站</title>
+    <meta name="description" content="从“0”学习马列毛主义：准备期、奠基期、第一轮十篇、历史背景与进阶分流。" />
+    <title>从“0”学习马列毛主义 | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <link rel="stylesheet" href="/components/learning-path.css?v=1" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=3" />
+    <link rel="stylesheet" href="/components/site-font.css?v=4" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -21,19 +21,11 @@
     <main class="learning-page">
         <header class="learning-hero">
             <p class="learning-kicker">教程 · 从零开始</p>
-            <h1 class="learning-title">从零学习马列毛主义</h1>
+            <h1 class="learning-title">从“0”学习马列毛主义</h1>
             <p class="learning-intro">
                 先弄懂最基本的概念，再读几篇奠基性的文本，然后走完第一轮十篇。
                 不要求一上来就读懂全部，只要求每一篇都能回答：它在解决什么问题？
             </p>
-
-            <div class="learning-progress" aria-label="第一轮十篇阅读进度">
-                <span class="learning-progress-label">第一轮进度</span>
-                <div class="learning-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="learningProgressTrack">
-                    <span class="learning-progress-fill" id="learningProgressFill"></span>
-                </div>
-                <span class="learning-progress-count" id="learningProgressCount">0 / 10 已完成</span>
-            </div>
         </header>
 
         <section class="learning-stage" aria-labelledby="stage0Title">
@@ -106,8 +98,7 @@
                 <h2 class="learning-stage-title" id="stage2Title">第一轮十篇</h2>
             </div>
             <p class="learning-stage-desc">
-                每篇先看“读前三十秒”，读完勾选完成，再用“读后三问”留下几句话。
-                一轮走完，至少要能说出每篇在回答什么问题。
+                每篇先看“读前三十秒”，读完能说出这篇在回答什么问题，就算过关。
             </p>
 
             <ul class="round-list" id="roundList"></ul>
@@ -177,7 +168,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=58')
+        fetch('/components/nav.html?v=59')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -193,7 +184,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/learning-path.js?v=1"></script>
+    <script src="/components/learning-path.js?v=2"></script>
     <script src="/components/nav.js?v=32"></script>
 </body>
 </html>

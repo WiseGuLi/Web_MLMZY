@@ -32,3 +32,45 @@ html[data-bg="white"] body,
 html[data-bg="white"] {
     background-color: #ffffff !important;
 }
+
+/* 滚动条方案 A：固定预留滚动条槽 + 统一外观，避免页面左右抽动。 */
+html {
+    scrollbar-gutter: stable;
+    scrollbar-color: #c4b6a4 #f1ede5;
+    scrollbar-width: thin;
+}
+
+@supports not (scrollbar-gutter: stable) {
+    html {
+        overflow-y: scroll;
+    }
+}
+
+html,
+body,
+.nav-links,
+.media-modal-panel,
+.article-sidebar,
+.library-menu {
+    scrollbar-width: thin;
+    scrollbar-color: #c4b6a4 #f1ede5;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1ede5;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid #f1ede5;
+    border-radius: 8px;
+    background: #c4b6a4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a99a87;
+}

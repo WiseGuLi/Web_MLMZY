@@ -74,14 +74,21 @@
     function render() {
         var terms = getTerms();
         clearButton.hidden = !input.value;
+        list.innerHTML = '';
+        empty.hidden = true;
+
+        if (!terms.length) {
+            status.hidden = false;
+            status.textContent = '输入关键词搜索文章标题。';
+            return;
+        }
+
         var filtered = articles.filter(function (article) {
             var title = article.title.toLowerCase();
             return terms.every(function (term) { return title.indexOf(term) !== -1; });
         });
 
-        list.innerHTML = '';
         status.hidden = false;
-        empty.hidden = filtered.length > 0;
 
         if (!articles.length) {
             status.textContent = '正在加载文章…';
@@ -91,6 +98,7 @@
         status.textContent = terms.length
             ? '找到 ' + filtered.length + ' 篇文章'
             : '共 ' + articles.length + ' 篇文章';
+        empty.hidden = filtered.length > 0;
 
         filtered.forEach(function (article) {
             var item = document.createElement('li');
@@ -99,6 +107,8 @@
             var link = document.createElement('a');
             link.className = 'article-search-result-title';
             link.href = articleHref(article);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
             link.textContent = article.title;
 
             var meta = document.createElement('div');

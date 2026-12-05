@@ -6,14 +6,14 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="马列毛主义学习站的本站导航与全站检索：网站地图、文库搜索与文章搜索。" />
-    <title>本站导航与检索 | 马列毛主义学习站</title>
+    <meta name="description" content="马列毛主义学习站的本站导航：用思维导图查看网站全部栏目。" />
+    <title>本站导航 | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=1" />
+    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=2" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=3" />
+    <link rel="stylesheet" href="/components/site-font.css?v=4" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -22,7 +22,12 @@
         <header>
             <p class="navigation-kicker">教程 · 本站导航</p>
             <h1 class="navigation-title">本站导航与检索</h1>
-            <p class="navigation-intro">用一张思维导图找到网站的所有栏目，并在下方检索全部文库书籍与文章。</p>
+            <p class="navigation-intro">用一张思维导图找到网站的所有栏目；全站搜索已拆到单独页面。</p>
+
+            <nav class="navigation-switch" aria-label="导航与检索">
+                <a href="/tutorial/navigation/" aria-current="page">网站导航</a>
+                <a href="/tutorial/navigation/search/">全站检索</a>
+            </nav>
         </header>
 
         <section class="navigation-section" aria-labelledby="siteMapTitle">
@@ -75,7 +80,7 @@
                             <li><a href="/resources/law">学习法律</a></li>
                             <li><span class="is-locked">左翼网站（暂未开放）</span></li>
                             <li><a href="/tutorial/navigation/">本站导航与检索</a></li>
-                            <li><a href="/tutorial-1/">从零学习马列毛主义</a></li>
+                            <li><a href="/tutorial-1/">从“0”学习马列毛主义</a></li>
                             <li><a href="/tutorial-2/">实践教程</a></li>
                         </ul>
                     </section>
@@ -94,49 +99,12 @@
                 </div>
             </div>
         </section>
-
-        <section class="navigation-section" aria-labelledby="siteSearchTitle">
-            <div class="navigation-section-head">
-                <h2 class="navigation-section-title" id="siteSearchTitle">全站检索</h2>
-                <span class="navigation-section-note" id="navigationDataNote">文库与文章</span>
-            </div>
-
-            <div class="navigation-search-form">
-                <svg class="navigation-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m20 20-3.5-3.5"></path>
-                </svg>
-                <input
-                    class="navigation-search-input"
-                    id="siteSearchInput"
-                    type="search"
-                    placeholder="搜索全部文库与文章，可用空格分隔关键词"
-                    aria-label="搜索全部文库与文章，可用空格分隔关键词"
-                    autocomplete="off"
-                    spellcheck="false"
-                />
-                <button class="navigation-search-clear" id="siteSearchClear" type="button" aria-label="清除搜索" hidden>×</button>
-            </div>
-
-            <div class="navigation-types" role="group" aria-label="搜索结果类型">
-                <button class="navigation-type" type="button" data-type="library" aria-pressed="true">
-                    文库 <span class="navigation-type-count" id="libraryTypeCount">0</span>
-                </button>
-                <button class="navigation-type" type="button" data-type="article" aria-pressed="false">
-                    文章 <span class="navigation-type-count" id="articleTypeCount">0</span>
-                </button>
-            </div>
-
-            <p class="navigation-search-status" id="siteSearchStatus">正在加载全站文库与文章…</p>
-            <ul class="navigation-results" id="siteSearchResults" aria-live="polite"></ul>
-            <p class="navigation-search-empty" id="siteSearchEmpty" hidden>没有找到匹配的内容，换个关键词试试。</p>
-        </section>
     </main>
 
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=58')
+        fetch('/components/nav.html?v=59')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -152,7 +120,6 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/tutorial-navigation.js?v=1"></script>
     <script src="/components/nav.js?v=32"></script>
 </body>
 </html>

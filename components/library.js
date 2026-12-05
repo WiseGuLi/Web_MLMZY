@@ -1026,6 +1026,23 @@
                 });
             }
 
+            /* 分类与搜索变化时同步地址栏，刷新后仍保留当前位置。 */
+            function updateLibraryUrl() {
+                var category = getSelectedCategory();
+                var path = '/library/';
+                if (libraryKey !== 'classic') path += libraryKey + '/';
+                if (category && category !== '全部') path += encodeURIComponent(category) + '/';
+
+                var terms = searchInput.value.trim();
+                if (terms) path += '?=' + encodeURIComponent(terms);
+
+                try {
+                    window.history.replaceState(null, '', path);
+                } catch (error) {
+                    /* file:// 等环境不支持时忽略 */
+                }
+            }
+
             /* 按当前分类和搜索词过滤、排序，然后重建列表节点。 */
             function renderBooks() {
                 statusBox.classList.remove('is-loading');
@@ -1350,6 +1367,7 @@
 
                     syncCategorySelect();
                     renderBooks();
+                    updateLibraryUrl();
                 } catch (error) {
                     console.error('文库配置加载失败:', error);
                     resetBottomSpace();
@@ -1364,6 +1382,7 @@
                 if (!event.target.matches('input[name="library-category"]')) return;
                 updateSlider();
                 syncCategorySelect();
+                updateLibraryUrl();
                 renderBooks();
             });
 
@@ -1375,6 +1394,7 @@
 
                 radio.checked = true;
                 updateSlider();
+                updateLibraryUrl();
                 renderBooks();
             });
 
@@ -1390,6 +1410,7 @@
 
             searchInput.addEventListener('input', function () {
                 searchClear.hidden = !searchInput.value;
+                updateLibraryUrl();
                 renderBooks();
             });
 
@@ -1397,6 +1418,7 @@
                 if (event.key !== 'Escape' || !searchInput.value) return;
                 searchInput.value = '';
                 searchClear.hidden = true;
+                updateLibraryUrl();
                 renderBooks();
             });
 
@@ -1404,6 +1426,7 @@
                 searchInput.value = '';
                 searchClear.hidden = true;
                 searchInput.focus();
+                updateLibraryUrl();
                 renderBooks();
             });
 

@@ -1,4 +1,4 @@
-/* 从零学习马列毛主义：第一轮十篇的阅读进度与读后笔记 */
+/* 从“0”学习马列毛主义：第一轮十篇的阅读清单 */
 (function () {
     'use strict';
 
@@ -45,44 +45,10 @@
         }
     ];
 
-    var QUESTIONS = [
-        '这篇文本在回答什么问题？',
-        '它主要在反驳谁、反驳什么？',
-        '它留下了哪些概念或判断，今天仍能用来分析现实？'
-    ];
-
     var list = document.getElementById('roundList');
-    var progressFill = document.getElementById('learningProgressFill');
-    var progressTrack = document.getElementById('learningProgressTrack');
-    var progressCount = document.getElementById('learningProgressCount');
-    var TOTAL = READINGS.length;
+    if (!list) return;
 
-    function read(key, fallback) {
-        try {
-            var value = window.localStorage.getItem(key);
-            return value === null ? fallback : value;
-        } catch (error) {
-            return fallback;
-        }
-    }
-
-    function write(key, value) {
-        try {
-            window.localStorage.setItem(key, value);
-        } catch (error) {
-            /* 隐私模式下仅保留本次页面内的状态 */
-        }
-    }
-
-    function updateProgress() {
-        var done = list.querySelectorAll('.round-check input:checked').length;
-        var percent = TOTAL ? Math.round(done / TOTAL * 100) : 0;
-        progressFill.style.width = percent + '%';
-        progressCount.textContent = done + ' / ' + TOTAL + ' 已完成';
-        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(done));
-    }
-
-    READINGS.forEach(function (reading, index) {
+    READINGS.forEach(function (reading) {
         var item = document.createElement('li');
         item.className = 'round-item';
 
@@ -106,72 +72,9 @@
 
         body.appendChild(title);
         body.appendChild(note);
-
-        var checkWrap = document.createElement('label');
-        checkWrap.className = 'round-check';
-
-        var checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.setAttribute('data-reading-done', String(index));
-        checkbox.checked = read('mlmzy-learning-done-' + index, '') === '1';
-
-        var checkText = document.createElement('span');
-        checkText.textContent = '已完成';
-
-        checkWrap.appendChild(checkbox);
-        checkWrap.appendChild(checkText);
-
         main.appendChild(number);
         main.appendChild(body);
-        main.appendChild(checkWrap);
-
-        var details = document.createElement('details');
-        details.className = 'round-questions';
-
-        var summary = document.createElement('summary');
-        summary.textContent = '读后三问 · 笔记';
-
-        var detailsBody = document.createElement('div');
-        detailsBody.className = 'round-questions-body';
-
-        var questionList = document.createElement('ol');
-        questionList.className = 'round-question-list';
-        QUESTIONS.forEach(function (question) {
-            var questionItem = document.createElement('li');
-            questionItem.textContent = question;
-            questionList.appendChild(questionItem);
-        });
-
-        var textarea = document.createElement('textarea');
-        textarea.className = 'round-note-input';
-        textarea.placeholder = '写下一句话也可以，关键是留下自己的思考。';
-        textarea.setAttribute('aria-label', reading.title + ' 的读后笔记');
-        textarea.value = read('mlmzy-learning-note-' + index, '');
-
-        detailsBody.appendChild(questionList);
-        detailsBody.appendChild(textarea);
-        details.appendChild(summary);
-        details.appendChild(detailsBody);
-
         item.appendChild(main);
-        item.appendChild(details);
         list.appendChild(item);
-
-        function syncTitle() {
-            title.classList.toggle('completed', checkbox.checked);
-        }
-
-        syncTitle();
-        checkbox.addEventListener('change', function () {
-            write('mlmzy-learning-done-' + index, checkbox.checked ? '1' : '0');
-            syncTitle();
-            updateProgress();
-        });
-
-        textarea.addEventListener('input', function () {
-            write('mlmzy-learning-note-' + index, textarea.value);
-        });
     });
-
-    updateProgress();
 })();
