@@ -2,100 +2,157 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="马列毛主义学习站的本站导航与全站检索：网站地图、文库搜索与文章搜索。" />
     <title>本站导航与检索 | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <style>
-        :root {
-            --paper: #faf9f5;
-            --ink: #1d1b19;
-            --muted: #68625b;
-            --red: #9e1414;
-            --line: #e2ddd2;
-            --card: #fffefb;
-            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
-            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: var(--sans);
-            font-size: 16px;
-            line-height: 1.8;
-        }
-
-        #nav-placeholder, #footer-placeholder { flex-shrink: 0; }
-
-        .blank-page {
-            flex: 1;
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: clamp(38px, 5vw, 64px) 1.5rem 80px;
-        }
-
-        .blank-kicker {
-            color: var(--red);
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-        }
-
-        .blank-title {
-            margin-top: 6px;
-            font-family: var(--serif);
-            font-size: clamp(2rem, 4vw, 2.6rem);
-            line-height: 1.35;
-        }
-
-        .blank-note {
-            margin-top: 22px;
-            padding: 34px;
-            border: 1px solid var(--line);
-            border-radius: 6px;
-            background: var(--card);
-            color: var(--muted);
-            font-size: 15px;
-            text-align: center;
-        }
-
-        @media (max-width: 600px) {
-            .blank-page { padding: 30px 1.25rem 60px; }
-        }
-    </style>
-    <script src="/components/site-font.js?v=5"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=1" />
+    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=1" />
+    <script src="/components/site-font.js?v=7"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=3" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
 
-    <main class="blank-page">
-        <p class="blank-kicker">教程</p>
-        <h1 class="blank-title">本站导航与检索</h1>
-        <p class="blank-note">内容正在整理中，敬请期待。</p>
+    <main class="navigation-page">
+        <header>
+            <p class="navigation-kicker">教程 · 本站导航</p>
+            <h1 class="navigation-title">本站导航与检索</h1>
+            <p class="navigation-intro">用一张思维导图找到网站的所有栏目，并在下方检索全部文库书籍与文章。</p>
+        </header>
+
+        <section class="navigation-section" aria-labelledby="siteMapTitle">
+            <div class="navigation-section-head">
+                <h2 class="navigation-section-title" id="siteMapTitle">网站地图</h2>
+                <span class="navigation-section-note">简易版</span>
+            </div>
+
+            <div class="site-map">
+                <div class="site-map-root">
+                    <span class="site-map-root-star" aria-hidden="true">★</span>
+                    <strong>马列毛主义学习站</strong>
+                    <small>理论学习 · 经典阅读 · 多媒体资源</small>
+                </div>
+
+                <div class="site-map-branches">
+                    <section class="site-map-branch">
+                        <h3 class="site-map-branch-title">阅读与文库</h3>
+                        <ul class="site-map-links">
+                            <li><a href="/">首页</a></li>
+                            <li><a href="/article">文章</a></li>
+                            <li><a href="/article/search">文章搜索</a></li>
+                            <li><a href="/library/">马列毛经典文库</a></li>
+                            <li><a href="/library/literature/">文学类文库</a></li>
+                            <li><a href="/library/non-zh/">非汉语文库</a></li>
+                            <li><a href="/library/historical/">历史书籍文库</a></li>
+                            <li><a href="/library/other/">其他文库</a></li>
+                        </ul>
+                    </section>
+
+                    <section class="site-map-branch">
+                        <h3 class="site-map-branch-title">专题与文艺</h3>
+                        <ul class="site-map-links">
+                            <li><a href="/topics/international/">国际共产主义运动</a></li>
+                            <li><a href="/topics/mao-50/">纪念毛泽东逝世50周年</a></li>
+                            <li><a href="/revolutionary-art/">革命文艺</a></li>
+                            <li><a href="/revolutionary-art/painting/">美术</a></li>
+                            <li><a href="/revolutionary-art/movie/">电影</a></li>
+                            <li><a href="/revolutionary-art/dance/">舞蹈</a></li>
+                            <li><a href="/revolutionary-art/music/">音乐</a></li>
+                            <li><span class="is-locked">戏剧（暂未开放）</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="site-map-branch">
+                        <h3 class="site-map-branch-title">资源与教程</h3>
+                        <ul class="site-map-links">
+                            <li><a href="/resources/">资源</a></li>
+                            <li><a href="/resources/video/">视频</a></li>
+                            <li><a href="/resources/law">学习法律</a></li>
+                            <li><span class="is-locked">左翼网站（暂未开放）</span></li>
+                            <li><a href="/tutorial/navigation/">本站导航与检索</a></li>
+                            <li><a href="/tutorial-1/">从零学习马列毛主义</a></li>
+                            <li><a href="/tutorial-2/">实践教程</a></li>
+                        </ul>
+                    </section>
+
+                    <section class="site-map-branch">
+                        <h3 class="site-map-branch-title">网站与关于</h3>
+                        <ul class="site-map-links">
+                            <li><a href="/download/">下载</a></li>
+                            <li><a href="/announcement/">公告</a></li>
+                            <li><a href="/about/">关于本站</a></li>
+                            <li><a href="/contribute/">投稿</a></li>
+                            <li><a href="/investment/">网站投入</a></li>
+                            <li><a href="/stats/">网站数据</a></li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="navigation-section" aria-labelledby="siteSearchTitle">
+            <div class="navigation-section-head">
+                <h2 class="navigation-section-title" id="siteSearchTitle">全站检索</h2>
+                <span class="navigation-section-note" id="navigationDataNote">文库与文章</span>
+            </div>
+
+            <div class="navigation-search-form">
+                <svg class="navigation-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                    class="navigation-search-input"
+                    id="siteSearchInput"
+                    type="search"
+                    placeholder="搜索全部文库与文章，可用空格分隔关键词"
+                    aria-label="搜索全部文库与文章，可用空格分隔关键词"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                <button class="navigation-search-clear" id="siteSearchClear" type="button" aria-label="清除搜索" hidden>×</button>
+            </div>
+
+            <div class="navigation-types" role="group" aria-label="搜索结果类型">
+                <button class="navigation-type" type="button" data-type="library" aria-pressed="true">
+                    文库 <span class="navigation-type-count" id="libraryTypeCount">0</span>
+                </button>
+                <button class="navigation-type" type="button" data-type="article" aria-pressed="false">
+                    文章 <span class="navigation-type-count" id="articleTypeCount">0</span>
+                </button>
+            </div>
+
+            <p class="navigation-search-status" id="siteSearchStatus">正在加载全站文库与文章…</p>
+            <ul class="navigation-results" id="siteSearchResults" aria-live="polite"></ul>
+            <p class="navigation-search-empty" id="siteSearchEmpty" hidden>没有找到匹配的内容，换个关键词试试。</p>
+        </section>
     </main>
 
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=56')
-            .then(function (res) { return res.text(); })
+        fetch('/components/nav.html?v=58')
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
         fetch('/components/footer.html?v=11')
-            .then(function (res) { return res.text(); })
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=30"></script>
+    <script src="/components/tutorial-navigation.js?v=1"></script>
+    <script src="/components/nav.js?v=32"></script>
 </body>
 </html>

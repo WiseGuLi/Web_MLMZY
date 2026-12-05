@@ -218,12 +218,15 @@ var navCloseSuppressUntil = 0;
     var THEME_KEY = 'mlmzy-appearance-theme';
     var FONT_KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
+    var BG_KEY = 'mlmzy-appearance-background';
     var THEME_TEXT = { light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
+    var BG_TEXT = { cream: '米白背景', white: '纯白背景' };
     var theme = null;
     var font = null;
     var navPosition = null;
+    var background = null;
 
     function readValue(key, allowed, fallback) {
         try {
@@ -252,11 +255,15 @@ var navCloseSuppressUntil = 0;
         if (navPosition === null) {
             navPosition = readValue(NAV_KEY, ['top', 'bottom'], 'top');
         }
+        if (background === null) {
+            background = readValue(BG_KEY, ['cream', 'white'], 'cream');
+        }
     }
 
     function getText(type) {
         if (type === 'theme') return THEME_TEXT[theme];
         if (type === 'nav') return NAV_TEXT[navPosition];
+        if (type === 'background') return BG_TEXT[background];
         return FONT_TEXT[font];
     }
 
@@ -264,10 +271,12 @@ var navCloseSuppressUntil = 0;
         if (button.disabled) return;
 
         var type = button.getAttribute('data-appearance-toggle');
-        if (type !== 'theme' && type !== 'font' && type !== 'nav') return;
+        if (type !== 'theme' && type !== 'font' && type !== 'nav' && type !== 'background') return;
 
         var text = getText(type);
-        var value = type === 'theme' ? theme : (type === 'nav' ? navPosition : font);
+        var value = type === 'theme'
+            ? theme
+            : (type === 'nav' ? navPosition : (type === 'background' ? background : font));
         button.setAttribute('data-value', value);
 
         var label = button.querySelector('[data-appearance-label]');
@@ -281,6 +290,7 @@ var navCloseSuppressUntil = 0;
     function applyAppearance() {
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
+        document.documentElement.setAttribute('data-bg', background);
     }
 
     function syncAll() {
@@ -332,6 +342,9 @@ var navCloseSuppressUntil = 0;
             navCloseSuppressUntil = Date.now() + 1200;
             navPosition = navPosition === 'top' ? 'bottom' : 'top';
             saveValue(NAV_KEY, navPosition);
+        } else if (type === 'background') {
+            background = background === 'cream' ? 'white' : 'cream';
+            saveValue(BG_KEY, background);
         } else {
             return;
         }

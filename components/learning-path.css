@@ -1,0 +1,495 @@
+/* 从零学习马列毛主义 */
+:root {
+    --paper: #faf9f5;
+    --ink: #1d1b19;
+    --muted: #68625b;
+    --red: #9e1414;
+    --red-dark: #7c0d0d;
+    --line: #e2ddd2;
+    --card: #fffefb;
+    --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+}
+
+#nav-placeholder,
+#footer-placeholder {
+    flex-shrink: 0;
+}
+
+.learning-page {
+    flex: 1;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: clamp(38px, 5vw, 64px) 1.5rem 90px;
+}
+
+.learning-hero {
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--line);
+}
+
+.learning-kicker {
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    line-height: 1.5;
+}
+
+.learning-title {
+    margin-top: 7px;
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+}
+
+.learning-intro {
+    max-width: 780px;
+    margin-top: 13px;
+    color: #4b463f;
+    font-size: 16px;
+    line-height: 1.95;
+}
+
+.learning-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+}
+
+.learning-progress-label {
+    flex: 0 0 auto;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.learning-progress-track {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eee8de;
+}
+
+.learning-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #b21c1c, var(--red));
+    transition: width 0.3s ease;
+}
+
+.learning-progress-count {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+.learning-stage {
+    margin-top: 46px;
+}
+
+.learning-stage-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+}
+
+.learning-stage-index {
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+}
+
+.learning-stage-title {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+}
+
+.learning-stage-desc {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* 准备期 */
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.concept-card {
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+}
+
+.concept-card strong {
+    display: block;
+    color: var(--red);
+    font-family: var(--serif);
+    font-size: 1.06rem;
+    line-height: 1.5;
+}
+
+.concept-card span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* 奠基期 */
+.foundation-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.foundation-item {
+    padding: 17px 18px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    border-radius: 3px;
+    background: var(--card);
+}
+
+.foundation-step {
+    color: #8a8278;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+}
+
+.foundation-title {
+    margin-top: 2px;
+    color: var(--red);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.foundation-note {
+    margin-top: 7px;
+    color: #4b463f;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* 第一轮十篇 */
+.round-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+    list-style: none;
+    counter-reset: reading;
+}
+
+.round-item {
+    counter-increment: reading;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+}
+
+.round-item-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+}
+
+.round-number {
+    flex: 0 0 auto;
+    width: 24px;
+    color: var(--red);
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: right;
+}
+
+.round-number::before {
+    content: counter(reading, decimal-leading-zero);
+}
+
+.round-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.round-title {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.round-title.completed {
+    color: #8a8278;
+    text-decoration: line-through;
+    text-decoration-color: rgba(158, 20, 20, 0.3);
+}
+
+.round-note {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.round-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    min-height: 30px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    user-select: none;
+}
+
+.round-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--red);
+    cursor: pointer;
+}
+
+.round-questions {
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.round-questions > summary {
+    padding: 10px 17px 10px 53px;
+    color: #7c0d0d;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+    list-style: none;
+}
+
+.round-questions > summary::-webkit-details-marker {
+    display: none;
+}
+
+.round-questions > summary::before {
+    content: "＋";
+    display: inline-block;
+    width: 18px;
+    color: var(--red);
+}
+
+.round-questions[open] > summary::before {
+    content: "－";
+}
+
+.round-questions-body {
+    padding: 0 17px 16px 53px;
+}
+
+.round-question-list {
+    margin: 0 0 10px 18px;
+    color: #4b463f;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.round-note-input {
+    width: 100%;
+    min-height: 76px;
+    padding: 9px 11px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #faf7f1;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.round-note-input:focus {
+    outline: 2px solid rgba(158, 20, 20, 0.24);
+    outline-offset: 1px;
+    border-color: rgba(158, 20, 20, 0.4);
+}
+
+/* 历史背景 */
+.history-note {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    background: rgba(255, 254, 251, 0.6);
+    color: #4b463f;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* 进阶分流 */
+.track-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.track-card {
+    padding: 16px 17px 18px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--red);
+    border-radius: 3px;
+    background: var(--card);
+}
+
+.track-title {
+    color: var(--red);
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.track-desc {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.track-list {
+    margin: 8px 0 0 18px;
+    color: #3d3934;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.track-tool {
+    margin-top: 8px;
+    color: #7c7368;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.learning-foot {
+    margin-top: 18px;
+    color: #8a8278;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+@media (max-width: 820px) {
+    .concept-grid,
+    .track-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .learning-page {
+        padding: 30px 1.25rem 64px;
+    }
+
+    .learning-title {
+        font-size: 2.15rem;
+    }
+
+    .learning-progress {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .learning-progress-track {
+        width: 100%;
+        flex: none;
+    }
+
+    .learning-stage {
+        margin-top: 36px;
+    }
+
+    .round-item-main {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+        padding: 14px 14px;
+    }
+
+    .round-number {
+        width: 22px;
+    }
+
+    .round-body {
+        flex: 1 1 calc(100% - 40px);
+    }
+
+    .round-check {
+        margin-left: 32px;
+    }
+
+    .round-questions > summary {
+        padding-left: 46px;
+    }
+
+    .round-questions-body {
+        padding-left: 46px;
+        padding-right: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .learning-progress-fill {
+        transition: none;
+    }
+}

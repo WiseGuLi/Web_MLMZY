@@ -6,3 +6,29 @@ html[data-font="sans"] body *::after {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
         'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif !important;
 }
+
+/* 全站背景：米白（默认）/ 纯白。覆盖各页面原有的渐变和底色。 */
+html[data-bg="cream"] {
+    --paper: #faf9f5;
+}
+
+html[data-bg="white"] {
+    --paper: #ffffff;
+}
+
+html[data-bg="cream"] body,
+html[data-bg="cream"],
+html[data-bg="white"] body,
+html[data-bg="white"] {
+    background-image: none !important;
+}
+
+html[data-bg="cream"] body,
+html[data-bg="cream"] {
+    background-color: #faf9f5 !important;
+}
+
+html[data-bg="white"] body,
+html[data-bg="white"] {
+    background-color: #ffffff !important;
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>搜索文章 | 马列毛主义学习站</title>
+    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
+    <link rel="stylesheet" href="/components/article-search.css?v=1" />
+    <script src="/components/site-font.js?v=7"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=3" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="article-search-page">
+        <a class="article-search-back" href="/article">← 返回文章</a>
+        <p class="article-search-kicker">文章检索</p>
+        <h1 class="article-search-title">搜索文章</h1>
+        <p class="article-search-intro">输入文章标题中的关键词，可用空格分隔多个关键词。</p>
+
+        <div class="article-search-form">
+            <svg class="article-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input
+                class="article-search-input"
+                id="articleSearchInput"
+                type="search"
+                placeholder="搜索文章标题"
+                aria-label="搜索文章标题，可用空格分隔关键词"
+                autocomplete="off"
+                spellcheck="false"
+            />
+            <button class="article-search-clear" id="articleSearchClear" type="button" aria-label="清除搜索" hidden>×</button>
+        </div>
+
+        <p class="article-search-status" id="articleSearchStatus">正在加载文章…</p>
+        <ul class="article-search-results" id="articleSearchResults" aria-live="polite"></ul>
+        <p class="article-search-empty" id="articleSearchEmpty" hidden>没有找到匹配的文章，换个关键词试试。</p>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=58')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=11')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
+    </script>
+    <script src="/components/article-search.js?v=1"></script>
+    <script src="/components/nav.js?v=32"></script>
+</body>
+</html>

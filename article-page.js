@@ -227,6 +227,13 @@
 
         view.innerHTML =
             '<h1 class="mobile-page-title">文章</h1>' +
+            '<a class="article-search-entry mobile-article-search" href="/article/search" aria-label="搜索文章标题">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+                    '<circle cx="11" cy="11" r="7"></circle>' +
+                    '<path d="m20 20-3.5-3.5"></path>' +
+                '</svg>' +
+                '<span>搜索文章标题…</span>' +
+            '</a>' +
             '<div class="home-intro">' +
                 '<p class="eyebrow">文章栏目</p>' +
                 '<h2>在阅读中把理论变成方法</h2>' +

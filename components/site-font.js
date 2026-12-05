@@ -4,8 +4,10 @@
 
     var KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
+    var BG_KEY = 'mlmzy-appearance-background';
     var DEFAULT_FONT = 'serif';
     var DEFAULT_NAV_POSITION = 'top';
+    var DEFAULT_BACKGROUND = 'cream';
     var LOADING_MASKS = [
         '/icons/加载动画/加载1.svg',
         '/icons/加载动画/加载2.svg',
@@ -42,8 +44,24 @@
         return position;
     }
 
+    function readBackground() {
+        try {
+            var value = window.localStorage.getItem(BG_KEY);
+            return value === 'white' || value === 'cream' ? value : DEFAULT_BACKGROUND;
+        } catch (error) {
+            return DEFAULT_BACKGROUND;
+        }
+    }
+
+    function applyBackground(value) {
+        var background = value === 'white' ? 'white' : 'cream';
+        document.documentElement.setAttribute('data-bg', background);
+        return background;
+    }
+
     applyFont(readFont());
     applyNavPosition(readNavPosition());
+    applyBackground(readBackground());
 
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
@@ -99,6 +117,8 @@
             applyFont(event.newValue === 'sans' ? 'sans' : 'serif');
         } else if (event.key === NAV_KEY) {
             applyNavPosition(event.newValue === 'bottom' ? 'bottom' : 'top');
+        } else if (event.key === BG_KEY) {
+            applyBackground(event.newValue === 'white' ? 'white' : 'cream');
         }
     });
 
@@ -106,10 +126,13 @@
     window.SiteFont = {
         key: KEY,
         navKey: NAV_KEY,
+        bgKey: BG_KEY,
         read: readFont,
         apply: applyFont,
         readNavPosition: readNavPosition,
         applyNavPosition: applyNavPosition,
+        readBackground: readBackground,
+        applyBackground: applyBackground,
         randomizeLoading: randomizeLoadingMask
     };
 })();

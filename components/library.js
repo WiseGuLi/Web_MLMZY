@@ -37,12 +37,35 @@
                     useCategory: true
                 }
             };
-            var libraryKey = new URLSearchParams(window.location.search).get('library')
+            var pathParts = window.location.pathname.split('/').filter(Boolean);
+            var pathLibrary = '';
+            var pathCategory = '';
+            if (pathParts[0] === 'library') {
+                var secondPath = pathParts[1] ? decodeURIComponent(pathParts[1]) : '';
+                if (LIBRARIES[secondPath]) {
+                    pathLibrary = secondPath;
+                    pathCategory = pathParts[2] ? decodeURIComponent(pathParts[2]) : '';
+                } else if (secondPath && secondPath !== 'index.html') {
+                    pathLibrary = 'classic';
+                    pathCategory = secondPath;
+                }
+            }
+
+            var queryParams = new URLSearchParams(window.location.search);
+            var libraryKey = pathLibrary
+                || queryParams.get('library')
                 || document.documentElement.getAttribute('data-library')
                 || 'classic';
             if (!LIBRARIES[libraryKey]) libraryKey = 'classic';
             var LIB = LIBRARIES[libraryKey];
-            var LIBRARY_CONFIG_URL = LIB.config;
+            var initialCategory = pathCategory;
+            var initialSearch = queryParams.get('') || queryParams.get('q') || queryParams.get('search') || '';
+            if (!initialSearch) {
+                var rawQuery = window.location.search.replace(/^\?/, '');
+                if (rawQuery.charAt(0) === '=') {
+                    initialSearch = decodeURIComponent(rawQuery.slice(1).split('&')[0].replace(/\+/g, ' '));
+                }
+            }            var LIBRARY_CONFIG_URL = LIB.config;
             var COLLECTION_CONFIG_URL = LIB.collections || '';
             var MERGED_AUTHOR = '马克思 & 恩格斯';
             var CATEGORY_ORDER = [];
@@ -66,6 +89,10 @@
             var bookList = document.getElementById('bookList');
             var searchInput = document.getElementById('librarySearch');
             var searchClear = document.getElementById('searchClear');
+            if (initialSearch) {
+                searchInput.value = initialSearch;
+                searchClear.hidden = false;
+            }
             var viewSwitch = document.getElementById('viewSwitch');
             var viewButtons = Array.prototype.slice.call(viewSwitch.querySelectorAll('.view-btn'));
             var libraryContainer = document.querySelector('.library-container');
@@ -1066,6 +1093,19 @@
                 window.requestAnimationFrame(updateSlider);
             }
 
+            function selectInitialCategory() {
+                if (!initialCategory) return false;
+                var target = initialCategory === '全部' ? '全部' : normalizeCategory(initialCategory);
+                var radio = radios.find(function (item) {
+                    return item.value === target;
+                });
+                if (!radio) return false;
+                radio.checked = true;
+                updateSlider();
+                syncCategorySelect();
+                return true;
+            }
+
             function selectFirstAvailableCategory() {
                 var current = getSelectedCategory();
                 if (current === '全部' && books.length) return;
@@ -1304,7 +1344,7 @@
                     buildCategories();
 
                     if (!initialSelectionDone) {
-                        selectFirstAvailableCategory();
+                        if (!selectInitialCategory()) selectFirstAvailableCategory();
                         initialSelectionDone = true;
                     }
 

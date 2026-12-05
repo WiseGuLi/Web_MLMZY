@@ -6,72 +6,194 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="从零学习马列毛主义：准备期、奠基期、第一轮十篇、历史背景与进阶分流。" />
+    <title>从零学习马列毛主义 | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <title>教程 | 马列毛主义学习站</title>
-    <style>
-        /* 重置所有边距，页面主体保持空白 */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: #faf9f5;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #nav-placeholder,
-        #footer-placeholder {
-            flex-shrink: 0;
-        }
-
-        /* 教程内容待后续填充 */
-        .main-content {
-            flex: 1;
-        }
-    </style>
-    <script src="/components/site-font.js?v=5"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=1" />
+    <link rel="stylesheet" href="/components/learning-path.css?v=1" />
+    <script src="/components/site-font.js?v=7"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=3" />
 </head>
 <body>
-
     <div id="nav-placeholder"></div>
 
-    <div class="main-content"></div>
+    <main class="learning-page">
+        <header class="learning-hero">
+            <p class="learning-kicker">教程 · 从零开始</p>
+            <h1 class="learning-title">从零学习马列毛主义</h1>
+            <p class="learning-intro">
+                先弄懂最基本的概念，再读几篇奠基性的文本，然后走完第一轮十篇。
+                不要求一上来就读懂全部，只要求每一篇都能回答：它在解决什么问题？
+            </p>
+
+            <div class="learning-progress" aria-label="第一轮十篇阅读进度">
+                <span class="learning-progress-label">第一轮进度</span>
+                <div class="learning-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="learningProgressTrack">
+                    <span class="learning-progress-fill" id="learningProgressFill"></span>
+                </div>
+                <span class="learning-progress-count" id="learningProgressCount">0 / 10 已完成</span>
+            </div>
+        </header>
+
+        <section class="learning-stage" aria-labelledby="stage0Title">
+            <div class="learning-stage-head">
+                <span class="learning-stage-index">00</span>
+                <h2 class="learning-stage-title" id="stage0Title">准备期</h2>
+            </div>
+            <p class="learning-stage-desc">先用 5—6 篇概念短文把最基础的名词弄清楚，不让术语成为第一道门槛。</p>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <strong>共产主义</strong>
+                    <span>不是“平均分配”的口号，而是消灭阶级、消灭私有制、实现人的自由全面发展的运动。</span>
+                </div>
+                <div class="concept-card">
+                    <strong>无产阶级</strong>
+                    <span>不占有生产资料、靠出卖劳动力为生的雇佣劳动者阶级。</span>
+                </div>
+                <div class="concept-card">
+                    <strong>资产阶级</strong>
+                    <span>占有生产资料、依靠雇佣劳动获取剩余价值的阶级。</span>
+                </div>
+                <div class="concept-card">
+                    <strong>剩余价值</strong>
+                    <span>工人创造的新价值中，超过劳动力价值、被资本家无偿占有的部分。</span>
+                </div>
+                <div class="concept-card">
+                    <strong>唯物史观</strong>
+                    <span>社会存在决定社会意识，生产力和生产关系的矛盾推动社会历史发展。</span>
+                </div>
+                <div class="concept-card">
+                    <strong>阶级斗争</strong>
+                    <span>阶级社会里被压迫阶级与压迫阶级之间的根本利益冲突和斗争。</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="learning-stage" aria-labelledby="stage1Title">
+            <div class="learning-stage-head">
+                <span class="learning-stage-index">01</span>
+                <h2 class="learning-stage-title" id="stage1Title">奠基期</h2>
+            </div>
+            <p class="learning-stage-desc">用两篇文本建立马克思主义的整体图景，感受纲领性文本的力量。</p>
+
+            <div class="foundation-list">
+                <article class="foundation-item">
+                    <p class="foundation-step">第一步</p>
+                    <h3 class="foundation-title">恩格斯《社会主义从空想到科学的发展》</h3>
+                    <p class="foundation-note">
+                        读前须知：写作背景是 19 世纪 70—80 年代，马克思主义需要同空想社会主义和各种机会主义划清界限。
+                        抓住两个问题：为什么社会主义能够从空想变成科学？唯物史观和剩余价值学说各自解决了什么？
+                    </p>
+                </article>
+
+                <article class="foundation-item">
+                    <p class="foundation-step">第二步</p>
+                    <h3 class="foundation-title">《共产党宣言》（含七篇序言）</h3>
+                    <p class="foundation-note">
+                        读前须知：1848 年为共产主义者同盟起草，直接面对的是资产阶级对共产主义的恐惧和诬蔑。
+                        抓住两个问题：资产阶级社会为什么必然产生自己的掘墓人？共产党的纲领和策略是什么？
+                        七篇序言要看不同历史条件下的补充和修正。
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="learning-stage" aria-labelledby="stage2Title">
+            <div class="learning-stage-head">
+                <span class="learning-stage-index">02</span>
+                <h2 class="learning-stage-title" id="stage2Title">第一轮十篇</h2>
+            </div>
+            <p class="learning-stage-desc">
+                每篇先看“读前三十秒”，读完勾选完成，再用“读后三问”留下几句话。
+                一轮走完，至少要能说出每篇在回答什么问题。
+            </p>
+
+            <ul class="round-list" id="roundList"></ul>
+        </section>
+
+        <section class="learning-stage" aria-labelledby="stage3Title">
+            <div class="learning-stage-head">
+                <span class="learning-stage-index">03</span>
+                <h2 class="learning-stage-title" id="stage3Title">历史背景</h2>
+            </div>
+            <p class="learning-stage-desc">历史背景不集中学，即用即取。</p>
+            <p class="history-note">
+                每篇原著前面都已经放了“读前三十秒”背景卡片：哪一年、发生了什么、想反驳谁。
+                读到时再查，不设一门前置历史课，也不要求先背完历史年表。
+            </p>
+        </section>
+
+        <section class="learning-stage" aria-labelledby="stage4Title">
+            <div class="learning-stage-head">
+                <span class="learning-stage-index">04</span>
+                <h2 class="learning-stage-title" id="stage4Title">进阶分流</h2>
+            </div>
+            <p class="learning-stage-desc">第一轮走完后，按兴趣三选一。每条线只列篇目和一句话说明。</p>
+
+            <div class="track-grid">
+                <article class="track-card">
+                    <h3 class="track-title">哲学线</h3>
+                    <p class="track-desc">从实践和辩证法入手，理解马克思主义的认识论与历史观。</p>
+                    <ol class="track-list">
+                        <li>《关于费尔巴哈的提纲》</li>
+                        <li>列宁《谈谈辩证法问题》</li>
+                        <li>《1844年经济学哲学手稿》</li>
+                        <li>《德意志意识形态》（费尔巴哈章）</li>
+                    </ol>
+                    <p class="track-tool">不碰康德、黑格尔原著。</p>
+                </article>
+
+                <article class="track-card">
+                    <h3 class="track-title">政治经济学线</h3>
+                    <p class="track-desc">从帝国主义走到资本的生产过程，建立政治经济学的骨架。</p>
+                    <ol class="track-list">
+                        <li>列宁《帝国主义是资本主义的最高阶段》</li>
+                        <li>马克思《工资、价格和利润》</li>
+                        <li>《资本论》第一卷</li>
+                    </ol>
+                    <p class="track-tool">工具书：徐禾《政治经济学概论》。</p>
+                </article>
+
+                <article class="track-card">
+                    <h3 class="track-title">科学社会主义与历史线</h3>
+                    <p class="track-desc">从革命史和战略策略入手，理解国家、政党与阶级力量的关系。</p>
+                    <ol class="track-list">
+                        <li>《法兰西内战》</li>
+                        <li>《路易·波拿巴的雾月十八日》</li>
+                        <li>列宁《怎么办？》</li>
+                        <li>列宁《国家与革命》</li>
+                        <li>列宁《共产主义运动中的“左派”幼稚病》</li>
+                        <li>毛泽东《新民主主义论》</li>
+                    </ol>
+                </article>
+            </div>
+
+            <p class="learning-foot">先走完，再谈读得深不深。路线会继续调整。</p>
+        </section>
+    </main>
 
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=56')
-            .then(res => {
+        fetch('/components/nav.html?v=58')
+            .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
             })
-            .then(data => {
-                document.getElementById('nav-placeholder').innerHTML = data;
-            })
-            .catch(err => {
-                console.warn('顶栏加载失败:', err);
-            });
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
         fetch('/components/footer.html?v=11')
-            .then(res => {
+            .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
             })
-            .then(data => {
-                document.getElementById('footer-placeholder').innerHTML = data;
-            })
-            .catch(err => {
-                console.warn('页脚加载失败:', err);
-            });
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-
-    <script src="/components/nav.js?v=30"></script>
+    <script src="/components/learning-path.js?v=1"></script>
+    <script src="/components/nav.js?v=32"></script>
 </body>
 </html>
