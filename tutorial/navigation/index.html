@@ -11,9 +11,9 @@
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=2" />
+    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=3" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=4" />
+    <link rel="stylesheet" href="/components/site-font.css?v=5" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -104,7 +104,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=59')
+        fetch('/components/nav.html?v=60')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();

@@ -71,11 +71,23 @@
         return '/article/' + encodeURIComponent(article.category) + '/' + encodeURIComponent(article.title);
     }
 
+    function updateSearchUrl() {
+        var terms = input.value.trim();
+        var url = '/article/search/';
+        if (terms) url += '?=' + encodeURIComponent(terms);
+        try {
+            window.history.replaceState(null, '', url);
+        } catch (error) {
+            /* 忽略不支持 history 的环境 */
+        }
+    }
+
     function render() {
         var terms = getTerms();
         clearButton.hidden = !input.value;
         list.innerHTML = '';
         empty.hidden = true;
+        status.classList.remove('is-loading');
 
         if (!terms.length) {
             status.hidden = false;
@@ -159,6 +171,7 @@
         .then(function (text) {
             var rows = parseCsv(text);
             if (rows.length < 2) {
+                status.classList.remove('is-loading');
                 status.textContent = '文章正在整理中，敬请期待。';
                 return;
             }
@@ -188,22 +201,28 @@
         })
         .catch(function (error) {
             console.warn('文章搜索数据加载失败:', error);
+            status.classList.remove('is-loading');
             status.textContent = '文章数据加载失败，请尝试刷新网页。';
             empty.hidden = true;
         });
 
     setInitialQuery();
-    if (input.value) render();
-    input.addEventListener('input', render);
+    if (input.value) updateSearchUrl();
+    input.addEventListener('input', function () {
+        updateSearchUrl();
+        render();
+    });
     input.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && input.value) {
             input.value = '';
+            updateSearchUrl();
             render();
         }
     });
     clearButton.addEventListener('click', function () {
         input.value = '';
         input.focus();
+        updateSearchUrl();
         render();
     });
 

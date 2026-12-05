@@ -171,6 +171,19 @@
         return input.value.trim().toLowerCase().split(/[\s\u3000]+/).filter(Boolean);
     }
 
+    function updateSearchUrl() {
+        var parts = [];
+        var terms = input.value.trim();
+        if (terms) parts.push('=' + encodeURIComponent(terms));
+        if (activeType !== 'library') parts.push('type=' + activeType);
+        var query = parts.length ? '?' + parts.join('&') : '';
+        try {
+            window.history.replaceState(null, '', window.location.pathname + query);
+        } catch (error) {
+            /* 忽略不支持 history 的环境 */
+        }
+    }
+
     function bookHref(book) {
         var path = '/library/';
         if (book.library.key !== 'classic') path += book.library.key + '/';
@@ -204,6 +217,7 @@
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === type));
         });
+        updateSearchUrl();
         render();
     }
 
@@ -292,6 +306,7 @@
         clearButton.hidden = !input.value;
         results.innerHTML = '';
         empty.hidden = true;
+        status.classList.remove('is-loading');
 
         var matchedBooks = terms.length ? books.filter(function (book) {
             return bookMatches(book, terms);
@@ -303,15 +318,15 @@
         libraryCount.textContent = String(matchedBooks.length);
         articleCount.textContent = String(matchedArticles.length);
 
+        typeButtons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
+        });
+
         if (!terms.length) {
             status.hidden = false;
             status.textContent = '输入关键词，检索全站文库与文章。';
             return;
         }
-
-        typeButtons.forEach(function (button) {
-            button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
-        });
 
         var active = activeType === 'library' ? matchedBooks : matchedArticles;
         status.hidden = false;
@@ -340,6 +355,11 @@
             input.value = query;
             clearButton.hidden = false;
         }
+        var type = params.get('type');
+        if (type === 'article' || type === 'library') activeType = type;
+        typeButtons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
+        });
     }
 
     typeButtons.forEach(function (button) {
@@ -351,22 +371,29 @@
     clearButton.addEventListener('click', function () {
         input.value = '';
         input.focus();
+        updateSearchUrl();
         render();
     });
 
-    input.addEventListener('input', render);
+    input.addEventListener('input', function () {
+        updateSearchUrl();
+        render();
+    });
     input.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && input.value) {
             input.value = '';
+            updateSearchUrl();
             render();
         }
     });
 
     setInitialQuery();
+    if (window.location.search) updateSearchUrl();
     status.hidden = false;
     status.textContent = '正在加载全站文库与文章…';
 
     Promise.all([loadBooks(), loadArticles()]).then(function () {
+        status.classList.remove('is-loading');
         if (dataNote) {
             dataNote.textContent = '已载入 ' + books.length + ' 本文库书籍、' + articles.length + ' 篇文章';
         }
@@ -378,6 +405,7 @@
         }
     }).catch(function (error) {
         console.warn('全站检索数据加载失败:', error);
+        status.classList.remove('is-loading');
         status.textContent = '全站检索数据加载失败，请尝试刷新网页。';
     });
 })();
