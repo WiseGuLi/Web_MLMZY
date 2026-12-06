@@ -209,15 +209,35 @@
             width: 17px;
             height: 17px;
             flex-shrink: 0;
-            opacity: 0.88;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+
+        .notice-banner-tag {
+            flex-shrink: 0;
+            color: #ffd86b;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.55;
         }
 
         .notice-banner-title {
+            flex: 1;
+            min-width: 0;
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
             font-size: 15px;
             line-height: 1.55;
+        }
+
+        .notice-banner-hint {
+            flex-shrink: 0;
+            color: rgba(255, 250, 242, 0.68);
+            font-size: 13px;
+            line-height: 1.55;
+            white-space: nowrap;
         }
 
         .notice-banner-close {
@@ -994,11 +1014,10 @@
     <!-- ===== 首页公告横幅（内容读取 data/公告.csv，只显示最新公告标题） ===== -->
     <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
         <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
-            <svg class="notice-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
-                <path d="M17 9a4 4 0 0 1 0 6"></path>
-            </svg>
+            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=1" alt="" width="17" height="17" />
+            <span class="notice-banner-tag">【公告】</span>
             <span class="notice-banner-title" id="noticeBannerTitle"></span>
+            <span class="notice-banner-hint">点击查看详情</span>
         </a>
         <button class="notice-banner-close" id="noticeBannerClose" type="button" aria-label="关闭公告横幅">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
