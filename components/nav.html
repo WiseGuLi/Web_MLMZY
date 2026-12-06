@@ -153,8 +153,8 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/资源/文艺.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/文艺.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
+        mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
         transition: background-color 0.15s;
     }
 
@@ -248,22 +248,22 @@
     }
 
     /* 下拉展开：面板淡入下移，列表项轻微错峰滑入。 */
-    .nav-more details[open] > .nav-sub {
+    .nav-more details.is-nav-animating > .nav-sub {
         transform-origin: top right;
         animation: nav-dropdown-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
-    .nav-more details[open] > .nav-sub > li {
+    .nav-more details.is-nav-animating > .nav-sub > li {
         animation: nav-dropdown-item-in 0.22s ease both;
     }
 
-    .nav-more details[open] > .nav-sub > li:nth-child(2) { animation-delay: 20ms; }
-    .nav-more details[open] > .nav-sub > li:nth-child(3) { animation-delay: 38ms; }
-    .nav-more details[open] > .nav-sub > li:nth-child(4) { animation-delay: 56ms; }
-    .nav-more details[open] > .nav-sub > li:nth-child(5) { animation-delay: 74ms; }
-    .nav-more details[open] > .nav-sub > li:nth-child(6) { animation-delay: 92ms; }
+    .nav-more details.is-nav-animating > .nav-sub > li:nth-child(2) { animation-delay: 20ms; }
+    .nav-more details.is-nav-animating > .nav-sub > li:nth-child(3) { animation-delay: 38ms; }
+    .nav-more details.is-nav-animating > .nav-sub > li:nth-child(4) { animation-delay: 56ms; }
+    .nav-more details.is-nav-animating > .nav-sub > li:nth-child(5) { animation-delay: 74ms; }
+    .nav-more details.is-nav-animating > .nav-sub > li:nth-child(6) { animation-delay: 92ms; }
 
-    html[data-nav-position="bottom"] .nav-more details[open] > .nav-sub {
+    html[data-nav-position="bottom"] .nav-more details.is-nav-animating > .nav-sub {
         transform-origin: bottom right;
         animation-name: nav-dropdown-in-up;
     }
@@ -309,8 +309,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .nav-more details[open] > .nav-sub,
-        .nav-more details[open] > .nav-sub > li {
+        .nav-more details.is-nav-animating > .nav-sub,
+        .nav-more details.is-nav-animating > .nav-sub > li {
             animation: none;
         }
 
@@ -390,8 +390,8 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/资源/文艺.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/文艺.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
+        mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
         transition: background-color 0.15s ease;
     }
 
@@ -421,6 +421,32 @@
         -webkit-mask: url('/icons/顶栏/资源/视频.svg?v=1') no-repeat center / contain;
         mask: url('/icons/顶栏/资源/视频.svg?v=1') no-repeat center / contain;
         transition: background-color 0.15s ease;
+    }
+
+    .nav-sub a.nav-site .sub-icon,
+    .nav-sub a.nav-media .sub-icon,
+    .nav-sub a.nav-database .sub-icon {
+        width: 18px;
+        height: 18px;
+        display: block;
+        flex-shrink: 0;
+        background-color: currentColor;
+        transition: background-color 0.15s ease;
+    }
+
+    .nav-sub a.nav-site .sub-icon {
+        -webkit-mask: url('/icons/顶栏/资源/网站.svg?v=1') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/网站.svg?v=1') no-repeat center / contain;
+    }
+
+    .nav-sub a.nav-media .sub-icon {
+        -webkit-mask: url('/icons/顶栏/资源/媒体.svg?v=1') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/媒体.svg?v=1') no-repeat center / contain;
+    }
+
+    .nav-sub a.nav-database .sub-icon {
+        -webkit-mask: url('/icons/顶栏/资源/资料库.svg?v=1') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/资料库.svg?v=1') no-repeat center / contain;
     }
 
     .nav-sub a.nav-video:hover,
@@ -1799,22 +1825,34 @@
                 </summary>
                 <ul class="nav-sub">
                     <li>
+                        <a class="nav-sub-link nav-site" href="/resources/websites/">
+                            <span class="sub-icon" aria-hidden="true"></span>
+                            <span class="label">网站</span>
+                        </a>
+                    </li>
+                    <li>
                         <a class="nav-sub-link nav-video" href="/resources/video/">
                             <span class="sub-icon nav-video-icon" aria-hidden="true"></span>
                             <span class="label">视频</span>
                         </a>
                     </li>
                     <li>
-                        <a class="nav-sub-link nav-law" href="/resources/law">
+                        <a class="nav-sub-link nav-media" href="/resources/media/">
                             <span class="sub-icon" aria-hidden="true"></span>
-                            <span class="label">学习法律</span>
+                            <span class="label">新闻媒体</span>
                         </a>
                     </li>
                     <li>
-                        <span class="nav-sub-link nav-disabled" aria-disabled="true" title="功能暂未开放">
-                            <img src="/icons/顶栏/资源/网站.svg?v=1" alt="左翼网站图标">
-                            <span class="label">左翼网站</span>
-                        </span>
+                        <a class="nav-sub-link nav-database" href="/resources/database/">
+                            <span class="sub-icon" aria-hidden="true"></span>
+                            <span class="label">资料库</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-sub-link nav-law" href="/resources/law/">
+                            <span class="sub-icon" aria-hidden="true"></span>
+                            <span class="label">学习法律</span>
+                        </a>
                     </li>
                 </ul>
             </details>

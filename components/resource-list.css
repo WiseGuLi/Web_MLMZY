@@ -1,0 +1,223 @@
+/* 资源列表页：网站 / 新闻媒体 / 资料库 */
+:root {
+    --paper: #faf9f5;
+    --ink: #1d1b19;
+    --muted: #68625b;
+    --red: #9e1414;
+    --line: #e2ddd2;
+    --card: #fffefb;
+    --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+}
+
+#nav-placeholder,
+#footer-placeholder {
+    flex-shrink: 0;
+}
+
+.resource-page {
+    flex: 1;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: clamp(36px, 5vw, 60px) 1.5rem 82px;
+}
+
+.resource-kicker {
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+}
+
+.resource-title {
+    margin-top: 5px;
+    font-family: var(--serif);
+    font-size: clamp(2.1rem, 4.6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+}
+
+.resource-intro {
+    max-width: 760px;
+    margin-top: 11px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.resource-note {
+    margin-top: 20px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    border-radius: 3px;
+    background: rgba(255, 254, 251, 0.72);
+    color: #5f574e;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.resource-note a {
+    color: var(--red);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.resource-source {
+    margin-top: 9px;
+    color: #7c7368;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.resource-source a {
+    color: var(--red);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.resource-status {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.resource-status[hidden] {
+    display: none;
+}
+
+.resource-list {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.resource-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 17px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.resource-main {
+    min-width: 0;
+}
+
+.resource-name {
+    display: inline-block;
+    color: var(--red);
+    font-family: var(--serif);
+    font-size: 1.16rem;
+    font-weight: 700;
+    line-height: 1.55;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.resource-name:hover,
+a.resource-name:focus-visible {
+    color: #7c0d0d;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline: none;
+}
+
+.resource-description {
+    margin-top: 3px;
+    color: #5f574e;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.resource-url {
+    display: block;
+    margin-top: 4px;
+    color: #8a8278;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.resource-access {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.8;
+    white-space: nowrap;
+}
+
+.resource-access.is-ok {
+    background: rgba(31, 122, 61, 0.09);
+    color: #1f7a3d;
+}
+
+.resource-access.is-blocked {
+    background: rgba(158, 20, 20, 0.08);
+    color: var(--red);
+}
+
+.resource-access.is-unknown {
+    background: rgba(104, 98, 91, 0.1);
+    color: #7c7368;
+}
+
+.resource-empty {
+    margin-top: 20px;
+    padding: 26px 18px;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+}
+
+.resource-empty[hidden] {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .resource-page {
+        padding: 28px 1.25rem 60px;
+    }
+
+    .resource-title {
+        font-size: 2rem;
+    }
+
+    .resource-item {
+        display: block;
+        padding: 15px 2px;
+    }
+
+    .resource-access {
+        display: inline-block;
+        margin-top: 8px;
+    }
+}

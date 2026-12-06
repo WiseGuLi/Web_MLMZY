@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/components/tutorial-navigation.css?v=5" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=6" />
+    <link rel="stylesheet" href="/components/site-font.css?v=7" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -78,7 +78,10 @@
                         <section class="site-map-branch">
                             <h3 class="site-map-branch-title">资源与教程</h3>
                             <ul class="site-map-links">
+                                <li><a href="/resources/websites/">网站</a></li>
                                 <li><a href="/resources/video/">视频</a></li>
+                                <li><a href="/resources/media/">新闻媒体</a></li>
+                                <li><a href="/resources/database/">资料库</a></li>
                                 <li><a href="/resources/law">学习法律</a></li>
                                 <li><span class="is-locked">左翼网站（暂未开放）</span></li>
                                 <li><a href="/tutorial/navigation/">本站导航与检索</a></li>
@@ -145,7 +148,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=65')
+        fetch('/components/nav.html?v=67')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -162,6 +165,6 @@
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
     <script src="/components/tutorial-navigation.js?v=5"></script>
-    <script src="/components/nav.js?v=35"></script>
+    <script src="/components/nav.js?v=39"></script>
 </body>
 </html>

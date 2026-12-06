@@ -53,6 +53,7 @@ html[data-bg="white"] {
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;
+    filter: drop-shadow(0 0 5px rgba(255, 190, 60, 0.55));
     animation: click-effect-star-pop var(--star-duration, 560ms) cubic-bezier(0.17, 0.67, 0.35, 1) var(--star-delay, 0ms) forwards;
 }
 

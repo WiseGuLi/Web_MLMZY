@@ -518,12 +518,21 @@ var navCloseSuppressUntil = 0;
         }
     });
 
-    /* 切回顶栏模式时恢复默认状态 */
+    /* 切换顶栏/底栏模式时，自动收起已展开的导航、下拉和外观面板。 */
     if (typeof window.MutationObserver === 'function') {
+        var lastNavPosition = html.getAttribute('data-nav-position');
         new window.MutationObserver(function () {
-            if (html.getAttribute('data-nav-position') !== 'bottom' && isListOpen()) {
-                setListOpen(false);
-            }
+            var currentNavPosition = html.getAttribute('data-nav-position');
+            if (currentNavPosition === lastNavPosition) return;
+            lastNavPosition = currentNavPosition;
+
+            if (isListOpen()) setListOpen(false);
+
+            var topToggle = document.getElementById('nav-toggle');
+            if (topToggle && topToggle.checked) topToggle.checked = false;
+
+            closeAppearancePanel();
+            closeMoreMenus();
         }).observe(html, { attributes: true, attributeFilter: ['data-nav-position'] });
     }
 
@@ -570,22 +579,22 @@ var navCloseSuppressUntil = 0;
         if (!enabled() || (reducedMotion && reducedMotion.matches)) return;
 
         var host = getLayer();
-        var colors = ['#ffd86b', '#ffbf47', '#fff2b0'];
+        var colors = ['#ffd86b', '#ffb020', '#ff6b5a', '#fff3b0'];
 
-        for (var i = 0; i < 5; i++) {
-            var angle = (Math.PI * 2 * i / 5) + (Math.random() - 0.5) * 0.7;
-            var distance = 18 + Math.random() * 28;
+        for (var i = 0; i < 7; i++) {
+            var angle = (Math.PI * 2 * i / 7) + (Math.random() - 0.5) * 0.55;
+            var distance = 26 + Math.random() * 38;
             var star = document.createElement('span');
             star.className = 'click-effect-star';
             star.style.left = x + 'px';
             star.style.top = y + 'px';
-            star.style.setProperty('--star-size', (8 + Math.random() * 6).toFixed(1) + 'px');
+            star.style.setProperty('--star-size', (11 + Math.random() * 9).toFixed(1) + 'px');
             star.style.setProperty('--star-color', colors[i % colors.length]);
             star.style.setProperty('--star-dx', (Math.cos(angle) * distance).toFixed(1) + 'px');
             star.style.setProperty('--star-dy', (Math.sin(angle) * distance).toFixed(1) + 'px');
             star.style.setProperty('--star-rotation', Math.round(Math.random() * 360) + 'deg');
-            star.style.setProperty('--star-duration', Math.round(480 + Math.random() * 220) + 'ms');
-            star.style.setProperty('--star-delay', Math.round(Math.random() * 45) + 'ms');
+            star.style.setProperty('--star-duration', Math.round(620 + Math.random() * 260) + 'ms');
+            star.style.setProperty('--star-delay', Math.round(Math.random() * 55) + 'ms');
 
             (function (node) {
                 node.addEventListener('animationend', function () {
@@ -633,5 +642,41 @@ var navCloseSuppressUntil = 0;
         if (event.detail !== 0) return;
         var point = pointForEvent(event);
         spawn(point.x, point.y);
+    }, true);
+})();
+
+/* 下拉动画重播：每次重新展开都重新触发，不依赖 [open] 首次渲染。 */
+(function () {
+    'use strict';
+
+    function replay(details) {
+        if (!details || !details.matches('.nav-more details')) return;
+
+        details.classList.remove('is-nav-animating');
+        if (!details.open) return;
+
+        /* 强制回流，让同一个 details 再次展开时重新播放 CSS 动画。 */
+        void details.offsetWidth;
+        details.classList.add('is-nav-animating');
+
+        window.clearTimeout(details.navAnimationTimer);
+        details.navAnimationTimer = window.setTimeout(function () {
+            details.classList.remove('is-nav-animating');
+        }, 600);
+    }
+
+    document.addEventListener('click', function (event) {
+        var summary = event.target && event.target.closest
+            ? event.target.closest('summary')
+            : null;
+        if (!summary) return;
+
+        var details = summary.parentElement;
+        if (!details || !details.matches('.nav-more details')) return;
+
+        /* 等 details 完成本次展开/收起后再判断并重播。 */
+        window.setTimeout(function () {
+            replay(details);
+        }, 0);
     }, true);
 })();

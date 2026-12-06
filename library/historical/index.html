@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/components/library.css?v=7" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=6" />
+    <link rel="stylesheet" href="/components/site-font.css?v=7" />
 </head>
 <body>
 
@@ -118,7 +118,7 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=65')
+        fetch('/components/nav.html?v=67')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
@@ -136,6 +136,6 @@
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
     <script src="/components/library.js?v=10"></script>
 
-    <script src="/components/nav.js?v=35"></script>
+    <script src="/components/nav.js?v=39"></script>
 </body>
 </html>

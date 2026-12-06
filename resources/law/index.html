@@ -755,7 +755,8 @@
         }
     </style>
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=6" />
+    <link rel="stylesheet" href="/components/site-font.css?v=7" />
+    <link rel="stylesheet" href="/components/resource-tabs.css?v=1" />
 </head>
 <body>
 
@@ -1156,7 +1157,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=65')
+        fetch('/components/nav.html?v=67')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1243,6 +1244,7 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=35"></script>
+    <script src="/components/nav.js?v=39"></script>
+    <script src="/components/resource-tabs.js?v=1"></script>
 </body>
 </html>

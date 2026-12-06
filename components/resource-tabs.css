@@ -1,0 +1,52 @@
+/* 资源各页面之间的快速切换 */
+.resource-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 32px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #eae5db;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.resource-tabs a {
+    padding: 8px 17px;
+    border-radius: 999px;
+    color: #666;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.resource-tabs a:hover,
+.resource-tabs a:focus-visible {
+    color: #9e1414;
+    outline: none;
+}
+
+.resource-tabs a[aria-current="page"] {
+    background: #fffefb;
+    color: #9e1414;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 640px) {
+    .resource-tabs {
+        margin-bottom: 24px;
+    }
+
+    .resource-tabs a {
+        padding: 7px 13px;
+        font-size: 13px;
+    }
+}

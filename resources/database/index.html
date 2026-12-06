@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="马列毛主义相关文献资料库索引，标注中国大陆可访问性。" />
+    <title>资料库 | 马列毛主义学习站</title>
+    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
+    <link rel="stylesheet" href="/components/resource-tabs.css?v=1" />
+    <link rel="stylesheet" href="/components/resource-list.css?v=1" />
+    <link rel="stylesheet" href="/components/loading.css?v=4" />
+    <script src="/components/site-font.js?v=7"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=7" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="resource-page" data-resource-page="database" data-config="/data/资源/资料库.csv" data-name-header="资料库名称">
+        <header>
+            <p class="resource-kicker">资源 · 资料库</p>
+            <h1 class="resource-title">资料库</h1>
+            <p class="resource-intro">整理可供检索和阅读的文献资料库入口，包括历史档案与翻译资料。</p>
+        </header>
+
+        <div class="resource-note">
+            可访问性指中国大陆能否正常访问。部分网站可能已经失效或更换地址，发现错误请到<a href="/about/">关于页面反馈</a>。
+            <p class="resource-source">资料来源于 <a href="https://hxch.top" target="_blank" rel="noopener noreferrer">红星网·MLM文库</a>。</p>
+        </div>
+
+        <p class="resource-status is-loading" id="resourceStatus" role="status">正在加载资料库列表…</p>
+        <ul class="resource-list" id="resourceList" aria-live="polite"></ul>
+        <p class="resource-empty" id="resourceEmpty" hidden>暂无资料库条目。</p>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=67')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=11')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
+    </script>
+    <script src="/components/nav.js?v=39"></script>
+    <script src="/components/resource-tabs.js?v=1"></script>
+    <script src="/components/resource-list.js?v=1"></script>
+</body>
+</html>

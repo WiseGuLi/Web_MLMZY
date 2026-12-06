@@ -647,7 +647,14 @@
             border-right: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
             text-decoration: none;
-            transition: background 0.18s ease;
+            transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: background 0.18s ease, transform 0.22s ease;
+        }
+
+        .feature-card.is-tilting {
+            transition: background 0.18s ease, transform 0.08s linear;
         }
 
         .feature-card:not(.is-static):hover {
@@ -988,7 +995,7 @@
         }
     </style>
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=6" />
+    <link rel="stylesheet" href="/components/site-font.css?v=7" />
 </head>
 <body>
     <!-- 顶部导航栏占位 -->
@@ -1669,7 +1676,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=65')
+        fetch('/components/nav.html?v=67')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1693,6 +1700,62 @@
                 console.warn('页脚加载失败:', err);
             });
     </script>
-    <script src="/components/nav.js?v=35"></script>
+
+    <!-- 首页功能卡片：跟随鼠标位置做轻微 3D 倾斜 -->
+    <script>
+        (function () {
+            'use strict';
+
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.feature-card'));
+            var hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
+            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            function reset(card) {
+                card.style.setProperty('--tilt-x', '0deg');
+                card.style.setProperty('--tilt-y', '0deg');
+                card.classList.remove('is-tilting');
+            }
+
+            function enabled() {
+                return hoverMedia.matches && !reducedMotion.matches;
+            }
+
+            cards.forEach(function (card) {
+                card.addEventListener('pointermove', function (event) {
+                    if (!enabled() || event.pointerType === 'touch') return;
+
+                    var rect = card.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+
+                    var x = (event.clientX - rect.left) / rect.width - 0.5;
+                    var y = (event.clientY - rect.top) / rect.height - 0.5;
+                    var tiltY = Math.max(-1, Math.min(1, x)) * 7;
+                    var tiltX = Math.max(-1, Math.min(1, y)) * -6;
+
+                    card.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
+                    card.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
+                    card.classList.add('is-tilting');
+                });
+
+                card.addEventListener('pointerleave', function () {
+                    reset(card);
+                });
+
+                card.addEventListener('pointercancel', function () {
+                    reset(card);
+                });
+            });
+
+            function resetAll() {
+                cards.forEach(reset);
+            }
+
+            if (reducedMotion.addEventListener) {
+                reducedMotion.addEventListener('change', resetAll);
+                hoverMedia.addEventListener('change', resetAll);
+            }
+        })();
+    </script>
+    <script src="/components/nav.js?v=39"></script>
 </body>
 </html>
