@@ -195,7 +195,7 @@
             font-size: 15px;
             font-weight: 500;
             text-decoration: none;
-            transition: color 0.15s ease, background 0.18s ease, transform 0.2s ease;
+            transition: color 0.15s ease;
         }
 
         .category-tabs a::before {
@@ -204,49 +204,19 @@
             height: 15px;
             flex-shrink: 0;
             background: transparent;
-            transition: background 0.18s ease, transform 0.2s ease;
         }
 
         .category-tabs a:hover {
             color: var(--red);
-            transform: translateX(2px);
         }
 
         .category-tabs a.is-active {
             color: var(--red);
             font-weight: 600;
-            animation: article-tab-in 0.22s ease both;
         }
 
         .category-tabs a.is-active::before {
             background: var(--red);
-            transform: scaleY(1.15);
-        }
-
-        @keyframes article-tab-in {
-            from {
-                opacity: 0.45;
-                transform: translateX(-4px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        #articleView.article-view-enter {
-            animation: article-view-in 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-        }
-
-        @keyframes article-view-in {
-            from {
-                opacity: 0;
-                transform: translateY(7px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         /* ----- 右侧正文区 ----- */
@@ -336,14 +306,9 @@
             font-size: 20px;
             font-weight: 500;
             line-height: 0.8;
-            transition: transform 0.18s ease;
         }
 
         .back-link:hover svg {
-            transform: translateX(-2px);
-        }
-
-        .back-link:hover .back-less {
             transform: translateX(-2px);
         }
 
@@ -1000,19 +965,6 @@
             .sidebar-toggle {
                 transition: none;
             }
-
-            #articleView.article-view-enter,
-            .category-tabs a.is-active {
-                animation: none;
-            }
-
-            .back-link svg {
-                transition: none;
-            }
-
-            .back-less {
-                transition: none;
-            }
         }
     </style>
     <link rel="stylesheet" href="/components/loading.css?v=4" />
@@ -1077,11 +1029,11 @@
     <div id="footer-placeholder"></div>
 
     <script src="/components/marked.min.js?v=1"></script>
-    <script src="/article-page.js?v=14"></script>
+    <script src="/article-page.js?v=15"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=77')
+        fetch('/components/nav.html?v=78')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();

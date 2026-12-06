@@ -1068,6 +1068,44 @@
         display: none;
     }
 
+    @media (max-width: 640px) {
+        .download-modal {
+            padding: 14px;
+        }
+
+        .download-modal-panel {
+            width: 100%;
+            max-height: calc(100dvh - 28px);
+            padding: 20px 16px;
+            overflow-y: auto;
+        }
+
+        .download-modal-title {
+            font-size: 1.4rem;
+        }
+
+        .download-modal-note {
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .download-options {
+            margin-top: 15px;
+        }
+
+        .download-option {
+            padding: 12px;
+        }
+
+        .download-option strong {
+            font-size: 14px;
+        }
+
+        .download-option small {
+            font-size: 12px;
+        }
+    }
+
     /* ===== 全站回到顶部 ===== */
     .site-back-to-top {
         position: fixed;
@@ -2196,46 +2234,44 @@
             <span class="appearance-switch" aria-hidden="true"><span></span></span>
         </button>
     </div>
-
-    </header>
+</header>
 
 <div class="download-modal" id="downloadModal" data-android-url="" hidden>
-        <div class="download-modal-backdrop" data-download-close></div>
-        <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
-            <header class="download-modal-head">
-                <div>
-                    <p class="download-modal-kicker">安装与下载</p>
-                    <h2 class="download-modal-title" id="downloadModalTitle">选择下载方式</h2>
-                </div>
-                <button class="download-modal-close" type="button" aria-label="关闭下载弹窗" data-download-close>×</button>
-
-            <p class="download-modal-note">你可以把本站安装到桌面，或下载安卓版安装包。</p>
-            <div class="download-options">
-                <button class="download-option" type="button" data-install-app>
-                    <svg class="download-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="13" rx="1.5"></rect>
-                        <path d="M8 21h8M12 17v4"></path>
-                    </svg>
-                    <span>
-                        <strong>安装到桌面</strong>
-                        <small>像普通应用一样从桌面打开本站</small>
-                    </span>
-                </button>
-                <button class="download-option" type="button" data-download-android>
-                    <svg class="download-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
-                        <path d="M10 5h4M11 18.5h2"></path>
-                    </svg>
-                    <span>
-                        <strong>下载安卓版</strong>
-                        <small>安卓安装包整理中，暂未提供下载</small>
-                    </span>
-                </button>
+    <div class="download-modal-backdrop" data-download-close></div>
+    <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+        <header class="download-modal-head">
+            <div>
+                <p class="download-modal-kicker">安装与下载</p>
+                <h2 class="download-modal-title" id="downloadModalTitle">选择下载方式</h2>
             </div>
-            <p class="download-status" id="downloadStatus" hidden></p>
-        </section>
-    </div>
-</header>
+            <button class="download-modal-close" type="button" aria-label="关闭下载弹窗" data-download-close>×</button>
+        </header>
+        <p class="download-modal-note">你可以把本站安装到桌面，或下载安卓版安装包。</p>
+        <div class="download-options">
+            <button class="download-option" type="button" data-install-app>
+                <svg class="download-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="13" rx="1.5"></rect>
+                    <path d="M8 21h8M12 17v4"></path>
+                </svg>
+                <span>
+                    <strong>安装到桌面</strong>
+                    <small>像普通应用一样从桌面打开本站</small>
+                </span>
+            </button>
+            <button class="download-option" type="button" data-download-android>
+                <svg class="download-option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
+                    <path d="M10 5h4M11 18.5h2"></path>
+                </svg>
+                <span>
+                    <strong>下载安卓版</strong>
+                    <small>安卓安装包整理中，暂未提供下载</small>
+                </span>
+            </button>
+        </div>
+        <p class="download-status" id="downloadStatus" hidden></p>
+    </section>
+</div>
 
 <button class="site-back-to-top" type="button" data-back-to-top aria-label="回到顶部">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
