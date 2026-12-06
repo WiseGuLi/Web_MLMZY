@@ -1,4 +1,4 @@
-/* 资源页面公共胶囊导航：网站 / 视频 / 新闻媒体 / 资料库 / 学习法律 */
+/* 资源页面公共胶囊导航：网站 / 视频 / 新闻媒体 / 资料库 */
 (function () {
     'use strict';
 
@@ -6,8 +6,7 @@
         { label: '网站', href: '/resources/websites/' },
         { label: '视频', href: '/resources/video/' },
         { label: '新闻媒体', href: '/resources/media/' },
-        { label: '资料库', href: '/resources/database/' },
-        { label: '法律', href: '/resources/law/' }
+        { label: '资料库', href: '/resources/database/' }
     ];
 
     var main = document.querySelector('main');

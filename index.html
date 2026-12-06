@@ -1678,7 +1678,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=69')
+        fetch('/components/nav.html?v=70')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1725,8 +1725,8 @@
 
                     var x = (event.clientX - rect.left) / rect.width - 0.5;
                     var y = (event.clientY - rect.top) / rect.height - 0.5;
-                    var tiltY = Math.max(-1, Math.min(1, x)) * 8;
-                    var tiltX = Math.max(-1, Math.min(1, y)) * -7;
+                    var tiltY = Math.max(-1, Math.min(1, x)) * 12;
+                    var tiltX = Math.max(-1, Math.min(1, y)) * -10;
 
                     card.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
                     card.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
@@ -1743,6 +1743,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=41"></script>
+    <script src="/components/nav.js?v=43"></script>
 </body>
 </html>

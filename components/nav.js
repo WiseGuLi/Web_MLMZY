@@ -652,26 +652,52 @@ var navCloseSuppressUntil = 0;
     function replay(details) {
         if (!details || !details.matches('.nav-more details')) return;
 
+        var sub = details.querySelector(':scope > .nav-sub');
+        if (!sub) return;
+
         if (!details.open) {
-            window.clearTimeout(details.navAnimationTimer);
+            if (details.navAnimation) {
+                details.navAnimation.cancel();
+                details.navAnimation = null;
+            }
             details.classList.remove('is-nav-animating');
             delete details.dataset.navAnimating;
+            details.dataset.navWasOpen = '0';
             return;
         }
 
-        /* 同一次展开只允许触发一次动画，避免重复点击或事件冒泡造成重播。 */
-        if (details.dataset.navAnimating === '1') return;
-        details.dataset.navAnimating = '1';
+        /* 同一个展开周期内只触发一次，避免重复点击/事件冒泡导致闪烁。 */
+        if (details.dataset.navWasOpen === '1') return;
+        details.dataset.navWasOpen = '1';
 
+        if (details.navAnimation) details.navAnimation.cancel();
+
+        if (typeof sub.animate === 'function' &&
+            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            var from = {
+                opacity: 0,
+                transform: window.matchMedia('(max-width: 900px)').matches || details.closest('[data-nav-position="bottom"]')
+                    ? 'translateY(6px) scale(0.98)'
+                    : 'translateY(-6px) scale(0.98)'
+            };
+            details.navAnimation = sub.animate(
+                [from, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+                {
+                    duration: 200,
+                    easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+                    fill: 'both'
+                }
+            );
+            return;
+        }
+
+        /* Web Animations API 不可用时退回 CSS 动画。 */
         details.classList.remove('is-nav-animating');
-        /* 强制回流，让同一个 details 再次展开时重新播放 CSS 动画。 */
         void details.offsetWidth;
         details.classList.add('is-nav-animating');
-
         window.clearTimeout(details.navAnimationTimer);
         details.navAnimationTimer = window.setTimeout(function () {
             details.classList.remove('is-nav-animating');
-            delete details.dataset.navAnimating;
         }, 600);
     }
 
@@ -687,6 +713,19 @@ var navCloseSuppressUntil = 0;
         /* 等 details 完成本次展开/收起后再判断并重播。 */
         window.setTimeout(function () {
             replay(details);
+        }, 0);
+    }, true);
+
+    /* 点击外部关闭后清除展开状态，保证下次重新展开仍会播放一次动画。 */
+    document.addEventListener('click', function () {
+        window.setTimeout(function () {
+            var menus = document.querySelectorAll('.nav-more details');
+            for (var i = 0; i < menus.length; i++) {
+                if (menus[i].open) continue;
+                menus[i].dataset.navWasOpen = '0';
+                menus[i].classList.remove('is-nav-animating');
+                delete menus[i].dataset.navAnimating;
+            }
         }, 0);
     }, true);
 })();

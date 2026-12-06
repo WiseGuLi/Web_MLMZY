@@ -40,7 +40,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=69')
+        fetch('/components/nav.html?v=70')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
@@ -50,8 +50,8 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=41"></script>
-    <script src="/components/resource-tabs.js?v=2"></script>
+    <script src="/components/nav.js?v=43"></script>
+    <script src="/components/resource-tabs.js?v=3"></script>
     <script src="/components/resource-list.js?v=1"></script>
 </body>
 </html>
