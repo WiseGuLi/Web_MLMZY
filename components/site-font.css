@@ -32,3 +32,51 @@ html[data-bg="white"] body,
 html[data-bg="white"] {
     background-color: #ffffff !important;
 }
+
+/* 点击效果：单层五角星粒子，不拦截鼠标事件。 */
+#click-effect-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.click-effect-star {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--star-size, 10px);
+    height: var(--star-size, 10px);
+    background: var(--star-color, #ffd86b);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: click-effect-star-pop var(--star-duration, 560ms) cubic-bezier(0.17, 0.67, 0.35, 1) var(--star-delay, 0ms) forwards;
+}
+
+@keyframes click-effect-star-pop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.25) rotate(var(--star-rotation, 0deg));
+    }
+
+    18% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform:
+            translate(calc(-50% + var(--star-dx, 0px)), calc(-50% + var(--star-dy, 0px)))
+            scale(1)
+            rotate(calc(var(--star-rotation, 0deg) + 80deg));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #click-effect-layer {
+        display: none !important;
+    }
+}

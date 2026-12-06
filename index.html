@@ -988,7 +988,7 @@
         }
     </style>
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=5" />
+    <link rel="stylesheet" href="/components/site-font.css?v=6" />
 </head>
 <body>
     <!-- 顶部导航栏占位 -->
@@ -1669,7 +1669,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=62')
+        fetch('/components/nav.html?v=64')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1693,6 +1693,6 @@
                 console.warn('页脚加载失败:', err);
             });
     </script>
-    <script src="/components/nav.js?v=32"></script>
+    <script src="/components/nav.js?v=34"></script>
 </body>
 </html>

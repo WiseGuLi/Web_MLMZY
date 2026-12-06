@@ -219,14 +219,17 @@ var navCloseSuppressUntil = 0;
     var FONT_KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
     var BG_KEY = 'mlmzy-appearance-background';
+    var CLICK_KEY = 'mlmzy-appearance-click-effect';
     var THEME_TEXT = { light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
     var BG_TEXT = { cream: '米白背景', white: '纯白背景' };
+    var CLICK_TEXT = { off: '点击效果 · 关闭', stars: '点击效果 · 五角星' };
     var theme = null;
     var font = null;
     var navPosition = null;
     var background = null;
+    var clickEffect = null;
 
     function readValue(key, allowed, fallback) {
         try {
@@ -258,12 +261,16 @@ var navCloseSuppressUntil = 0;
         if (background === null) {
             background = readValue(BG_KEY, ['cream', 'white'], 'cream');
         }
+        if (clickEffect === null) {
+            clickEffect = readValue(CLICK_KEY, ['off', 'stars'], 'off');
+        }
     }
 
     function getText(type) {
         if (type === 'theme') return THEME_TEXT[theme];
         if (type === 'nav') return NAV_TEXT[navPosition];
         if (type === 'background') return BG_TEXT[background];
+        if (type === 'click') return CLICK_TEXT[clickEffect];
         return FONT_TEXT[font];
     }
 
@@ -271,12 +278,17 @@ var navCloseSuppressUntil = 0;
         if (button.disabled) return;
 
         var type = button.getAttribute('data-appearance-toggle');
-        if (type !== 'theme' && type !== 'font' && type !== 'nav' && type !== 'background') return;
+        if (type !== 'theme' && type !== 'font' && type !== 'nav' &&
+            type !== 'background' && type !== 'click') return;
 
         var text = getText(type);
         var value = type === 'theme'
             ? theme
-            : (type === 'nav' ? navPosition : (type === 'background' ? background : font));
+            : (type === 'nav'
+                ? navPosition
+                : (type === 'background'
+                    ? background
+                    : (type === 'click' ? clickEffect : font)));
         button.setAttribute('data-value', value);
 
         var label = button.querySelector('[data-appearance-label]');
@@ -291,6 +303,7 @@ var navCloseSuppressUntil = 0;
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
         document.documentElement.setAttribute('data-bg', background);
+        document.documentElement.setAttribute('data-click-effect', clickEffect);
     }
 
     function syncAll() {
@@ -345,6 +358,9 @@ var navCloseSuppressUntil = 0;
         } else if (type === 'background') {
             background = background === 'cream' ? 'white' : 'cream';
             saveValue(BG_KEY, background);
+        } else if (type === 'click') {
+            clickEffect = clickEffect === 'stars' ? 'off' : 'stars';
+            saveValue(CLICK_KEY, clickEffect);
         } else {
             return;
         }
@@ -356,6 +372,12 @@ var navCloseSuppressUntil = 0;
     initAppearance();
     document.addEventListener('DOMContentLoaded', initAppearance);
     window.addEventListener('load', initAppearance);
+
+    window.addEventListener('storage', function (event) {
+        if (event.key !== CLICK_KEY) return;
+        clickEffect = event.newValue === 'stars' ? 'stars' : 'off';
+        syncAll();
+    });
 
     var navPlaceholder = document.getElementById('nav-placeholder');
     if (navPlaceholder && typeof window.MutationObserver === 'function') {
@@ -509,4 +531,100 @@ var navCloseSuppressUntil = 0;
             subtree: true
         });
     }
+})();
+
+/* 点击五角星效果：全局事件委托，不为任何按钮单独绑定。 */
+(function () {
+    'use strict';
+
+    var KEY = 'mlmzy-appearance-click-effect';
+    var MAX_STARS = 60;
+    var layer = null;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function enabled() {
+        try {
+            return window.localStorage.getItem(KEY) === 'stars';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function getLayer() {
+        if (layer && document.documentElement.contains(layer)) return layer;
+        layer = document.createElement('div');
+        layer.id = 'click-effect-layer';
+        layer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(layer);
+        return layer;
+    }
+
+    function spawn(x, y) {
+        if (!enabled() || (reducedMotion && reducedMotion.matches)) return;
+
+        var host = getLayer();
+        var colors = ['#ffd86b', '#ffbf47', '#fff2b0'];
+
+        for (var i = 0; i < 5; i++) {
+            var angle = (Math.PI * 2 * i / 5) + (Math.random() - 0.5) * 0.7;
+            var distance = 18 + Math.random() * 28;
+            var star = document.createElement('span');
+            star.className = 'click-effect-star';
+            star.style.left = x + 'px';
+            star.style.top = y + 'px';
+            star.style.setProperty('--star-size', (8 + Math.random() * 6).toFixed(1) + 'px');
+            star.style.setProperty('--star-color', colors[i % colors.length]);
+            star.style.setProperty('--star-dx', (Math.cos(angle) * distance).toFixed(1) + 'px');
+            star.style.setProperty('--star-dy', (Math.sin(angle) * distance).toFixed(1) + 'px');
+            star.style.setProperty('--star-rotation', Math.round(Math.random() * 360) + 'deg');
+            star.style.setProperty('--star-duration', Math.round(480 + Math.random() * 220) + 'ms');
+            star.style.setProperty('--star-delay', Math.round(Math.random() * 45) + 'ms');
+
+            (function (node) {
+                node.addEventListener('animationend', function () {
+                    node.remove();
+                }, { once: true });
+                window.setTimeout(function () {
+                    if (node.parentNode) node.remove();
+                }, 1300);
+            })(star);
+
+            host.appendChild(star);        }
+
+        while (host.children.length > MAX_STARS) {
+            host.firstElementChild.remove();
+        }
+    }
+
+    function pointForEvent(event) {
+        if (event.clientX || event.clientY) {
+            return { x: event.clientX, y: event.clientY };
+        }
+
+        var target = event.target && event.target.closest
+            ? event.target.closest('a, button, input, textarea, select, summary, [role="button"]')
+            : null;
+        if (!target) target = event.target;
+        if (!target || !target.getBoundingClientRect) {
+            return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        }
+
+        var rect = target.getBoundingClientRect();
+        return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
+    }
+
+    document.addEventListener('pointerdown', function (event) {
+        if (event.button !== 0 || event.isPrimary === false) return;
+        spawn(event.clientX, event.clientY);
+    }, { capture: true, passive: true });
+
+    /* 键盘触发的 click 没有指针坐标，使用目标元素中心。 */
+    document.addEventListener('click', function (event) {
+        if (event.detail !== 0) return;
+        var point = pointForEvent(event);
+        spawn(point.x, point.y);
+    }, true);
 })();

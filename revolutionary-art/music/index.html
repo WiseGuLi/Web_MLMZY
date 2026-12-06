@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/components/music.css?v=2" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=5" />
+    <link rel="stylesheet" href="/components/site-font.css?v=6" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -62,7 +62,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=62')
+        fetch('/components/nav.html?v=64')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
@@ -73,6 +73,6 @@
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
     <script src="/components/music.js?v=2"></script>
-    <script src="/components/nav.js?v=32"></script>
+    <script src="/components/nav.js?v=34"></script>
 </body>
 </html>

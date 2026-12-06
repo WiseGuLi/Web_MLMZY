@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/components/tutorial-navigation.css?v=5" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=7"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=5" />
+    <link rel="stylesheet" href="/components/site-font.css?v=6" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -23,7 +23,7 @@
         <header>
             <p class="navigation-kicker">教程 · 本站导航</p>
             <h1 class="navigation-title">本站导航与检索</h1>
-            <p class="navigation-intro">网站导航与全站检索合并在本页，用上方胶囊切换。带有 <code>?=</code> 搜索参数的网址会自动切换到检索。</p>
+            <p class="navigation-intro">这里汇总本站的栏目与页面入口，并提供覆盖全部文库和文章的全站检索。</p>
 
             <nav class="navigation-switch" aria-label="导航与检索">
                 <button type="button" data-navigation-panel="nav" aria-pressed="true">网站导航</button>
@@ -145,7 +145,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=62')
+        fetch('/components/nav.html?v=64')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -162,6 +162,6 @@
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
     <script src="/components/tutorial-navigation.js?v=5"></script>
-    <script src="/components/nav.js?v=32"></script>
+    <script src="/components/nav.js?v=34"></script>
 </body>
 </html>
