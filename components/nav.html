@@ -252,6 +252,22 @@
         transform-origin: bottom right;
     }
 
+    /* 先隐藏面板首帧，等 WAAPI 接管后再显示，避免展开瞬间闪一下。 */
+    .nav-more details.nav-anim-ready[open] > .nav-sub {
+        opacity: 0;
+    }
+
+    .nav-more details.nav-anim-ready[open] > .nav-sub > li {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-more details.nav-anim-ready[open] > .nav-sub,
+        .nav-more details.nav-anim-ready[open] > .nav-sub > li {
+            opacity: 1;
+        }
+    }
+
     @media (min-width: 901px) {
         .nav-links > li > a:hover,
         .nav-more > details > summary:hover {

@@ -663,7 +663,10 @@ var navCloseSuppressUntil = 0;
         details.navAnimations = [];
 
         if (!details.open || (reducedMotion && reducedMotion.matches)) return;
-        if (typeof sub.animate !== 'function') return;
+        if (typeof sub.animate !== 'function') {
+            details.classList.remove('nav-anim-ready');
+            return;
+        }
 
         var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
         var fromY = isBottom ? 'translateY(6px)' : 'translateY(-6px)';
@@ -703,6 +706,7 @@ var navCloseSuppressUntil = 0;
             var details = menus[i];
             if (details.dataset.navAnimBound === '1') continue;
             details.dataset.navAnimBound = '1';
+            details.classList.add('nav-anim-ready');
             details.addEventListener('toggle', function () {
                 animateDetails(this);
             });
