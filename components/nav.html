@@ -926,7 +926,7 @@
     .download-modal {
         position: fixed;
         inset: 0;
-        z-index: 1100;
+        z-index: 100000;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -940,7 +940,7 @@
     .download-modal-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(20, 18, 16, 0.46);
+        background: rgba(0, 0, 0, 0.58);
         backdrop-filter: blur(2px);
     }
 
@@ -1208,7 +1208,7 @@
         }
 
         .nav-links > li.nav-nav-entry > a {
-            width: 96px;
+            width: 102px;
         }
 
         /* 按钮内的图标、文字和下拉箭头作为一个整体居中 */
@@ -1261,7 +1261,7 @@
         }
 
         .nav-links > li.nav-nav-entry > a {
-            width: 92px;
+            width: 90px;
         }
         .nav-more--icon > details > summary {
             width: 86px;
@@ -2197,7 +2197,9 @@
         </button>
     </div>
 
-    <div class="download-modal" id="downloadModal" data-android-url="" hidden>
+    </header>
+
+<div class="download-modal" id="downloadModal" data-android-url="" hidden>
         <div class="download-modal-backdrop" data-download-close></div>
         <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
             <header class="download-modal-head">
@@ -2206,7 +2208,7 @@
                     <h2 class="download-modal-title" id="downloadModalTitle">选择下载方式</h2>
                 </div>
                 <button class="download-modal-close" type="button" aria-label="关闭下载弹窗" data-download-close>×</button>
-            </header>
+
             <p class="download-modal-note">你可以把本站安装到桌面，或下载安卓版安装包。</p>
             <div class="download-options">
                 <button class="download-option" type="button" data-install-app>

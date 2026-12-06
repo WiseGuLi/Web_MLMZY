@@ -36,7 +36,7 @@
     if (view && typeof window.MutationObserver === 'function') {
         new window.MutationObserver(replayViewAnimation).observe(view, {
             childList: true,
-            subtree: true
+            subtree: false
         });
     }
 
