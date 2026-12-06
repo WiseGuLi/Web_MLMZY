@@ -33,6 +33,7 @@
                         <button type="button" role="menuitem" data-library-key="literature">文学类文库</button>
                         <button type="button" role="menuitem" data-library-key="non-zh">非汉语文库</button>
                         <button type="button" role="menuitem" data-library-key="other">其他文库</button>
+                        <button type="button" role="menuitem" data-library-key="mao-story">[专题]毛泽东的故事</button>
                     </div>
                     <div class="library-source" aria-hidden="true">
                         <select id="librarySource" aria-label="切换文库" tabindex="-1">
@@ -41,6 +42,7 @@
                             <option value="literature">文学类文库</option>
                             <option value="non-zh">非汉语文库</option>
                             <option value="other">其他文库</option>
+                            <option value="mao-story">[专题]毛泽东的故事</option>
                         </select>
                     </div>
                 </div>
@@ -132,7 +134,7 @@
     </script>
 
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
-    <script src="/components/library.js?v=8"></script>
+    <script src="/components/library.js?v=9"></script>
 
     <script src="/components/nav.js?v=32"></script>
 </body>

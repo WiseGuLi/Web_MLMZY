@@ -174,6 +174,83 @@
             display: block;
         }
 
+        /* ===== 首页公告横幅（深灰，独立于开站横幅） ===== */
+        .notice-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: #333333;
+            color: #fffaf2;
+        }
+
+        .notice-banner[hidden] {
+            display: none;
+        }
+
+        .notice-banner-link {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex: 1;
+            min-width: 0;
+            color: #fffaf2;
+            text-decoration: none;
+        }
+
+        .notice-banner-link:hover,
+        .notice-banner-link:focus-visible {
+            color: #ffffff;
+            outline: none;
+        }
+
+        .notice-banner-icon {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            opacity: 0.88;
+        }
+
+        .notice-banner-title {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .notice-banner-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: rgba(255, 250, 242, 0.82);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .notice-banner-close:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .notice-banner-close:focus-visible {
+            outline: 2px solid #ffd86b;
+            outline-offset: 2px;
+        }
+
+        .notice-banner-close svg {
+            width: 17px;
+            height: 17px;
+            display: block;
+        }
+
         /* ===== 首屏 ===== */
         .hero {
             border-bottom: 1px solid var(--line);
@@ -780,6 +857,15 @@
                 line-height: 1.65;
             }
 
+            .notice-banner {
+                padding: 8px 1.25rem;
+            }
+
+            .notice-banner-title {
+                font-size: 14px;
+                line-height: 1.65;
+            }
+
             .section-head {
                 gap: 14px;
             }
@@ -903,6 +989,22 @@
                 </svg>
             </button>
         </div>
+    </div>
+
+    <!-- ===== 首页公告横幅（内容读取 data/公告.csv，只显示最新公告标题） ===== -->
+    <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
+        <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
+            <svg class="notice-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4Z"></path>
+                <path d="M17 9a4 4 0 0 1 0 6"></path>
+            </svg>
+            <span class="notice-banner-title" id="noticeBannerTitle"></span>
+        </a>
+        <button class="notice-banner-close" id="noticeBannerClose" type="button" aria-label="关闭公告横幅">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+        </button>
     </div>
 
     <main>
@@ -1225,6 +1327,144 @@
             window.addEventListener('resize', refreshBannerMarquee);
             window.addEventListener('load', refreshBannerMarquee);
             closeButton.addEventListener('click', dismissBanner);
+        })();
+    </script>
+
+    <!-- 首页公告横幅：读取最新公告标题，可单独关闭 -->
+    <script>
+        (function () {
+            'use strict';
+
+            var banner = document.getElementById('noticeBanner');
+            var titleNode = document.getElementById('noticeBannerTitle');
+            var closeButton = document.getElementById('noticeBannerClose');
+            var DISMISS_KEY = 'mlmzy-announcement-banner-dismissed-v1';
+            var currentHash = '';
+
+            if (!banner || !titleNode || !closeButton) return;
+
+            function parseCsv(text) {
+                var input = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+                var rows = [];
+                var row = [];
+                var field = '';
+                var inQuotes = false;
+
+                for (var i = 0; i < input.length; i++) {
+                    var ch = input.charAt(i);
+                    if (inQuotes) {
+                        if (ch === '"') {
+                            if (input.charAt(i + 1) === '"') {
+                                field += '"';
+                                i++;
+                            } else {
+                                inQuotes = false;
+                            }
+                        } else {
+                            field += ch;
+                        }
+                    } else if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        row.push(field);
+                        field = '';
+                    } else if (ch === '\n') {
+                        row.push(field);
+                        rows.push(row);
+                        row = [];
+                        field = '';
+                    } else {
+                        field += ch;
+                    }
+                }
+
+                if (field.length || row.length) {
+                    row.push(field);
+                    rows.push(row);
+                }
+
+                return rows.filter(function (cells) {
+                    return cells.some(function (cell) { return String(cell).trim() !== ''; });
+                });
+            }
+
+            function parseDate(value) {
+                var match = String(value || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+                if (!match) return 0;
+                return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            }
+
+            function hashString(value) {
+                var hash = 2166136261;
+                for (var i = 0; i < value.length; i++) {
+                    hash ^= value.charCodeAt(i);
+                    hash = Math.imul(hash, 16777619);
+                }
+                return (hash >>> 0).toString(36);
+            }
+
+            function readDismissed() {
+                try {
+                    return window.localStorage.getItem(DISMISS_KEY) || '';
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            closeButton.addEventListener('click', function () {
+                banner.hidden = true;
+                if (!currentHash) return;
+                try {
+                    window.localStorage.setItem(DISMISS_KEY, currentHash);
+                } catch (error) {
+                    /* 隐私模式下无法写入时，本次关闭仍然有效 */
+                }
+            });
+
+            fetch('/data/公告.csv?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                })
+                .then(function (text) {
+                    var rows = parseCsv(text);
+                    if (rows.length < 2) return;
+
+                    var headers = rows[0].map(function (cell) { return cell.trim(); });
+                    var dateIndex = headers.indexOf('日期');
+                    var titleIndex = headers.indexOf('公告标题');
+                    var contentIndex = headers.indexOf('公告内容');
+                    if (titleIndex === -1) return;
+
+                    var notices = rows.slice(1).map(function (cells, index) {
+                        var title = String(cells[titleIndex] || '').trim();
+                        if (!title) return null;
+                        return {
+                            title: title,
+                            date: dateIndex === -1 ? '' : String(cells[dateIndex] || '').trim(),
+                            content: contentIndex === -1 ? '' : String(cells[contentIndex] || '').trim(),
+                            time: dateIndex === -1 ? 0 : parseDate(cells[dateIndex]),
+                            order: index
+                        };
+                    }).filter(Boolean);
+
+                    if (!notices.length) return;
+                    notices.sort(function (a, b) {
+                        return (b.time - a.time) || (a.order - b.order);
+                    });
+
+                    var latest = notices[0];
+                    var latestTitle = latest.title;
+                    currentHash = hashString(latestTitle + '|' + latest.date + '|' + latest.content);
+                    if (readDismissed() === currentHash) return;
+
+                    titleNode.textContent = latestTitle;
+                    titleNode.title = latestTitle;
+                    banner.hidden = false;
+                })
+                .catch(function (error) {
+                    console.warn('公告横幅加载失败:', error);
+                });
         })();
     </script>
 

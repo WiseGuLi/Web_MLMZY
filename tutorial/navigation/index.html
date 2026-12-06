@@ -11,7 +11,7 @@
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=4" />
+    <link rel="stylesheet" href="/components/tutorial-navigation.css?v=5" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=7"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=5" />
@@ -35,7 +35,7 @@
             <div class="navigation-section">
                 <div class="navigation-section-head">
                     <h2 class="navigation-section-title" id="siteMapTitle">网站地图</h2>
-                    <span class="navigation-section-note">简易版</span>
+                    <span class="navigation-section-note" id="navigationCheckNote">正在检查链接…</span>
                 </div>
 
                 <div class="site-map">
@@ -57,6 +57,7 @@
                                 <li><a href="/library/non-zh/">非汉语文库</a></li>
                                 <li><a href="/library/historical/">历史书籍文库</a></li>
                                 <li><a href="/library/other/">其他文库</a></li>
+                                <li><a href="/library/mao-story/">[专题]毛泽东的故事</a></li>
                             </ul>
                         </section>
 
@@ -162,7 +163,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/tutorial-navigation.js?v=4"></script>
+    <script src="/components/tutorial-navigation.js?v=5"></script>
     <script src="/components/nav.js?v=32"></script>
 </body>
 </html>

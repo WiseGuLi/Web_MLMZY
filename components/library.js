@@ -35,6 +35,13 @@
                     config: '/data/文库/其他文库.csv',
                     dir: '其他文库',
                     useCategory: true
+                },
+                'mao-story': {
+                    title: '[专题]毛泽东的故事',
+                    config: '/data/文库/[专题]毛泽东的故事.csv',
+                    dir: '[专题]毛泽东的故事',
+                    useCategory: false,
+                    showDescription: false
                 }
             };
             var pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -406,6 +413,7 @@
             var books = [];
             var collections = [];
             var totalBookCount = 0;
+            var siteTotalBookCount = 0;
             var collectionPanelSeq = 0;
             var initialSelectionDone = false;
 
@@ -608,8 +616,10 @@
 
                 if (!title || !formats.length) return null;
 
-                var description = String(cells[columns.description] || '').trim() || '暂无简介。';
-                var quote = stripOuterQuotes(cells[columns.quote]);
+                var description = LIB.showDescription === false
+                    ? ''
+                    : (String(cells[columns.description] || '').trim() || '暂无简介。');
+                var quote = LIB.showDescription === false ? '' : stripOuterQuotes(cells[columns.quote]);
                 var featuredValue = String(cells[columns.featured] || '').trim();
 
                 return {
@@ -841,25 +851,28 @@
 
                 info.appendChild(titleLine);
                 info.appendChild(author);
-                info.appendChild(desc);
 
-                if (book.quote) {
-                    var quote = document.createElement('blockquote');
-                    quote.className = 'book-quote';
+                if (LIB.showDescription !== false) {
+                    info.appendChild(desc);
 
-                    var quoteOpen = document.createElement('span');
-                    quoteOpen.className = 'book-quote-mark';
-                    quoteOpen.textContent = '“';
-                    var quoteText = document.createElement('span');
-                    appendHighlightedText(quoteText, book.quote, terms);
-                    var quoteClose = document.createElement('span');
-                    quoteClose.className = 'book-quote-mark';
-                    quoteClose.textContent = '”';
+                    if (book.quote) {
+                        var quote = document.createElement('blockquote');
+                        quote.className = 'book-quote';
 
-                    quote.appendChild(quoteOpen);
-                    quote.appendChild(quoteText);
-                    quote.appendChild(quoteClose);
-                    info.appendChild(quote);
+                        var quoteOpen = document.createElement('span');
+                        quoteOpen.className = 'book-quote-mark';
+                        quoteOpen.textContent = '“';
+                        var quoteText = document.createElement('span');
+                        appendHighlightedText(quoteText, book.quote, terms);
+                        var quoteClose = document.createElement('span');
+                        quoteClose.className = 'book-quote-mark';
+                        quoteClose.textContent = '”';
+
+                        quote.appendChild(quoteOpen);
+                        quote.appendChild(quoteText);
+                        quote.appendChild(quoteClose);
+                        info.appendChild(quote);
+                    }
                 }
 
                 var actions = document.createElement('div');
@@ -1174,9 +1187,11 @@
                     quote: findColumn(headers, ['引用'])
                 };
 
-                /* “分类”列可以缺省（文学类文库暂时没有分类）。 */
+                /* “分类”列可以缺省；隐藏简介/引用的文库也允许缺这两列。 */
                 Object.keys(columns).forEach(function (key) {
-                    if (key !== 'category' && columns[key] === -1) {
+                    if (key === 'category') return;
+                    if (LIB.showDescription === false && (key === 'description' || key === 'quote')) return;
+                    if (columns[key] === -1) {
                         throw new Error('文库 CSV 缺少列：' + key);
                     }
                 });
@@ -1246,6 +1261,33 @@
                 return { collections: collections, rowCount: rows.length - 1 };
             }
 
+            async function fetchRowCount(url) {
+                try {
+                    var response = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+                    if (!response.ok) return 0;
+                    var rows = parseCsv(await response.text());
+                    return Math.max(0, rows.length - 1);
+                } catch (error) {
+                    return 0;
+                }
+            }
+
+            async function loadSiteTotal() {
+                var keys = Object.keys(LIBRARIES);
+                var counts = await Promise.all(keys.map(function (key) {
+                    var library = LIBRARIES[key];
+                    var requests = [fetchRowCount(library.config)];
+                    if (library.collections) {
+                        requests.push(fetchRowCount(library.collections));
+                    }
+                    return Promise.all(requests).then(function (values) {
+                        return values.reduce(function (sum, value) { return sum + value; }, 0);
+                    });
+                }));
+                siteTotalBookCount = counts.reduce(function (sum, value) { return sum + value; }, 0);
+                updateBookCount();
+            }
+
             function updateBookCount() {
                 var label = document.getElementById('libraryBookCount');
                 if (!label) return;
@@ -1262,7 +1304,9 @@
                     }).length;
                 }
 
-                label.textContent = '总收录 ' + formatCount(totalBookCount) + ' 本 · 当前分类 ' + formatCount(categoryCount) + ' 本';
+                label.textContent = '总收录 ' + formatCount(totalBookCount) + ' 本 · 当前分类 ' +
+                    formatCount(categoryCount) + ' 本 · 全站文库总收录 ' +
+                    (siteTotalBookCount ? formatCount(siteTotalBookCount) : '—') + ' 本';
             }
 
             /* 子分类来自 CSV 的“分类”列；经典文库沿用原有固定分类顺序。 */
@@ -1512,6 +1556,7 @@
                     attributeFilter: ['data-font']
                 });
             }
+            loadSiteTotal();
             loadBooks().then(function () {
                 loadDownloadStats();
             });

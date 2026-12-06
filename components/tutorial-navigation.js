@@ -12,7 +12,8 @@
         { key: 'literature', title: '文学类文库', config: '/data/文库/文学类文库.csv' },
         { key: 'non-zh', title: '非汉语文库', config: '/data/文库/非汉语文库.csv' },
         { key: 'historical', title: '历史书籍文库', config: '/data/文库/历史书籍文库.csv' },
-        { key: 'other', title: '其他文库', config: '/data/文库/其他文库.csv' }
+        { key: 'other', title: '其他文库', config: '/data/文库/其他文库.csv' },
+        { key: 'mao-story', title: '[专题]毛泽东的故事', config: '/data/文库/[专题]毛泽东的故事.csv' }
     ];
     var ARTICLE_CONFIG = '/data/文章.csv';
     var MERGED = '马克思 & 恩格斯';
@@ -438,4 +439,51 @@
         status.classList.remove('is-loading');
         status.textContent = '全站检索数据加载失败，请尝试刷新网页。';
     });
+
+    function checkNavigationLinks() {
+        var note = document.getElementById('navigationCheckNote');
+        var links = Array.prototype.slice.call(document.querySelectorAll('.site-map-links a[href]'));
+        var targets = links.filter(function (link) {
+            var url;
+            try {
+                url = new URL(link.getAttribute('href'), window.location.origin);
+            } catch (error) {
+                return false;
+            }
+            if (url.origin !== window.location.origin) return false;
+            if (url.pathname.indexOf('/topics/mao-50') === 0) return false;
+            return true;
+        });
+
+        if (!note) return;
+        if (!targets.length) {
+            note.textContent = '暂无内部链接可检查';
+            return;
+        }
+
+        note.textContent = '正在检查 ' + targets.length + ' 个链接…';
+
+        Promise.all(targets.map(function (link) {
+            return fetch(link.href, { method: 'GET', cache: 'no-store', redirect: 'follow' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    link.classList.remove('is-broken');
+                    link.removeAttribute('title');
+                    return true;
+                })
+                .catch(function () {
+                    link.classList.add('is-broken');
+                    link.title = '链接检查失败';
+                    return false;
+                });
+        })).then(function (results) {
+            var broken = results.filter(function (ok) { return !ok; }).length;
+            note.textContent = broken
+                ? '导航检查：' + broken + ' 个链接异常'
+                : '导航链接正常（' + targets.length + ' 个）';
+            note.title = broken ? '异常链接已标灰并加删除线' : '';
+        });
+    }
+
+    checkNavigationLinks();
 })();

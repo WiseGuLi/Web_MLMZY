@@ -245,6 +245,17 @@ body {
     color: #a29b91;
 }
 
+.site-map-links a.is-broken {
+    color: #a29b91;
+    text-decoration: line-through;
+}
+
+.site-map-links a.is-broken::after {
+    content: "（检查失败）";
+    font-size: 12px;
+    text-decoration: none;
+}
+
 /* ===== 全站检索 ===== */
 .navigation-search-form {
     position: relative;
