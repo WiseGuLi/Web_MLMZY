@@ -1,5 +1,7 @@
 # Article routes are handled by functions/article/[[path]].js
 
-# 旧的拆分布局检索页跳到新的合并页
-/tutorial/navigation/search /tutorial/navigation/?= 301
-/tutorial/navigation/search/ /tutorial/navigation/?= 301
+# 旧导航页跳转到新的独立导航检索页
+/tutorial/navigation/search /navigation/?= 301
+/tutorial/navigation/search/ /navigation/?= 301
+/tutorial/navigation /navigation/ 301
+/tutorial/navigation/ /navigation/ 301

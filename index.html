@@ -409,7 +409,7 @@
         }
 
         .hero-quote.is-tilting {
-            transition: box-shadow 0.2s ease, background 0.2s ease, transform 0s linear;
+            transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.05s ease-out;
         }
 
         .hero-quote:focus-visible {
@@ -660,7 +660,7 @@
         }
 
         .feature-card.is-tilting {
-            transition: background 0.18s ease, transform 0s linear;
+            transition: background 0.18s ease, transform 0.05s ease-out;
         }
 
         .feature-card:not(.is-static):hover {
@@ -1682,7 +1682,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=72')
+        fetch('/components/nav.html?v=75')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1747,6 +1747,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=46"></script>
+    <script src="/components/nav.js?v=49"></script>
 </body>
 </html>

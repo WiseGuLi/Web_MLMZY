@@ -1304,7 +1304,7 @@
                     }).length;
                 }
 
-                label.textContent = '本文库 ' + formatCount(totalBookCount) + ' 本 | 当前分类 ' +
+                label.textContent = '本文库 ' + formatCount(totalBookCount) + ' 本 | 此分类 ' +
                     formatCount(categoryCount) + ' 本 | 总收录 ' +
                     (siteTotalBookCount ? formatCount(siteTotalBookCount) : '—') + ' 本';
             }

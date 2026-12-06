@@ -17,14 +17,14 @@ var navCloseSuppressUntil = 0;
         if (toggle) {
             return window.getComputedStyle(toggle).display === 'none';
         }
-        return window.matchMedia('(min-width: 1100px)').matches;
+        return window.matchMedia('(min-width: 1120px)').matches;
     }
 
     function isBottomListOpen() {
         return document.documentElement.getAttribute('data-bottom-list') === 'open';
     }
 
-    var wideQuery = window.matchMedia('(min-width: 1100px)');
+    var wideQuery = window.matchMedia('(min-width: 1120px)');
     var lastMode = wideQuery.matches ? 'wide' : 'narrow';
 
     function resetModeIfChanged() {
@@ -445,7 +445,7 @@ var navCloseSuppressUntil = 0;
     }, { passive: true });
 
     window.addEventListener('resize', function () {
-        if (window.matchMedia('(min-width: 1100px)').matches) closePanel();
+        if (window.matchMedia('(min-width: 1120px)').matches) closePanel();
     });
 })();
 
@@ -724,4 +724,85 @@ var navCloseSuppressUntil = 0;
             subtree: true
         });
     }
+})();
+
+/* 下载弹窗：从“更多 → 下载”打开，选择桌面安装或安卓版。 */
+(function () {
+    'use strict';
+
+    var modal = null;
+    var lastFocus = null;
+
+    function getModal() {
+        if (!modal) modal = document.getElementById('downloadModal');
+        return modal;
+    }
+
+    function getStatus() {
+        var current = getModal();
+        return current ? current.querySelector('#downloadStatus') : null;
+    }
+
+    function openModal() {
+        var current = getModal();
+        if (!current) return;
+        lastFocus = document.activeElement;
+        document.querySelectorAll('.nav-more details[open]').forEach(function (details) {
+            details.open = false;
+        });
+        current.hidden = false;
+        var status = getStatus();
+        if (status) status.hidden = true;
+        var closeButton = current.querySelector('.download-modal-close');
+        if (closeButton) closeButton.focus({ preventScroll: true });
+    }
+
+    function closeModal() {
+        var current = getModal();
+        if (!current || current.hidden) return;
+        current.hidden = true;
+        if (lastFocus && typeof lastFocus.focus === 'function') {
+            lastFocus.focus({ preventScroll: true });
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest && event.target.closest('[data-download-menu]')) {
+            event.preventDefault();
+            openModal();
+            return;
+        }
+
+        if (event.target.closest && event.target.closest('[data-download-close]')) {
+            closeModal();
+            return;
+        }
+
+        var current = getModal();
+        if (!current) return;
+
+        if (event.target.closest && event.target.closest('[data-install-app]') && current.contains(event.target)) {
+            closeModal();
+            return;
+        }
+
+        if (event.target.closest && event.target.closest('[data-download-android]')) {
+            var url = current.getAttribute('data-android-url') || '';
+            if (url) {
+                window.open(url, '_blank', 'noopener');
+                closeModal();
+                return;
+            }
+            var status = getStatus();
+            if (status) {
+                status.hidden = false;
+                status.textContent = '安卓版安装包正在整理中，暂未提供下载。可以先选择“安装到桌面”，或到关于页面联系本站。';
+            }
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        var current = getModal();
+        if (event.key === 'Escape' && current && !current.hidden) closeModal();
+    });
 })();

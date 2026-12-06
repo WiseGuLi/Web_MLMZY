@@ -32,7 +32,7 @@
 
     <main class="media-page" data-csv="/data/革命文艺/舞蹈.csv" data-categories="革命斗争,生产建设,群众生活,军民团结" data-label="舞蹈">
         <header class="media-head">
-            <a class="media-back" href="/revolutionary-art/">← 革命文艺</a>
+            <a class="media-back" href="/revolutionary-art/">&lt; 革命文艺</a>
             <p class="media-kicker">革命文艺</p>
             <h1 class="media-title">舞蹈</h1>
             <p class="media-intro">按题材整理革命舞蹈作品，点击作品名称即可在站内预览。</p>
@@ -85,7 +85,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=72')
+        fetch('/components/nav.html?v=75')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
@@ -96,6 +96,6 @@
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
     <script src="/components/art-media.js?v=1"></script>
-    <script src="/components/nav.js?v=46"></script>
+    <script src="/components/nav.js?v=49"></script>
 </body>
 </html>

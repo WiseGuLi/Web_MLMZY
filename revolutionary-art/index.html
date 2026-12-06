@@ -102,7 +102,7 @@
         }
 
         .entry-card.is-tilting {
-            transition: transform 0s linear, border-color 0.18s ease, box-shadow 0.18s ease;
+            transition: transform 0.05s ease-out, border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         a.entry-card:hover {
@@ -245,7 +245,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=72')
+        fetch('/components/nav.html?v=75')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -314,6 +314,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=46"></script>
+    <script src="/components/nav.js?v=49"></script>
 </body>
 </html>

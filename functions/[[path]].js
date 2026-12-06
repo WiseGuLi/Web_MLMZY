@@ -4,7 +4,10 @@
 
 const BLOCKED_ASSET = /\.(?:js|css|ya?ml|csv)$/i;
 
-const LEGACY_REDIRECTS = {};
+const LEGACY_REDIRECTS = {
+    '/tutorial/navigation': '/navigation/',
+    '/tutorial/navigation/': '/navigation/'
+};
 
 function isAssetNavigation(request) {
     const destination = request.headers.get('Sec-Fetch-Dest') || '';
@@ -46,7 +49,7 @@ export async function onRequest(context) {
     if (request.method === 'GET' || request.method === 'HEAD') {
         if (url.pathname === '/tutorial/navigation/search' ||
             url.pathname === '/tutorial/navigation/search/') {
-            const target = new URL('/tutorial/navigation/', url.origin);
+            const target = new URL('/navigation/', url.origin);
             target.search = url.search || '?=';
             return Response.redirect(target.toString(), 301);
         }

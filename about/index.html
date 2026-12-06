@@ -168,6 +168,18 @@
             line-height: 1.6;
         }
 
+        .join-mail {
+            margin-top: 16px;
+            font-size: clamp(19px, 2.6vw, 23px);
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .join-mail a {
+            color: var(--red);
+            text-underline-offset: 4px;
+        }
+
         .info-grid {
             display: grid;
             grid-template-columns: 120px minmax(0, 1fr);
@@ -505,9 +517,26 @@
                 </p>
             </header>
 
-            <section class="about-section" aria-labelledby="design-reference">
-                <h2 id="design-reference">设计参考</h2>
-                <p>本站制作时参考了以下两个网站的设计，在此说明并致谢：</p>
+            <section class="about-section" aria-labelledby="credits">
+                <h2 id="credits">制作信息</h2>
+                <dl class="info-grid">
+                    <dt>网站制作者</dt>
+                    <dd>GuLi</dd>
+                    <dt>代码编写</dt>
+                    <dd>DeepSeek Harness</dd>
+                    <dt>创建时间</dt>
+                    <dd>2026年9月9日 <span class="info-note">（毛主席逝世50周年）</span></dd>
+                    <dt>开源地址</dt>
+                    <dd><a href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer">https://github.com/WiseGuLi/Web_MLMZY</a></dd>
+                </dl>
+            </section>
+
+            <section class="about-section" aria-labelledby="resources">
+                <h2 id="resources">资源来源与设计参考</h2>
+                <p>网站上的电子书、视频、图片等资源均来自网络及各大马恩列斯毛文库，仅供学习研究使用，不用于商业用途。</p>
+                <p>本站很多资源来自<a href="https://marxism.forum/" target="_blank" rel="noopener noreferrer">马列毛经典文库（marxism.forum）</a>，在此特别感谢（已获得授权）。</p>
+                <p>本站部分资料来自<a href="http://www.mzdbl.cn/index.html" target="_blank" rel="noopener noreferrer">红军旗（mzdbl.cn）</a>和中文马克思主义文库，在此一并致谢。</p>
+                <p>本站制作时还参考了以下两个网站的设计，在此说明并致谢：</p>
                 <ul class="reference-list">
                     <li>
                         <span class="name">
@@ -522,28 +551,14 @@
                         <span class="desc">hxch.top</span>
                     </li>
                 </ul>
-            </section>
-
-            <section class="about-section" aria-labelledby="credits">
-                <h2 id="credits">制作信息</h2>
-                <dl class="info-grid">
-                    <dt>网站制作者</dt>
-                    <dd>GuLi</dd>
-                    <dt>代码编写</dt>
-                    <dd>DeepSeek Harness (DS-V4.1-Flash-1017)</dd>
-                    <dt>创建时间</dt>
-                    <dd>2026年9月9日 <span class="info-note">（毛主席逝世50周年）</span></dd>
-                    <dt>开源情况</dt>
-                    <dd><a href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer">https://github.com/WiseGuLi/Web_MLMZY</a></dd>
-                </dl>
-            </section>
-
-            <section class="about-section" aria-labelledby="resources">
-                <h2 id="resources">资源来源</h2>
-                <p>网站上的电子书、视频、图片等资源均来自网络及各大马恩列斯毛文库，仅供学习研究使用，不用于商业用途。</p>
-                <p>本站很多资源来自<a href="https://marxism.forum/" target="_blank" rel="noopener noreferrer">马列毛经典文库（marxism.forum）</a>，在此特别感谢（已获得授权）。</p>
-                <p>本站部分资料来自<a href="http://www.mzdbl.cn/index.html" target="_blank" rel="noopener noreferrer">红军旗（mzdbl.cn）</a>和中文马克思主义文库，在此一并致谢。</p>
                 <p>如相关资源涉及版权或其他问题，请联系本站处理。</p>
+            </section>
+
+            <section class="about-section" aria-labelledby="join">
+                <h2 id="join">百万工农齐踊跃</h2>
+                <p>本站愿意同所有认真做事、愿意为工农群众服务的同志一起前进。</p>
+                <p>无论你是前端网页设计、网站建设、AI、编程相关方向的朋友，还是擅长资源寻找与管理、做过类似网站，或者只是想参与网站建设，都欢迎通过下面的邮箱联系我们，一起把事情做好。</p>
+                <p class="join-mail"><a href="mailto:contact@mlmzy.org?subject=MLMZY%E7%BD%91%E7%AB%99-%E5%85%B1%E5%90%8C%E5%BB%BA%E8%AE%BE">contact@mlmzy.org</a></p>
             </section>
 
             <section class="about-section" aria-labelledby="apology">
@@ -551,12 +566,6 @@
                 <p>由于本站创办人水平有限，内容可能会有所谬误，欢迎读者同志们指正错误。</p>
                 <p>由于环境的复杂性和斗争的艰巨性，本站没有进行 ICP 备案，可能导致访问速度较慢，请谅解。</p>
                 <p>为了网站的安全性，我们不得已使用 Cloudflare 的验证码服务，可能会有些烦人，希望谅解。</p>
-            </section>
-
-            <section class="about-section" aria-labelledby="finance">
-                <h2 id="finance">网站投入与捐赠</h2>
-                <p>网站投入、年度预算和捐赠账目已整理到独立页面，所有账目公开，欢迎监督。</p>
-                <p><a href="/investment">查看网站投入与捐赠 →</a></p>
             </section>
 
             <section class="about-section" aria-labelledby="contact">
@@ -596,7 +605,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=72')
+        fetch('/components/nav.html?v=75')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -622,6 +631,6 @@
     </script>
 
 
-    <script src="/components/nav.js?v=46"></script>
+    <script src="/components/nav.js?v=49"></script>
 </body>
 </html>

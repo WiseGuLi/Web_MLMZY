@@ -21,6 +21,24 @@
     var downloadStatsPromise = null;
     var downloadAllowed = false;
     var downloadSection = document.getElementById('articleDownload');
+    var viewAnimationFrame = 0;
+
+    function replayViewAnimation() {
+        window.cancelAnimationFrame(viewAnimationFrame);
+        viewAnimationFrame = window.requestAnimationFrame(function () {
+            view.classList.remove('article-view-enter');
+            /* 强制回流，让每次分类/文章/返回切换都重新播放。 */
+            void view.offsetWidth;
+            view.classList.add('article-view-enter');
+        });
+    }
+
+    if (view && typeof window.MutationObserver === 'function') {
+        new window.MutationObserver(replayViewAnimation).observe(view, {
+            childList: true,
+            subtree: true
+        });
+    }
 
     function setSidebarHidden(hidden) {
         articlePage.classList.toggle('sidebar-hidden', hidden);

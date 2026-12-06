@@ -195,7 +195,7 @@
             font-size: 15px;
             font-weight: 500;
             text-decoration: none;
-            transition: color 0.15s ease;
+            transition: color 0.15s ease, background 0.18s ease, transform 0.2s ease;
         }
 
         .category-tabs a::before {
@@ -204,19 +204,49 @@
             height: 15px;
             flex-shrink: 0;
             background: transparent;
+            transition: background 0.18s ease, transform 0.2s ease;
         }
 
         .category-tabs a:hover {
             color: var(--red);
+            transform: translateX(2px);
         }
 
         .category-tabs a.is-active {
             color: var(--red);
             font-weight: 600;
+            animation: article-tab-in 0.22s ease both;
         }
 
         .category-tabs a.is-active::before {
             background: var(--red);
+            transform: scaleY(1.15);
+        }
+
+        @keyframes article-tab-in {
+            from {
+                opacity: 0.45;
+                transform: translateX(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #articleView.article-view-enter {
+            animation: article-view-in 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+        }
+
+        @keyframes article-view-in {
+            from {
+                opacity: 0;
+                transform: translateY(7px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* ----- 右侧正文区 ----- */
@@ -298,6 +328,23 @@
             width: 17px;
             height: 17px;
             flex-shrink: 0;
+            transition: transform 0.18s ease;
+        }
+
+        .back-less {
+            display: inline-block;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 0.8;
+            transition: transform 0.18s ease;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-2px);
+        }
+
+        .back-link:hover .back-less {
+            transform: translateX(-2px);
         }
 
         .eyebrow {
@@ -953,6 +1000,19 @@
             .sidebar-toggle {
                 transition: none;
             }
+
+            #articleView.article-view-enter,
+            .category-tabs a.is-active {
+                animation: none;
+            }
+
+            .back-link svg {
+                transition: none;
+            }
+
+            .back-less {
+                transition: none;
+            }
         }
     </style>
     <link rel="stylesheet" href="/components/loading.css?v=4" />
@@ -989,9 +1049,7 @@
 
             <section class="article-main" aria-label="文章内容">
                 <button class="back-link" id="backLink" type="button" hidden>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m15 18-6-6 6-6"></path>
-                    </svg>
+                    <span class="back-less" aria-hidden="true">&lt;</span>
                     <span>返回</span>
                 </button>
                 <div id="articleView"></div>
@@ -1019,11 +1077,11 @@
     <div id="footer-placeholder"></div>
 
     <script src="/components/marked.min.js?v=1"></script>
-    <script src="/article-page.js?v=12"></script>
+    <script src="/article-page.js?v=13"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=72')
+        fetch('/components/nav.html?v=75')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1048,6 +1106,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=46"></script>
+    <script src="/components/nav.js?v=49"></script>
 </body>
 </html>
