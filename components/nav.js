@@ -224,7 +224,7 @@ var navCloseSuppressUntil = 0;
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
     var BG_TEXT = { cream: '米白背景', white: '纯白背景' };
-    var CLICK_TEXT = { off: '点击效果 · 关闭', stars: '点击效果 · 五角星' };
+    var CLICK_TEXT = { off: '关闭', stars: '五角星' };
     var theme = null;
     var font = null;
     var navPosition = null;
@@ -282,6 +282,7 @@ var navCloseSuppressUntil = 0;
             type !== 'background' && type !== 'click') return;
 
         var text = getText(type);
+        var displayText = type === 'click' ? '点击效果' : text;
         var value = type === 'theme'
             ? theme
             : (type === 'nav'
@@ -291,10 +292,16 @@ var navCloseSuppressUntil = 0;
                     : (type === 'click' ? clickEffect : font)));
         button.setAttribute('data-value', value);
 
-        var label = button.querySelector('[data-appearance-label]');
-        if (label && label.textContent !== text) label.textContent = text;
+        if (type === 'click') {
+            button.setAttribute('aria-checked', clickEffect === 'stars' ? 'true' : 'false');
+        }
 
-        var hint = text + '，单击切换';
+        var label = button.querySelector('[data-appearance-label]');
+        if (label && label.textContent !== displayText) label.textContent = displayText;
+
+        var hint = type === 'click'
+            ? '点击效果，当前' + text + '，点击切换'
+            : text + '，单击切换';
         button.setAttribute('aria-label', hint);
         button.setAttribute('title', hint);
     }

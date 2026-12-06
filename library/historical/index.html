@@ -118,7 +118,7 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=64')
+        fetch('/components/nav.html?v=65')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
@@ -134,8 +134,8 @@
     </script>
 
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
-    <script src="/components/library.js?v=9"></script>
+    <script src="/components/library.js?v=10"></script>
 
-    <script src="/components/nav.js?v=34"></script>
+    <script src="/components/nav.js?v=35"></script>
 </body>
 </html>

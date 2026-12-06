@@ -124,7 +124,7 @@
         font-size: 15px;
         font-weight: 500;
         line-height: 1.4;
-        transition: background 0.15s, color 0.15s;
+        transition: background 0.15s, color 0.15s, transform 0.15s;
         white-space: nowrap;
     }
 
@@ -185,7 +185,7 @@
         cursor: pointer;
         white-space: nowrap;
         list-style: none;
-        transition: background 0.15s, color 0.15s;
+        transition: background 0.15s, color 0.15s, transform 0.15s;
     }
 
     .nav-more summary img {
@@ -245,6 +245,79 @@
         border: 1px solid #e2ddd2;
         border-radius: 6px;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 下拉展开：面板淡入下移，列表项轻微错峰滑入。 */
+    .nav-more details[open] > .nav-sub {
+        transform-origin: top right;
+        animation: nav-dropdown-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .nav-more details[open] > .nav-sub > li {
+        animation: nav-dropdown-item-in 0.22s ease both;
+    }
+
+    .nav-more details[open] > .nav-sub > li:nth-child(2) { animation-delay: 20ms; }
+    .nav-more details[open] > .nav-sub > li:nth-child(3) { animation-delay: 38ms; }
+    .nav-more details[open] > .nav-sub > li:nth-child(4) { animation-delay: 56ms; }
+    .nav-more details[open] > .nav-sub > li:nth-child(5) { animation-delay: 74ms; }
+    .nav-more details[open] > .nav-sub > li:nth-child(6) { animation-delay: 92ms; }
+
+    html[data-nav-position="bottom"] .nav-more details[open] > .nav-sub {
+        transform-origin: bottom right;
+        animation-name: nav-dropdown-in-up;
+    }
+
+    @keyframes nav-dropdown-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes nav-dropdown-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes nav-dropdown-item-in {
+        from {
+            opacity: 0;
+            transform: translateX(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (min-width: 901px) {
+        .nav-links > li > a:hover,
+        .nav-more > details > summary:hover {
+            transform: translateY(-1px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-more details[open] > .nav-sub,
+        .nav-more details[open] > .nav-sub > li {
+            animation: none;
+        }
+
+        .nav-links > li > a:hover,
+        .nav-more > details > summary:hover {
+            transform: none;
+        }
     }
 
     .nav-sub a {
@@ -500,6 +573,37 @@
         flex-shrink: 0;
         transform-origin: center;
         transform-box: fill-box;
+    }
+
+    .appearance-switch {
+        position: relative;
+        width: 32px;
+        height: 18px;
+        margin-left: auto;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background: #d8d0c4;
+        transition: background 0.18s ease;
+    }
+
+    .appearance-switch > span {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        transition: transform 0.18s ease;
+    }
+
+    [data-appearance-toggle="click"][data-value="stars"] .appearance-switch {
+        background: #9e1414;
+    }
+
+    [data-appearance-toggle="click"][data-value="stars"] .appearance-switch > span {
+        transform: translateX(14px);
     }
 
     .appearance-label {
@@ -1830,13 +1934,13 @@
                         </button>
                     </li>
                     <li>
-                        <button class="appearance-toggle" type="button" data-appearance-toggle="click" data-value="off">
+                        <button class="appearance-toggle appearance-toggle--switch" type="button" data-appearance-toggle="click" data-value="off" role="switch" aria-checked="false">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 3.5 19 11l-6.3 1.7L10 19z"></path>
                                 <path d="M13 14.5 17 18.5"></path>
                             </svg>
-                            <span class="appearance-label" data-appearance-label>点击效果 · 关闭</span>
-                            <span class="appearance-hint" aria-hidden="true">单击切换</span>
+                            <span class="appearance-label" data-appearance-label>点击效果</span>
+                            <span class="appearance-switch" aria-hidden="true"><span></span></span>
                         </button>
                     </li>
                 </ul>
@@ -1938,13 +2042,13 @@
             <span class="appearance-label" data-appearance-label>顶栏模式</span>
             <span class="appearance-hint" aria-hidden="true">单击切换</span>
         </button>
-        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="click" data-value="off">
+        <button class="appearance-toggle mobile-appearance-item appearance-toggle--switch" type="button" data-appearance-toggle="click" data-value="off" role="switch" aria-checked="false">
             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 3.5 19 11l-6.3 1.7L10 19z"></path>
                 <path d="M13 14.5 17 18.5"></path>
             </svg>
-            <span class="appearance-label" data-appearance-label>点击效果 · 关闭</span>
-            <span class="appearance-hint" aria-hidden="true">单击切换</span>
+            <span class="appearance-label" data-appearance-label>点击效果</span>
+            <span class="appearance-switch" aria-hidden="true"><span></span></span>
         </button>
     </div>
 </header>

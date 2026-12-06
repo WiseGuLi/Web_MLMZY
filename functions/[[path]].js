@@ -4,14 +4,7 @@
 
 const BLOCKED_ASSET = /\.(?:js|css|ya?ml|csv)$/i;
 
-const LEGACY_REDIRECTS = {
-    '/tutorial-1': '/tutorial/from-zero/',
-    '/tutorial-1/': '/tutorial/from-zero/',
-    '/tutorial-1/navigation': '/tutorial/navigation/',
-    '/tutorial-1/navigation/': '/tutorial/navigation/',
-    '/tutorial-2': '/tutorial/practice/',
-    '/tutorial-2/': '/tutorial/practice/'
-};
+const LEGACY_REDIRECTS = {};
 
 function isAssetNavigation(request) {
     const destination = request.headers.get('Sec-Fetch-Dest') || '';

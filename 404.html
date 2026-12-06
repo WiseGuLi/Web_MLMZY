@@ -148,7 +148,7 @@
         <div class="not-found-code">404</div>
         <div class="not-found-face">Not Found :(</div>
         <h1 class="not-found-title">这个页面找不到</h1>
-        <p class="not-found-text">地址可能写错了，也可能这个页面还没有建立。可以回到首页，或者去文库继续阅读。</p>
+        <p class="not-found-text">地址可能写错了，也可能这个页面还没有建立。</p>
         <div class="not-found-actions">
             <a href="/">返回首页</a>
         </div>
@@ -157,7 +157,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=64')
+        fetch('/components/nav.html?v=65')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -173,6 +173,6 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=34"></script>
+    <script src="/components/nav.js?v=35"></script>
 </body>
 </html>
