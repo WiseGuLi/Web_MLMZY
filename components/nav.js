@@ -645,87 +645,79 @@ var navCloseSuppressUntil = 0;
     }, true);
 })();
 
-/* 下拉动画重播：每次重新展开都重新触发，不依赖 [open] 首次渲染。 */
+/* 下拉展开动画：每个 details 只在真正打开时播放一次，面板和列表项统一由 WAAPI 控制。 */
 (function () {
     'use strict';
 
-    function replay(details) {
-        if (!details || !details.matches('.nav-more details')) return;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    function animateDetails(details) {
         var sub = details.querySelector(':scope > .nav-sub');
         if (!sub) return;
 
-        if (!details.open) {
-            if (details.navAnimation) {
-                details.navAnimation.cancel();
-                details.navAnimation = null;
-            }
-            details.classList.remove('is-nav-animating');
-            delete details.dataset.navAnimating;
-            details.dataset.navWasOpen = '0';
-            return;
+        if (details.navAnimations) {
+            details.navAnimations.forEach(function (animation) {
+                animation.cancel();
+            });
         }
+        details.navAnimations = [];
 
-        /* 同一个展开周期内只触发一次，避免重复点击/事件冒泡导致闪烁。 */
-        if (details.dataset.navWasOpen === '1') return;
-        details.dataset.navWasOpen = '1';
+        if (!details.open || (reducedMotion && reducedMotion.matches)) return;
+        if (typeof sub.animate !== 'function') return;
 
-        if (details.navAnimation) details.navAnimation.cancel();
+        var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+        var fromY = isBottom ? 'translateY(6px)' : 'translateY(-6px)';
 
-        if (typeof sub.animate === 'function' &&
-            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-            var from = {
-                opacity: 0,
-                transform: window.matchMedia('(max-width: 900px)').matches || details.closest('[data-nav-position="bottom"]')
-                    ? 'translateY(6px) scale(0.98)'
-                    : 'translateY(-6px) scale(0.98)'
-            };
-            details.navAnimation = sub.animate(
-                [from, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+        details.navAnimations.push(sub.animate(
+            [
+                { opacity: 0, transform: fromY + ' scale(0.98)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)' }
+            ],
+            {
+                duration: 200,
+                easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+                fill: 'both'
+            }
+        ));
+
+        var items = Array.prototype.slice.call(sub.children);
+        items.forEach(function (item, index) {
+            details.navAnimations.push(item.animate(
+                [
+                    { opacity: 0, transform: 'translateX(-4px)' },
+                    { opacity: 1, transform: 'translateX(0)' }
+                ],
                 {
-                    duration: 200,
-                    easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+                    duration: 220,
+                    delay: Math.min(index, 6) * 30,
+                    easing: 'ease',
                     fill: 'both'
                 }
-            );
-            return;
-        }
-
-        /* Web Animations API 不可用时退回 CSS 动画。 */
-        details.classList.remove('is-nav-animating');
-        void details.offsetWidth;
-        details.classList.add('is-nav-animating');
-        window.clearTimeout(details.navAnimationTimer);
-        details.navAnimationTimer = window.setTimeout(function () {
-            details.classList.remove('is-nav-animating');
-        }, 600);
+            ));
+        });
     }
 
-    document.addEventListener('click', function (event) {
-        var summary = event.target && event.target.closest
-            ? event.target.closest('summary')
-            : null;
-        if (!summary) return;
+    function bindDropdownAnimations() {
+        var menus = document.querySelectorAll('.nav-more details');
+        for (var i = 0; i < menus.length; i++) {
+            var details = menus[i];
+            if (details.dataset.navAnimBound === '1') continue;
+            details.dataset.navAnimBound = '1';
+            details.addEventListener('toggle', function () {
+                animateDetails(this);
+            });
+        }
+    }
 
-        var details = summary.parentElement;
-        if (!details || !details.matches('.nav-more details')) return;
+    bindDropdownAnimations();
+    document.addEventListener('DOMContentLoaded', bindDropdownAnimations);
+    window.addEventListener('load', bindDropdownAnimations);
 
-        /* 等 details 完成本次展开/收起后再判断并重播。 */
-        window.setTimeout(function () {
-            replay(details);
-        }, 0);
-    }, true);
-
-    /* 点击外部关闭后清除展开状态，保证下次重新展开仍会播放一次动画。 */
-    document.addEventListener('click', function () {
-        window.setTimeout(function () {
-            var menus = document.querySelectorAll('.nav-more details');
-            for (var i = 0; i < menus.length; i++) {
-                if (menus[i].open) continue;
-                menus[i].dataset.navWasOpen = '0';
-                menus[i].classList.remove('is-nav-animating');
-                delete menus[i].dataset.navAnimating;
-            }
-        }, 0);
-    }, true);
+    var placeholder = document.getElementById('nav-placeholder');
+    if (placeholder && typeof window.MutationObserver === 'function') {
+        new window.MutationObserver(bindDropdownAnimations).observe(placeholder, {
+            childList: true,
+            subtree: true
+        });
+    }
 })();

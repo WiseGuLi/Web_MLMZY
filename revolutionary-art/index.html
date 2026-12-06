@@ -102,7 +102,7 @@
         }
 
         .entry-card.is-tilting {
-            transition: transform 0.08s linear, border-color 0.18s ease, box-shadow 0.18s ease;
+            transition: transform 0s linear, border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         a.entry-card:hover {
@@ -245,7 +245,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=70')
+        fetch('/components/nav.html?v=71')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -284,9 +284,9 @@
             var cards = Array.prototype.slice.call(document.querySelectorAll('.entry-card'));
 
             function reset(card) {
+                card.classList.remove('is-tilting');
                 card.style.setProperty('--tilt-x', '0deg');
                 card.style.setProperty('--tilt-y', '0deg');
-                card.classList.remove('is-tilting');
             }
 
             cards.forEach(function (card) {
@@ -298,8 +298,8 @@
 
                     var x = (event.clientX - rect.left) / rect.width - 0.5;
                     var y = (event.clientY - rect.top) / rect.height - 0.5;
-                    card.style.setProperty('--tilt-y', (Math.max(-1, Math.min(1, x)) * 12).toFixed(2) + 'deg');
-                    card.style.setProperty('--tilt-x', (Math.max(-1, Math.min(1, y)) * -10).toFixed(2) + 'deg');
+                    card.style.setProperty('--tilt-y', (Math.max(-1, Math.min(1, x)) * 6).toFixed(2) + 'deg');
+                    card.style.setProperty('--tilt-x', (Math.max(-1, Math.min(1, y)) * -5).toFixed(2) + 'deg');
                     card.classList.add('is-tilting');
                 });
 
@@ -314,6 +314,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=43"></script>
+    <script src="/components/nav.js?v=44"></script>
 </body>
 </html>

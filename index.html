@@ -408,6 +408,10 @@
             box-shadow: 0 26px 58px rgba(80, 12, 12, 0.4);
         }
 
+        .hero-quote.is-tilting {
+            transition: box-shadow 0.2s ease, background 0.2s ease, transform 0s linear;
+        }
+
         .hero-quote:focus-visible {
             outline: 2px solid #e8cfa6;
             outline-offset: 4px;
@@ -656,7 +660,7 @@
         }
 
         .feature-card.is-tilting {
-            transition: background 0.18s ease, transform 0.08s linear;
+            transition: background 0.18s ease, transform 0s linear;
         }
 
         .feature-card:not(.is-static):hover {
@@ -1678,7 +1682,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=70')
+        fetch('/components/nav.html?v=71')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1711,9 +1715,9 @@
             var cards = Array.prototype.slice.call(document.querySelectorAll('.feature-card, .hero-quote'));
 
             function reset(card) {
+                card.classList.remove('is-tilting');
                 card.style.setProperty('--tilt-x', '0deg');
                 card.style.setProperty('--tilt-y', '0deg');
-                card.classList.remove('is-tilting');
             }
 
             cards.forEach(function (card) {
@@ -1725,8 +1729,8 @@
 
                     var x = (event.clientX - rect.left) / rect.width - 0.5;
                     var y = (event.clientY - rect.top) / rect.height - 0.5;
-                    var tiltY = Math.max(-1, Math.min(1, x)) * 12;
-                    var tiltX = Math.max(-1, Math.min(1, y)) * -10;
+                    var tiltY = Math.max(-1, Math.min(1, x)) * 6;
+                    var tiltX = Math.max(-1, Math.min(1, y)) * -5;
 
                     card.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
                     card.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
@@ -1743,6 +1747,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=43"></script>
+    <script src="/components/nav.js?v=44"></script>
 </body>
 </html>
