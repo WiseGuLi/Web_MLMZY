@@ -148,7 +148,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=67')
+        fetch('/components/nav.html?v=69')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -165,6 +165,6 @@
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
     <script src="/components/tutorial-navigation.js?v=5"></script>
-    <script src="/components/nav.js?v=39"></script>
+    <script src="/components/nav.js?v=41"></script>
 </body>
 </html>

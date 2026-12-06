@@ -7,7 +7,7 @@
         { label: '视频', href: '/resources/video/' },
         { label: '新闻媒体', href: '/resources/media/' },
         { label: '资料库', href: '/resources/database/' },
-        { label: '学习法律', href: '/resources/law/' }
+        { label: '法律', href: '/resources/law/' }
     ];
 
     var main = document.querySelector('main');

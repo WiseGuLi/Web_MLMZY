@@ -652,9 +652,18 @@ var navCloseSuppressUntil = 0;
     function replay(details) {
         if (!details || !details.matches('.nav-more details')) return;
 
-        details.classList.remove('is-nav-animating');
-        if (!details.open) return;
+        if (!details.open) {
+            window.clearTimeout(details.navAnimationTimer);
+            details.classList.remove('is-nav-animating');
+            delete details.dataset.navAnimating;
+            return;
+        }
 
+        /* 同一次展开只允许触发一次动画，避免重复点击或事件冒泡造成重播。 */
+        if (details.dataset.navAnimating === '1') return;
+        details.dataset.navAnimating = '1';
+
+        details.classList.remove('is-nav-animating');
         /* 强制回流，让同一个 details 再次展开时重新播放 CSS 动画。 */
         void details.offsetWidth;
         details.classList.add('is-nav-animating');
@@ -662,6 +671,7 @@ var navCloseSuppressUntil = 0;
         window.clearTimeout(details.navAnimationTimer);
         details.navAnimationTimer = window.setTimeout(function () {
             details.classList.remove('is-nav-animating');
+            delete details.dataset.navAnimating;
         }, 600);
     }
 

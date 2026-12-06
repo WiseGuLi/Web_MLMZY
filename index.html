@@ -394,9 +394,11 @@
             border-radius: 2px;
             color: #f8f1e5;
             cursor: pointer;
+            transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
             transform-style: preserve-3d;
+            will-change: transform;
             box-shadow: 0 22px 50px rgba(80, 12, 12, 0.3);
-            transition: box-shadow 0.2s ease, background 0.2s ease;
+            transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.22s ease;
             -webkit-user-select: none;
             user-select: none;
         }
@@ -1676,7 +1678,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=67')
+        fetch('/components/nav.html?v=69')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1701,14 +1703,12 @@
             });
     </script>
 
-    <!-- 首页功能卡片：跟随鼠标位置做轻微 3D 倾斜 -->
+    <!-- 首页卡片：跟随鼠标位置做轻微 3D 倾斜 -->
     <script>
         (function () {
             'use strict';
 
-            var cards = Array.prototype.slice.call(document.querySelectorAll('.feature-card'));
-            var hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
-            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.feature-card, .hero-quote'));
 
             function reset(card) {
                 card.style.setProperty('--tilt-x', '0deg');
@@ -1716,21 +1716,17 @@
                 card.classList.remove('is-tilting');
             }
 
-            function enabled() {
-                return hoverMedia.matches && !reducedMotion.matches;
-            }
-
             cards.forEach(function (card) {
                 card.addEventListener('pointermove', function (event) {
-                    if (!enabled() || event.pointerType === 'touch') return;
+                    if (event.pointerType === 'touch') return;
 
                     var rect = card.getBoundingClientRect();
                     if (!rect.width || !rect.height) return;
 
                     var x = (event.clientX - rect.left) / rect.width - 0.5;
                     var y = (event.clientY - rect.top) / rect.height - 0.5;
-                    var tiltY = Math.max(-1, Math.min(1, x)) * 7;
-                    var tiltX = Math.max(-1, Math.min(1, y)) * -6;
+                    var tiltY = Math.max(-1, Math.min(1, x)) * 8;
+                    var tiltX = Math.max(-1, Math.min(1, y)) * -7;
 
                     card.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
                     card.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
@@ -1745,17 +1741,8 @@
                     reset(card);
                 });
             });
-
-            function resetAll() {
-                cards.forEach(reset);
-            }
-
-            if (reducedMotion.addEventListener) {
-                reducedMotion.addEventListener('change', resetAll);
-                hoverMedia.addEventListener('change', resetAll);
-            }
         })();
     </script>
-    <script src="/components/nav.js?v=39"></script>
+    <script src="/components/nav.js?v=41"></script>
 </body>
 </html>
