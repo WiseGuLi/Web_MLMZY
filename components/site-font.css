@@ -76,7 +76,7 @@ html[data-bg="white"] {
     }
 }
 
-/* 有框按钮：悬停时左下角小五角星固定位置旋转放大。 */
+/* 有框按钮：悬停时左下角小五角星固定位置旋转放大，并被按钮左下边缘裁切。 */
 .has-button-star {
     overflow: hidden;
     isolation: isolate;
@@ -93,11 +93,11 @@ html[data-bg="white"] {
 
 .button-star {
     position: absolute;
-    left: 4px;
-    bottom: 4px;
+    left: -7px;
+    bottom: 0;
     z-index: 0;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     background: #f0c24a;
     clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
     opacity: 0;
