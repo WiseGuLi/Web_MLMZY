@@ -76,8 +76,65 @@ html[data-bg="white"] {
     }
 }
 
+/* 有框按钮：悬停时左下角五角星放大旋转，最终被按钮边缘裁成半个星。 */
+.has-button-star {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.has-button-star > :not(.button-star) {
+    position: relative;
+    z-index: 1;
+}
+
+.button-star {
+    position: absolute;
+    left: -13px;
+    bottom: -1px;
+    z-index: 0;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #d10f0f 0%, #ffcf3f 100%);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-8%, 8%) scale(0.15) rotate(-120deg);
+    transform-origin: center;
+    transition: opacity 0.18s ease;
+    will-change: transform, opacity;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .has-button-star:hover .button-star,
+    .has-button-star:focus-visible .button-star {
+        animation: button-star-rise 0.56s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+    }
+}
+
+@keyframes button-star-rise {
+    0% {
+        opacity: 0;
+        transform: translate(-8%, 8%) scale(0.15) rotate(-120deg);
+    }
+
+    58% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1.28) rotate(170deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(270deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     #click-effect-layer {
+        display: none !important;
+    }
+
+    .button-star {
         display: none !important;
     }
 }

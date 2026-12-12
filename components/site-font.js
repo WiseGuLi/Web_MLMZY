@@ -136,3 +136,71 @@
         randomizeLoading: randomizeLoadingMask
     };
 })();
+
+/* 有框按钮左下角五角星悬停动效。 */
+(function () {
+    'use strict';
+
+    var STAR_CLASS = 'has-button-star';
+    var scanFrame = 0;
+
+    function isBorderedButton(element) {
+        if (!element || element.nodeType !== 1) return false;
+        if (element.classList.contains(STAR_CLASS)) return false;
+        if (element.closest('[data-no-button-star]')) return false;
+        if (element.disabled) return false;
+
+        var style = window.getComputedStyle(element);
+        if (style.display === 'none' || style.display === 'inline' || style.visibility === 'hidden') return false;
+        if (style.pointerEvents === 'none') return false;
+
+        var sides = ['Top', 'Right', 'Bottom', 'Left'];
+        for (var i = 0; i < sides.length; i++) {
+            var side = sides[i];
+            if (parseFloat(style['border' + side + 'Width']) <= 0) return false;
+            if (style['border' + side + 'Style'] === 'none' || style['border' + side + 'Style'] === 'hidden') return false;
+        }
+
+        var rect = element.getBoundingClientRect();
+        if (rect.width < 24 || rect.height < 16) return false;
+        if (rect.height > 120 || rect.width > 680) return false;
+
+        if (element.matches('a.card, .feature-card, .hero-quote, .entry-card, .book-card, .article-card, .reference-card')) return false;
+        return true;
+    }
+
+    function addStar(element) {
+        if (!isBorderedButton(element)) return;
+        element.classList.add(STAR_CLASS);
+        var star = document.createElement('span');
+        star.className = 'button-star';
+        star.setAttribute('aria-hidden', 'true');
+        element.appendChild(star);
+    }
+
+    function scan(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        var candidates = scope.querySelectorAll('main button, main a, main [role="button"]');
+        for (var i = 0; i < candidates.length; i++) addStar(candidates[i]);
+    }
+
+    function scheduleScan() {
+        window.cancelAnimationFrame(scanFrame);
+        scanFrame = window.requestAnimationFrame(function () {
+            scan(document);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', scheduleScan);
+    } else {
+        scheduleScan();
+    }
+
+    if (typeof window.MutationObserver === 'function') {
+        new window.MutationObserver(scheduleScan).observe(document.documentElement, {
+            childList: true,
+            subtree: true
+        });
+    }
+})();
