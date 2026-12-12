@@ -153,6 +153,7 @@
         var style = window.getComputedStyle(element);
         if (style.display === 'none' || style.display === 'inline' || style.visibility === 'hidden') return false;
         if (style.pointerEvents === 'none') return false;
+        if (style.position === 'fixed' || style.position === 'absolute') return false;
 
         var sides = ['Top', 'Right', 'Bottom', 'Left'];
         for (var i = 0; i < sides.length; i++) {
@@ -172,6 +173,9 @@
     function addStar(element) {
         if (!isBorderedButton(element)) return;
         element.classList.add(STAR_CLASS);
+        if (window.getComputedStyle(element).position === 'static') {
+            element.classList.add('is-button-star-static');
+        }
         var star = document.createElement('span');
         star.className = 'button-star';
         star.setAttribute('aria-hidden', 'true');
