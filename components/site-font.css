@@ -93,12 +93,12 @@ html[data-bg="white"] {
 
 .button-star {
     position: absolute;
-    left: -10px;
-    bottom: -10px;
+    left: 4px;
+    bottom: 4px;
     z-index: 0;
-    width: 20px;
-    height: 20px;
-    background: #f0c24a;
+    width: 24px;
+    height: 24px;
+    background: #f7d58f;
     clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
     opacity: 0;
     pointer-events: none;
