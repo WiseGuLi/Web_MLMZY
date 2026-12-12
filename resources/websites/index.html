@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="/components/resource-tabs.css?v=1" />
     <link rel="stylesheet" href="/components/resource-list.css?v=1" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
-    <script src="/components/site-font.js?v=12"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=12" />
+    <script src="/components/site-font.js?v=13"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=13" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -39,7 +39,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=79')
+        fetch('/components/nav.html?v=80')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });

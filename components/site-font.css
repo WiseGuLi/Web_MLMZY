@@ -102,7 +102,7 @@ html[data-bg="white"] {
     clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
     opacity: 0;
     pointer-events: none;
-    transform: scale(0.55) rotate(-22deg);
+    transform: rotate(-35deg) scale(0.55);
     transform-origin: center;
     transition: opacity 0.15s ease;
 }
@@ -121,12 +121,12 @@ html[data-bg="white"] {
 @keyframes button-star-rise {
     0% {
         opacity: 0;
-        transform: scale(0.55) rotate(-22deg);
+        transform: rotate(-35deg) scale(0.55);
     }
 
     100% {
         opacity: 1;
-        transform: scale(1) rotate(0deg);
+        transform: rotate(0deg) scale(1);
     }
 }
 
