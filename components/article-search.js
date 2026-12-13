@@ -8,7 +8,10 @@
     var status = document.getElementById('articleSearchStatus');
     var list = document.getElementById('articleSearchResults');
     var empty = document.getElementById('articleSearchEmpty');
+    var tagBox = document.getElementById('articleSearchTags');
+    var tagList = document.getElementById('articleSearchTagList');
     var articles = [];
+    var activeTag = '';
 
     function parseCsv(text) {
         var source = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -71,10 +74,66 @@
         return '/article/' + encodeURIComponent(article.category) + '/' + encodeURIComponent(article.title);
     }
 
+    function splitTags(value) {
+        return String(value || '')
+            .split(/[，,、;；]+/)
+            .map(function (tag) { return tag.trim(); })
+            .filter(Boolean);
+    }
+
+    function getTagCounts() {
+        var counts = Object.create(null);
+        articles.forEach(function (article) {
+            article.tags.forEach(function (tag) {
+                counts[tag] = (counts[tag] || 0) + 1;
+            });
+        });
+        return Object.keys(counts).map(function (tag) {
+            return { name: tag, count: counts[tag] };
+        }).sort(function (a, b) {
+            return b.count - a.count || a.name.localeCompare(b.name, 'zh-CN');
+        });
+    }
+
+    function makeTagButton(tag, count) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'article-search-tag' + (tag === activeTag ? ' is-active' : '');
+        button.dataset.tag = tag;
+        button.appendChild(document.createTextNode(tag));
+        if (count) {
+            var badge = document.createElement('span');
+            badge.className = 'article-search-tag-count';
+            badge.textContent = count;
+            button.appendChild(badge);
+        }
+        return button;
+    }
+
+    function renderTagBar() {
+        if (!tagBox || !tagList) return;
+        var tags = getTagCounts();
+        tagBox.hidden = tags.length === 0;
+        if (!tags.length) return;
+
+        tagList.innerHTML = '';
+        var all = makeTagButton('', 0);
+        all.textContent = '全部';
+        all.classList.toggle('is-active', !activeTag);
+        tagList.appendChild(all);
+
+        tags.forEach(function (item) {
+            tagList.appendChild(makeTagButton(item.name, item.count));
+        });
+    }
+
     function updateSearchUrl() {
         var terms = input.value.trim();
-        var url = '/article/search/';
-        if (terms) url += '?=' + encodeURIComponent(terms);
+        var params = new URLSearchParams();
+        if (terms) params.set('q', terms);
+        if (activeTag) params.set('tag', activeTag);
+        var query = params.toString();
+        var url = '/article/search/' + (query ? '?' + query : '');
         try {
             window.history.replaceState(null, '', url);
         } catch (error) {
@@ -84,22 +143,12 @@
 
     function render() {
         var terms = getTerms();
-        clearButton.hidden = !input.value;
+        clearButton.hidden = !input.value && !activeTag;
         list.innerHTML = '';
         empty.hidden = true;
         status.classList.remove('is-loading');
 
-        if (!terms.length) {
-            status.hidden = false;
-            status.textContent = '输入关键词搜索文章标题。';
-            return;
-        }
-
-        var filtered = articles.filter(function (article) {
-            var title = article.title.toLowerCase();
-            return terms.every(function (term) { return title.indexOf(term) !== -1; });
-        });
-
+        renderTagBar();
         status.hidden = false;
 
         if (!articles.length) {
@@ -107,9 +156,23 @@
             return;
         }
 
-        status.textContent = terms.length
-            ? '找到 ' + filtered.length + ' 篇文章'
-            : '共 ' + articles.length + ' 篇文章';
+        var filtered = articles.filter(function (article) {
+            if (activeTag && article.tags.indexOf(activeTag) === -1) return false;
+            if (!terms.length) return true;
+            var haystack = (article.title + ' ' + article.category + ' ' + article.author + ' ' + article.tags.join(' ')).toLowerCase();
+            return terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+        });
+
+        if (terms.length && activeTag) {
+            status.textContent = '标签「' + activeTag + '」中找到 ' + filtered.length + ' 篇文章';
+        } else if (terms.length) {
+            status.textContent = '找到 ' + filtered.length + ' 篇文章';
+        } else if (activeTag) {
+            status.textContent = '标签「' + activeTag + '」下共 ' + filtered.length + ' 篇文章';
+        } else {
+            status.textContent = '共 ' + filtered.length + ' 篇文章';
+        }
+
         empty.hidden = filtered.length > 0;
 
         filtered.forEach(function (article) {
@@ -141,6 +204,22 @@
                 date.textContent = '刊登：' + article.publishedDate;
                 meta.appendChild(date);
             }
+            if (article.tags.length) {
+                var tags = document.createElement('span');
+                tags.className = 'article-search-result-tags';
+                var label = document.createElement('span');
+                label.textContent = '标签：';
+                tags.appendChild(label);
+                article.tags.forEach(function (tag) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'article-search-tag';
+                    button.dataset.tag = tag;
+                    button.textContent = tag;
+                    tags.appendChild(button);
+                });
+                meta.appendChild(tags);
+            }
 
             item.appendChild(link);
             item.appendChild(meta);
@@ -150,7 +229,8 @@
 
     function setInitialQuery() {
         var params = new URLSearchParams(window.location.search);
-        var query = params.get('') || params.get('q') || params.get('search') || '';
+        var query = params.get('q') || params.get('') || params.get('search') || '';
+        activeTag = params.get('tag') || '';
         if (!query) {
             var raw = window.location.search.replace(/^\?/, '');
             if (raw.charAt(0) === '=') {
@@ -159,8 +239,8 @@
         }
         if (query) {
             input.value = query;
-            clearButton.hidden = false;
         }
+        clearButton.hidden = !input.value && !activeTag;
     }
 
     fetch(CSV_URL + '?t=' + Date.now(), { cache: 'no-store' })
@@ -180,6 +260,7 @@
             var titleIndex = column(headers, ['文章名', '标题', 'title']);
             var categoryIndex = column(headers, ['分类', '类别']);
             var authorIndex = column(headers, ['作者']);
+            var tagsIndex = column(headers, ['标签', 'tag', 'tags']);
             var publishedIndex = column(headers, ['刊登日期', '日期']);
             if (titleIndex === -1 || categoryIndex === -1) {
                 throw new Error('文章表缺少“文章名”或“分类”列');
@@ -193,6 +274,7 @@
                     title: title,
                     category: category,
                     author: authorIndex === -1 ? '' : String(cells[authorIndex] || '').trim(),
+                    tags: tagsIndex === -1 ? [] : splitTags(cells[tagsIndex]),
                     publishedDate: publishedIndex === -1 ? '' : String(cells[publishedIndex] || '').trim()
                 };
             }).filter(Boolean);
@@ -221,9 +303,28 @@
     });
     clearButton.addEventListener('click', function () {
         input.value = '';
+        activeTag = '';
         input.focus();
         updateSearchUrl();
         render();
+    });
+
+    tagList.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-tag]');
+        if (!button) return;
+        var tag = button.getAttribute('data-tag');
+        activeTag = tag && tag !== activeTag ? tag : '';
+        updateSearchUrl();
+        render();
+    });
+
+    list.addEventListener('click', function (event) {
+        var button = event.target.closest('.article-search-result-tags [data-tag]');
+        if (!button) return;
+        activeTag = button.getAttribute('data-tag');
+        updateSearchUrl();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     input.focus({ preventScroll: true });

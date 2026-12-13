@@ -170,9 +170,22 @@
         return true;
     }
 
+    function starSizeFor(element) {
+        var height = element.getBoundingClientRect().height;
+        return Math.max(14, Math.min(30, Math.round(height * 0.5)));
+    }
+
+    function refreshStarSizes() {
+        var buttons = document.querySelectorAll('.has-button-star');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].style.setProperty('--button-star-size', starSizeFor(buttons[i]) + 'px');
+        }
+    }
+
     function addStar(element) {
         if (!isBorderedButton(element)) return;
         element.classList.add(STAR_CLASS);
+        element.style.setProperty('--button-star-size', starSizeFor(element) + 'px');
         if (window.getComputedStyle(element).position === 'static') {
             element.classList.add('is-button-star-static');
         }
@@ -207,4 +220,6 @@
             subtree: true
         });
     }
+
+    window.addEventListener('resize', refreshStarSizes);
 })();

@@ -150,10 +150,18 @@
 
         .reference-list li {
             display: flex;
-            align-items: baseline;
-            gap: 18px;
+            align-items: center;
+            gap: 10px;
             padding: 13px 0;
             border-bottom: 1px solid var(--line);
+        }
+
+        .reference-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            border-radius: 4px;
+            object-fit: contain;
         }
 
         .reference-list .name {
@@ -163,9 +171,44 @@
         }
 
         .reference-list .desc {
+            margin-left: auto;
             color: var(--muted);
             font-size: 14px;
             line-height: 1.6;
+        }
+
+        .about-ai-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .about-ai-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .about-ai-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            object-fit: contain;
+        }
+
+        .about-inline-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            max-width: 100%;
+            word-break: break-all;
+        }
+
+        .about-inline-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            object-fit: contain;
         }
 
         .join-mail {
@@ -176,8 +219,17 @@
         }
 
         .join-mail a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: var(--red);
             text-underline-offset: 4px;
+        }
+
+        .join-mail img {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
         }
 
         .info-grid {
@@ -236,9 +288,19 @@
         }
 
         .contact-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             color: var(--muted);
             font-size: 14px;
             line-height: 1.5;
+        }
+
+        .contact-label-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            object-fit: contain;
         }
 
         .contact-mail {
@@ -498,8 +560,8 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=20"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=20" />
+    <script src="/components/site-font.js?v=21"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=21" />
 </head>
 <body>
 
@@ -523,11 +585,15 @@
                     <dt>网站制作者</dt>
                     <dd>GuLi</dd>
                     <dt>代码编写</dt>
-                    <dd>DeepSeek Harness (DeepSeek V4.1 flash)，Google Antigravity (Gemini 4 Neon)，Doubao</dd>
+                    <dd class="about-ai-list">
+                        <span class="about-ai-item"><img class="about-ai-icon" src="/icons/关于/DeepSeek.svg?v=1" alt="" aria-hidden="true">DeepSeek Harness (DeepSeek V4.1 flash)</span>
+                        <span class="about-ai-item"><img class="about-ai-icon" src="/icons/关于/Antigravity.png?v=1" alt="" aria-hidden="true">Google Antigravity (Gemini 4 Neon)</span>
+                        <span class="about-ai-item"><img class="about-ai-icon" src="/icons/关于/Doubao.png?v=1" alt="" aria-hidden="true">Doubao</span>
+                    </dd>
                     <dt>创建时间</dt>
                     <dd>2026年9月9日 <span class="info-note">（毛主席逝世50周年）</span></dd>
                     <dt>开源地址</dt>
-                    <dd><a href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer">https://github.com/WiseGuLi/Web_MLMZY</a></dd>
+                    <dd><a class="about-inline-link" href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer"><img class="about-inline-icon" src="/icons/关于/GitHub.svg?v=1" alt="" aria-hidden="true">https://github.com/WiseGuLi/Web_MLMZY</a></dd>
                 </dl>
             </section>
 
@@ -539,12 +605,14 @@
                 <p>本站制作时还参考了以下两个网站的设计，在此说明并致谢：</p>
                 <ul class="reference-list">
                     <li>
+                        <img class="reference-icon" src="/icons/关于/MarxismForum.jpg?v=1" alt="" aria-hidden="true">
                         <span class="name">
                             <a href="https://marxism.forum/" target="_blank" rel="noopener noreferrer">马列毛经典文库</a>
                         </span>
                         <span class="desc">marxism.forum</span>
                     </li>
                     <li>
+                        <img class="reference-icon" src="/icons/关于/HongXing.png?v=1" alt="" aria-hidden="true">
                         <span class="name">
                             <a href="https://hxch.top/" target="_blank" rel="noopener noreferrer">红星网 | 马列毛文库</a>
                         </span>
@@ -558,7 +626,7 @@
                 <h2 id="join">百万工农齐踊跃</h2>
                 <p>本站愿意同所有认真做事、愿意为工农群众服务的同志一起前进。</p>
                 <p>无论你是前端网页设计、网站建设、AI、编程相关方向的朋友，还是擅长资源寻找与管理、做过类似网站，或者只是想参与网站建设，都欢迎通过下面的邮箱联系我们，一起把事情做好。</p>
-                <p class="join-mail"><a href="mailto:contact@mlmzy.org?subject=MLMZY%E7%BD%91%E7%AB%99-%E5%85%B1%E5%90%8C%E5%BB%BA%E8%AE%BE">contact@mlmzy.org</a></p>
+                <p class="join-mail"><a href="mailto:contact@mlmzy.org?subject=MLMZY%E7%BD%91%E7%AB%99-%E5%85%B1%E5%90%8C%E5%BB%BA%E8%AE%BE"><img src="/icons/关于/邮箱.svg?v=1" alt="" aria-hidden="true">contact@mlmzy.org</a></p>
             </section>
 
             <section class="about-section" aria-labelledby="apology">
@@ -573,7 +641,7 @@
                 <p>如需联系网站制作者，可通过以下方式：</p>
                 <div class="contact-card">
                     <div class="contact-method">
-                        <p class="contact-label">联系邮箱</p>
+                        <p class="contact-label"><img class="contact-label-icon" src="/icons/关于/邮箱.svg?v=1" alt="" aria-hidden="true">联系邮箱</p>
                         <a
                             class="contact-mail"
                             href="mailto:contact@mlmzy.org?subject=MLMZY%E7%BD%91%E7%AB%99-%E8%81%94%E7%B3%BB"
@@ -581,7 +649,7 @@
                         <p class="contact-subject">邮件标题必须为：<strong>MLMZY网站-联系</strong></p>
                     </div>
                     <div class="contact-method">
-                        <p class="contact-label">Bilibili</p>
+                        <p class="contact-label"><img class="contact-label-icon" src="/icons/关于/Bilibili.svg?v=1" alt="" aria-hidden="true">Bilibili</p>
                         <a
                             class="contact-link"
                             href="https://space.bilibili.com/1728312507"

@@ -93,17 +93,18 @@ html[data-bg="white"] {
 
 .button-star {
     position: absolute;
-    left: -10px;
-    bottom: -10px;
+    left: 4px;
+    bottom: 4px;
     z-index: 0;
-    width: 28px;
-    height: 28px;
-    background: #f7d58f;
+    width: var(--button-star-size, 24px);
+    height: var(--button-star-size, 24px);
+    background: #e98a8a;
     clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
     opacity: 0;
     pointer-events: none;
     transform: rotate(-35deg) scale(0.55);
     transform-origin: center;
+    translate: -50% 50%;
     transition: opacity 0.18s ease, transform 0.2s ease;
 }
 
