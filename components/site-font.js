@@ -197,7 +197,7 @@
 
     function scan(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var candidates = scope.querySelectorAll('main button, main a, main [role="button"]');
+        var candidates = scope.querySelectorAll('main button, main a, main [role="button"], main summary.book-btn');
         for (var i = 0; i < candidates.length; i++) addStar(candidates[i]);
     }
 

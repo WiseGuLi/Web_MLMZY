@@ -467,15 +467,60 @@
         if (body) body.hidden = true;
     }
 
+    function protectMath(markdown) {
+        var tokens = [];
+        var text = String(markdown || '').replace(
+            /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$/g,
+            function (match, blockDollar, blockBracket, inlineParen, inlineDollar) {
+                var tex = blockDollar != null ? blockDollar
+                    : blockBracket != null ? blockBracket
+                    : inlineParen != null ? inlineParen
+                    : inlineDollar;
+                var display = blockDollar != null || blockBracket != null;
+                var token = 'MLMZYMATHTOKEN' + tokens.length + 'END';
+                tokens.push({ token: token, tex: tex, display: display });
+                return token;
+            }
+        );
+        return { text: text, tokens: tokens };
+    }
+
+    function restoreMath(html, tokens) {
+        tokens.forEach(function (item) {
+            var math = (item.display ? '\\[' : '\\(') + item.tex + (item.display ? '\\]' : '\\)');
+            html = html.split(item.token).join(escapeHtml(math));
+        });
+        return html;
+    }
+
+    function typesetMath(container) {
+        if (!window.MathJax || !container) return;
+        var run = function () {
+            if (typeof window.MathJax.typesetPromise === 'function') {
+                return window.MathJax.typesetPromise([container]);
+            }
+            if (typeof window.MathJax.typeset === 'function') {
+                window.MathJax.typeset([container]);
+            }
+        };
+        if (window.MathJax.startup && window.MathJax.startup.promise) {
+            window.MathJax.startup.promise.then(run).catch(function () {});
+        } else {
+            run();
+        }
+    }
+
     function renderMarkdown(markdown) {
         if (!window.marked || typeof window.marked.parse !== 'function') {
             throw new Error('Markdown renderer unavailable');
         }
 
-        return window.marked.parse(String(markdown || ''), {
+        var protectedMath = protectMath(markdown);
+        var html = window.marked.parse(protectedMath.text, {
             gfm: true,
             breaks: true
         });
+        return restoreMath(html, protectedMath.tokens);
     }
 
     function buildR2Url(category, article) {
@@ -525,6 +570,7 @@
             body.innerHTML = renderMarkdown(markdown);
             body.hidden = false;
             if (state) state.remove();
+            typesetMath(body);
         } catch (error) {
             if (token !== articleRequestToken) return;
             console.warn('文章正文加载失败:', error);
