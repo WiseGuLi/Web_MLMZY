@@ -93,8 +93,8 @@ html[data-bg="white"] {
 
 .button-star {
     position: absolute;
-    left: -14px;
-    bottom: -14px;
+    left: -10px;
+    bottom: -10px;
     z-index: 0;
     width: 28px;
     height: 28px;
@@ -104,29 +104,19 @@ html[data-bg="white"] {
     pointer-events: none;
     transform: rotate(-35deg) scale(0.55);
     transform-origin: center;
-    transition: opacity 0.15s ease;
+    transition: opacity 0.18s ease, transform 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .has-button-star:hover .button-star,
     .has-button-star:focus-visible .button-star {
-        animation: button-star-rise 0.22s ease-out forwards;
-    }
-
-    .has-button-star:hover .button-star {
-        will-change: transform, opacity;
-    }
-}
-
-@keyframes button-star-rise {
-    0% {
-        opacity: 0;
-        transform: rotate(-35deg) scale(0.55);
-    }
-
-    100% {
         opacity: 1;
         transform: rotate(0deg) scale(1);
+    }
+
+    .has-button-star:hover .button-star,
+    .has-button-star:focus-visible .button-star {
+        will-change: transform, opacity;
     }
 }
 
