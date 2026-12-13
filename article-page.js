@@ -486,6 +486,17 @@
             delimiters: ['dollars', 'brackets'],
             katexOptions: { throwOnError: false, strict: false }
         });
+        markdownRenderer.core.ruler.push('preserve_leading_spaces', function (state) {
+            state.tokens.forEach(function (token) {
+                if (token.type !== 'inline' || !token.children || !token.children.length) return;
+                var first = token.children[0];
+                if (first.type === 'text') {
+                    first.content = first.content.replace(/^[ \t]+/, function (spaces) {
+                        return new Array(spaces.length + 1).join('\u00a0');
+                    });
+                }
+            });
+        });
         markdownRenderer.renderer.rules.table_open = function () {
             return '<div class="markdown-table-wrap"><table>\n';
         };
