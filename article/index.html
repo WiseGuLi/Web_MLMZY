@@ -520,7 +520,7 @@
             color: #3d3934;
             font-family: var(--serif);
             font-size: 17px;
-            line-height: 2;
+            line-height: 1.8;
             white-space: pre-wrap;
         }
 
@@ -593,7 +593,7 @@
             color: #3d3934;
             font-family: var(--serif);
             font-size: 17px;
-            line-height: 1.95;
+            line-height: 1.8;
         }
 
         .article-body li + li {
@@ -615,7 +615,7 @@
         .article-body blockquote p {
             margin: 0;
             font-size: 16px;
-            line-height: 1.95;
+            line-height: 1.8;
         }
 
         .article-body hr {
@@ -674,6 +674,13 @@
             width: 100%;
             margin-top: 18px;
             overflow-x: auto;
+        }
+
+        .article-body .katex-display {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 2px 0;
         }
 
         .article-body table {
@@ -934,7 +941,7 @@
 
             .article-body p {
                 font-size: 16px;
-                line-height: 1.95;
+                line-height: 1.8;
             }
         }
 
@@ -973,6 +980,7 @@
         }
     </style>
     <link rel="stylesheet" href="/components/loading.css?v=4" />
+    <link rel="stylesheet" href="/components/katex/katex.min.css?v=1" />
     <script src="/components/site-font.js?v=22"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=22" />
 </head>
@@ -1033,21 +1041,10 @@
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
 
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            },
-            svg: { fontCache: 'global' },
-            options: {
-                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
-            }
-        };
-    </script>
-    <script src="/components/mathjax/tex-svg.js?v=1"></script>
-    <script src="/components/marked.min.js?v=1"></script>
-    <script src="/article-page.js?v=16"></script>
+    <script src="/components/markdown-it/markdown-it.min.js?v=1"></script>
+    <script src="/components/markdown-it/texmath.js?v=1"></script>
+    <script src="/components/katex/katex.min.js?v=1"></script>
+    <script src="/article-page.js?v=17"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
