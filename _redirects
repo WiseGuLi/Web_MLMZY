@@ -6,3 +6,7 @@
 /tutorial/navigation /navigation/ 301
 /tutorial/navigation/ /navigation/ 301
 
+# 旧国际共运入口跳转到专题页
+/international /topics/international/ 301
+/international/ /topics/international/ 301
+

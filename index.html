@@ -333,6 +333,9 @@
         }
 
         .btn {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -347,7 +350,24 @@
             letter-spacing: 0.03em;
             line-height: 1.4;
             text-decoration: none;
-            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            transition: border-color 0.28s ease, color 0.28s ease;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .btn:hover::before,
+        .btn:focus-visible::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .btn-primary {
@@ -356,8 +376,12 @@
             color: #fffaf2;
         }
 
-        .btn-primary:hover {
+        .btn-primary::before {
             background: var(--red-dark);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus-visible {
             border-color: var(--red-dark);
         }
 
@@ -367,14 +391,25 @@
             color: var(--ink);
         }
 
-        .btn-ghost:hover {
+        .btn-ghost::before {
+            background: var(--red);
+        }
+
+        .btn-ghost:hover,
+        .btn-ghost:focus-visible {
             border-color: var(--red);
-            color: var(--red);
+            color: #fffaf2;
         }
 
         .btn .arrow {
             font-size: 16px;
             line-height: 1;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn:hover .arrow,
+        .btn:focus-visible .arrow {
+            transform: translateX(3px);
         }
 
         .hero-note {
@@ -500,39 +535,172 @@
             line-height: 1.85;
         }
 
-        /* ===== 导师名录 ===== */
+        /* ===== 首页快速淡入 ===== */
+        @keyframes homeFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes homeFadeOnly {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hero-main {
+            animation: homeFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hero-quote {
+            animation: homeFadeOnly 0.38s ease 0.05s both;
+        }
+
+        .section {
+            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+
+        .closing {
+            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+
+        /* ===== 五位革命导师 ===== */
         .thinkers {
-            background: rgba(255, 255, 255, 0.32);
-            border-bottom: 1px solid var(--line);
+            background: var(--card);
+            border-top: 1px solid var(--ink);
+            border-bottom: 1px solid var(--ink);
+            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
         }
 
-        .thinkers-inner {
+        .thinkers-grid {
+            display: grid;
+            grid-template-columns: 0.92fr repeat(5, minmax(0, 1fr));
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .thinkers-head {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
+            flex-direction: column;
             justify-content: center;
-            gap: 9px 16px;
-            padding-top: 15px;
-            padding-bottom: 15px;
-            color: #5d554b;
-            font-family: var(--serif);
-            font-size: 16px;
-            letter-spacing: 0.1em;
+            padding: 22px 20px;
+            border-right: 1px solid var(--line);
         }
 
-        .thinkers-label {
-            color: #918678;
-            font-family: var(--sans);
+        .thinkers-eyebrow {
+            color: var(--red);
             font-size: 14px;
-            letter-spacing: 0.16em;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            line-height: 1.4;
         }
 
-        .thinkers .sep {
-            width: 7px;
-            height: 7px;
-            flex-shrink: 0;
+        .thinkers-title {
+            margin-top: 5px;
+            color: var(--ink);
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.35;
+        }
+
+        .thinker-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 16px 20px;
+            border-right: 1px solid var(--line);
+            background: transparent;
+            transition: background-color 0.25s ease;
+        }
+
+        .thinker-item:last-child {
+            border-right: 0;
+        }
+
+        .thinker-item::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
             background: var(--red);
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .thinker-item:hover {
+            background-color: #f2e5e2;
+        }
+
+        .thinker-item:hover::after {
+            transform: scaleX(1);
+            transform-origin: left center;
+        }
+
+        .thinker-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .thinker-num {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        .thinker-years {
+            color: var(--muted);
+        }
+
+        .thinker-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 12px 0 8px;
+        }
+
+        .thinker-name {
+            color: var(--ink);
+            font-family: var(--serif);
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            line-height: 1.3;
+        }
+
+        .thinker-avatar {
+            width: 36px;
+            height: 46px;
+            flex-shrink: 0;
+            object-fit: contain;
+            display: block;
+            filter: brightness(0.84) saturate(0.95);
+            transition: transform 0.25s ease;
+        }
+
+        .thinker-item:hover .thinker-avatar {
+            transform: translateY(-2px);
+        }
+
+        .thinker-desc {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.55;
         }
 
         /* ===== 通用区块 ===== */
@@ -691,19 +859,36 @@
         }
 
         .card-link {
+            position: relative;
             display: inline-flex;
             align-items: center;
+            width: max-content;
             gap: 5px;
             margin-top: auto;
             padding-top: 18px;
+            padding-bottom: 3px;
             color: var(--red);
             font-size: 14px;
             letter-spacing: 0.05em;
         }
 
-        .feature-card:not(.is-static):hover .card-link {
-            text-decoration: underline;
-            text-underline-offset: 4px;
+        .card-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .feature-card:not(.is-static):hover .card-link::after,
+        .feature-card:not(.is-static):focus-visible .card-link::after {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .feature-card.is-static {
@@ -777,17 +962,37 @@
         }
 
         .text-link {
+            position: relative;
+            display: inline-block;
             color: var(--red);
             font-size: 14px;
             font-weight: 600;
             letter-spacing: 0.04em;
             text-decoration: none;
-            border-bottom: 1px solid rgba(158, 20, 20, 0.35);
-            padding-bottom: 2px;
+            padding-bottom: 3px;
+            background-image: linear-gradient(rgba(158, 20, 20, 0.28), rgba(158, 20, 20, 0.28));
+            background-size: 100% 1px;
+            background-repeat: no-repeat;
+            background-position: left bottom;
         }
 
-        .text-link:hover {
-            border-bottom-color: var(--red);
+        .text-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .text-link:hover::after,
+        .text-link:focus-visible::after {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .path-foot .hint {
@@ -858,6 +1063,34 @@
             .mission-grid {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 2rem;
+            }
+
+            .thinkers-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .thinkers-head {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: baseline;
+                justify-content: flex-start;
+                gap: 14px;
+                padding: 16px 20px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .thinkers-title {
+                margin-top: 0;
+            }
+
+            .thinker-item {
+                border-bottom: 1px solid var(--line);
+            }
+
+            .thinker-item:nth-child(4),
+            .thinker-item:last-child {
+                border-right: 0;
             }
 
             .feature-grid {
@@ -964,15 +1197,21 @@
                 margin-top: 18px;
             }
 
-            .thinkers-inner {
-                font-size: 16px;
-                gap: 6px 8px;
-                letter-spacing: 0.02em;
+            .thinkers-grid {
+                grid-template-columns: minmax(0, 1fr);
             }
 
-            .thinkers-label {
-                flex-basis: 100%;
-                text-align: center;
+            .thinkers-head {
+                padding: 15px 1.25rem;
+            }
+
+            .thinker-item {
+                padding: 16px 1.25rem 18px;
+                border-right: 0;
+            }
+
+            .thinker-item:last-child {
+                border-bottom: 0;
             }
         }
 
@@ -989,7 +1228,22 @@
                 animation: none;
             }
 
+            .hero-main,
+            .hero-quote,
+            .thinkers,
+            .section,
+            .closing {
+                animation: none;
+            }
+
             .btn,
+            .btn::before,
+            .btn .arrow,
+            .card-link::after,
+            .text-link::after,
+            .thinker-item,
+            .thinker-item::after,
+            .thinker-avatar,
             .feature-card,
             .hero-quote {
                 transition: none;
@@ -1071,17 +1325,55 @@
             </div>
         </section>
 
-        <!-- ===== 导师名录 ===== -->
-        <div class="thinkers">
-            <div class="container thinkers-inner">
-                <span class="thinkers-label">本站内容涵盖</span>
-                <span>马克思</span><span class="sep" aria-hidden="true"></span>
-                <span>恩格斯</span><span class="sep" aria-hidden="true"></span>
-                <span>列宁</span><span class="sep" aria-hidden="true"></span>
-                <span>斯大林</span><span class="sep" aria-hidden="true"></span>
-                <span>毛泽东</span>
+        <!-- ===== 五位革命导师 ===== -->
+        <section class="thinkers" aria-label="思想谱系：五位革命导师">
+            <div class="container thinkers-grid">
+                <div class="thinkers-head">
+                    <span class="thinkers-eyebrow">思想谱系</span>
+                    <h2 class="thinkers-title">五位革命导师</h2>
+                </div>
+                <div class="thinker-item">
+                    <div class="thinker-meta"><span class="thinker-num">01</span><span class="thinker-years">1818–1883</span></div>
+                    <div class="thinker-main">
+                        <span class="thinker-name">马克思</span>
+                        <img class="thinker-avatar" src="/pictures/used/5.svg#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
+                    </div>
+                    <p class="thinker-desc">科学社会主义奠基</p>
+                </div>
+                <div class="thinker-item">
+                    <div class="thinker-meta"><span class="thinker-num">02</span><span class="thinker-years">1820–1895</span></div>
+                    <div class="thinker-main">
+                        <span class="thinker-name">恩格斯</span>
+                        <img class="thinker-avatar" src="/pictures/used/5.svg#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
+                    </div>
+                    <p class="thinker-desc">辩证唯物主义阐发</p>
+                </div>
+                <div class="thinker-item">
+                    <div class="thinker-meta"><span class="thinker-num">03</span><span class="thinker-years">1870–1924</span></div>
+                    <div class="thinker-main">
+                        <span class="thinker-name">列宁</span>
+                        <img class="thinker-avatar" src="/pictures/used/5.svg#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
+                    </div>
+                    <p class="thinker-desc">帝国主义时代革命论</p>
+                </div>
+                <div class="thinker-item">
+                    <div class="thinker-meta"><span class="thinker-num">04</span><span class="thinker-years">1878–1953</span></div>
+                    <div class="thinker-main">
+                        <span class="thinker-name">斯大林</span>
+                        <img class="thinker-avatar" src="/pictures/used/5.svg#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
+                    </div>
+                    <p class="thinker-desc">社会主义建设与辩证法</p>
+                </div>
+                <div class="thinker-item">
+                    <div class="thinker-meta"><span class="thinker-num">05</span><span class="thinker-years">1893–1976</span></div>
+                    <div class="thinker-main">
+                        <span class="thinker-name">毛泽东</span>
+                        <img class="thinker-avatar" src="/pictures/used/5.svg#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
+                    </div>
+                    <p class="thinker-desc">矛盾论实践论与继续革命</p>
+                </div>
             </div>
-        </div>
+        </section>
 
         <!-- ===== 宗旨 ===== -->
         <section class="section" id="mission">

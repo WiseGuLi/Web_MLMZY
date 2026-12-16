@@ -2,73 +2,610 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>国际共产主义运动 | 马列毛主义学习站</title>
+    <meta name="description" content="国际共产主义运动历史脉络（1847—1991）：收录61个关键历史事件与21个核心里程碑，支持编年长卷与聚焦画廊双视图检索与深度阅览。" />
+    <title>国际共产主义运动（1847—1991） | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
         :root {
             --paper: #faf9f5;
+            --paper-deep: #f1efe9;
+            --card: #fffefb;
             --ink: #1d1b19;
             --muted: #68625b;
-            --red: #9e1414;
             --line: #e2ddd2;
-            --card: #fffefb;
-            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
-            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            --red: #9e1414;
+            --red-dark: #7c0d0d;
+            --red-soft: #f6eaea;
+            --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+            --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        * { box-sizing: border-box; }
         body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            margin: 0;
             background: var(--paper);
             color: var(--ink);
             font-family: var(--sans);
-            font-size: 16px;
-            line-height: 1.8;
+            font-size: 15px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
         }
-
-        #nav-placeholder, #footer-placeholder { flex-shrink: 0; }
-
-        .blank-page {
-            flex: 1;
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+        .intl-container {
             width: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: clamp(38px, 5vw, 64px) 1.5rem 80px;
+            padding: 0 24px;
         }
-
-        .blank-kicker {
+        /* Hero */
+        .intl-hero {
+            background: linear-gradient(180deg, #f4f1ea 0%, var(--paper) 100%);
+            border-bottom: 1px solid var(--line);
+            padding: clamp(2.4rem, 5vw, 3.8rem) 0 clamp(2rem, 4vw, 3rem);
+        }
+        .intl-eyebrow {
+            margin: 0 0 10px;
             color: var(--red);
             font-size: 14px;
             font-weight: 700;
             letter-spacing: 0.14em;
         }
-
-        .blank-title {
-            margin-top: 6px;
+        .intl-hero h1 {
+            margin: 0;
             font-family: var(--serif);
-            font-size: clamp(2rem, 4vw, 2.6rem);
-            line-height: 1.35;
+            font-size: clamp(1.9rem, 4vw, 2.75rem);
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: 0.02em;
         }
-
-        .blank-note {
-            margin-top: 22px;
-            padding: 34px;
-            border: 1px solid var(--line);
-            border-radius: 6px;
+        .intl-lead {
+            margin: 14px 0 0;
+            max-width: 48rem;
+            color: var(--muted);
+            font-size: 15.5px;
+            line-height: 1.85;
+        }
+        .intl-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 26px;
+        }
+        .intl-stat {
             background: var(--card);
+            border: 1px solid var(--line);
+            border-top: 2px solid var(--red);
+            padding: 14px 16px;
+        }
+        .intl-stat-num {
+            display: block;
+            font-family: var(--mono);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--red);
+            line-height: 1.2;
+        }
+        .intl-stat-label {
+            display: block;
+            margin-top: 4px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        /* Sticky Toolbar */
+        .intl-toolbar-wrap {
+            position: sticky;
+            top: 64px;
+            z-index: 40;
+            background: rgba(250, 249, 245, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line);
+        }
+        html[data-nav-position="bottom"] .intl-toolbar-wrap {
+            top: 0;
+        }
+        .intl-toolbar {
+            padding-top: 14px;
+            padding-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .intl-era-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .intl-era-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .intl-era-pill span {
+            font-family: var(--mono);
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 400;
+        }
+        .intl-era-pill:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        .intl-era-pill.is-active {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fffaf2;
+        }
+        .intl-era-pill.is-active span {
+            color: rgba(255, 250, 242, 0.85);
+        }
+        .intl-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .intl-search-box {
+            flex: 1 1 220px;
+            min-width: 180px;
+        }
+        .intl-search-box input,
+        .intl-select-box select {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid #cfc7b8;
+            border-radius: 2px;
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+        }
+        .intl-search-box input:focus,
+        .intl-select-box select:focus {
+            outline: 2px solid rgba(158, 20, 20, 0.25);
+            border-color: var(--red);
+        }
+        .intl-select-box {
+            flex: 0 1 180px;
+        }
+        .intl-toggle-btn,
+        .intl-reset-btn,
+        .intl-btn-primary {
+            min-height: 40px;
+            padding: 8px 14px;
+            border: 1px solid #cfc7b8;
+            border-radius: 2px;
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .intl-toggle-btn:hover,
+        .intl-reset-btn:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        .intl-toggle-btn.is-active,
+        .intl-btn-primary {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fffaf2;
+        }
+        .intl-btn-primary:hover {
+            background: var(--red-dark);
+            border-color: var(--red-dark);
+        }
+        .intl-view-switch {
+            margin-left: auto;
+            display: inline-flex;
+            border: 1px solid #cfc7b8;
+            border-radius: 2px;
+            overflow: hidden;
+            background: var(--card);
+        }
+        .intl-view-switch button {
+            min-height: 38px;
+            padding: 6px 14px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .intl-view-switch button.is-active {
+            background: var(--ink);
+            color: #fffaf2;
+        }
+        .intl-result-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        /* Content */
+        .intl-content {
+            padding-top: 28px;
+            padding-bottom: 64px;
+        }
+        .intl-era-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px;
+            margin: 34px 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--ink);
+        }
+        .intl-era-heading:first-child {
+            margin-top: 0;
+        }
+        .intl-era-heading h2 {
+            margin: 0;
+            font-family: var(--serif);
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .intl-era-range {
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--red);
+        }
+        .intl-era-count {
+            margin-left: auto;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .intl-list {
+            position: relative;
+            padding-left: 26px;
+            border-left: 2px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .intl-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .intl-card::before {
+            content: "";
+            position: absolute;
+            left: -34px;
+            top: 24px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid #9d9386;
+        }
+        .intl-card.is-milestone {
+            border-left: 3px solid var(--red);
+        }
+        .intl-card.is-milestone::before {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 0 0 4px rgba(158, 20, 20, 0.14);
+        }
+        .intl-card:hover,
+        .intl-card:focus-visible {
+            border-color: var(--red);
+            box-shadow: 0 8px 22px rgba(29, 27, 25, 0.07);
+            transform: translateY(-1px);
+            outline: none;
+        }
+        .intl-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+            margin-bottom: 8px;
+        }
+        .intl-year {
+            font-family: var(--mono);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--red);
+        }
+        .intl-date {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .intl-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            font-size: 14px;
+            border-radius: 2px;
+            background: var(--paper-deep);
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+        .intl-badge-star {
+            background: var(--red-soft);
+            color: var(--red);
+            border-color: rgba(158, 20, 20, 0.28);
+            font-weight: 600;
+        }
+        .intl-card h3 {
+            margin: 0 0 8px;
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+        .intl-card p {
+            margin: 0;
+            color: #4a433c;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        /* Gallery */
+        .intl-gallery-stage {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr) 48px;
+            align-items: center;
+            gap: 16px;
+        }
+        .intl-gallery-nav {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid #cfc7b8;
+            background: var(--card);
+            color: var(--ink);
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .intl-gallery-nav:hover:not(:disabled) {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fffaf2;
+        }
+        .intl-gallery-nav:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .intl-gallery-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--red);
+            padding: clamp(22px, 4vw, 38px);
+            min-height: 290px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(29, 27, 25, 0.06);
+        }
+        .intl-gallery-card h2 {
+            margin: 10px 0 14px;
+            font-family: var(--serif);
+            font-size: clamp(1.45rem, 2.8vw, 2rem);
+            line-height: 1.38;
+        }
+        .intl-gallery-card p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.9;
+            color: #3f3932;
+        }
+        .intl-gallery-scrubber {
+            margin-top: 22px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            padding: 16px 20px;
+        }
+        .intl-scrubber-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        #galleryRange {
+            width: 100%;
+            accent-color: var(--red);
+            cursor: pointer;
+        }
+        .intl-gallery-thumbs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 0 4px;
+        }
+        .intl-thumb {
+            flex: 0 0 auto;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .intl-thumb.is-active {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fffaf2;
+            font-weight: 600;
+        }
+        /* Empty & Modal */
+        .intl-empty {
+            text-align: center;
+            padding: 56px 20px;
+            background: var(--card);
+            border: 1px solid var(--line);
+        }
+        .intl-empty-title {
+            margin: 0;
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .intl-empty-desc {
+            margin: 10px 0 20px;
             color: var(--muted);
             font-size: 15px;
-            text-align: center;
         }
-
-        @media (max-width: 600px) {
-            .blank-page { padding: 30px 1.25rem 60px; }
+        .intl-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .intl-modal[hidden] { display: none; }
+        .intl-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 18, 16, 0.62);
+        }
+        .intl-modal-dialog {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--red);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        }
+        .intl-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+        .intl-modal-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .intl-modal-close {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .intl-modal-close:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        .intl-modal-body {
+            padding: 22px;
+        }
+        .intl-modal-date {
+            margin: 0 0 6px;
+            font-family: var(--mono);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--red);
+        }
+        .intl-modal-title {
+            margin: 0 0 14px;
+            font-family: var(--serif);
+            font-size: 24px;
+            line-height: 1.4;
+        }
+        .intl-modal-desc {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.9;
+            color: #3a342e;
+        }
+        .intl-modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 22px;
+            border-top: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .intl-modal-step {
+            padding: 7px 14px;
+            border: 1px solid #cfc7b8;
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .intl-modal-step:hover:not(:disabled) {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        .intl-modal-step:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .intl-modal-pos {
+            font-family: var(--mono);
+            font-size: 14px;
+            color: var(--muted);
+        }
+        @media (max-width: 760px) {
+            .intl-container { padding: 0 16px; }
+            .intl-toolbar-wrap { top: 56px; }
+            .intl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .intl-view-switch { margin-left: 0; width: 100%; }
+            .intl-view-switch button { flex: 1; }
+            .intl-gallery-stage { grid-template-columns: 1fr; }
+            .intl-gallery-nav { display: none; }
+            .intl-list { padding-left: 18px; }
+            .intl-card::before { left: -26px; }
         }
     </style>
     <script src="/components/site-font.js?v=22"></script>
@@ -77,25 +614,280 @@
 <body>
     <div id="nav-placeholder"></div>
 
-    <main class="blank-page">
-        <p class="blank-kicker">专题</p>
-        <h1 class="blank-title">国际共产主义运动</h1>
-        <p class="blank-note">内容正在整理中，敬请期待。</p>
+    <main class="intl-page">
+        <header class="intl-hero">
+            <div class="intl-container">
+                <p class="intl-eyebrow">国际共运专题 · 1847—1991</p>
+                <h1>国际共产主义运动编年史</h1>
+                <p class="intl-lead">
+                    从《共产党宣言》的诞生到第一、第二、第三国际的风云激荡，再到二十世纪社会主义阵营的壮大与曲折探索。
+                    全景梳理 144 年间 61 个关键历史节点，支持按时期、主题与核心里程碑多维检索。
+                </p>
+                <div class="intl-stats" aria-label="统计信息">
+                    <div class="intl-stat">
+                        <span class="intl-stat-num">144</span>
+                        <span class="intl-stat-label">年历史跨度</span>
+                    </div>
+                    <div class="intl-stat">
+                        <span class="intl-stat-num" id="statTotal">61</span>
+                        <span class="intl-stat-label">条核心史实</span>
+                    </div>
+                    <div class="intl-stat">
+                        <span class="intl-stat-num" id="statMilestones">21</span>
+                        <span class="intl-stat-label">个关键里程碑</span>
+                    </div>
+                    <div class="intl-stat">
+                        <span class="intl-stat-num">4</span>
+                        <span class="intl-stat-label">大历史时期</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="intl-toolbar-wrap" aria-label="筛选与视图控制">
+            <div class="intl-container intl-toolbar">
+                <div class="intl-era-pills" id="eraPills" role="tablist" aria-label="按历史时期筛选"></div>
+
+                <div class="intl-controls-row">
+                    <div class="intl-search-box">
+                        <label class="sr-only" for="searchInput">搜索事件关键词</label>
+                        <input id="searchInput" type="search" placeholder="搜索事件、人物、地点或年份…" autocomplete="off" />
+                    </div>
+
+                    <div class="intl-select-box">
+                        <label class="sr-only" for="tagSelect">按主题筛选</label>
+                        <select id="tagSelect">
+                            <option value="all">全部主题标签</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="milestoneBtn" class="intl-toggle-btn" aria-pressed="false">
+                        ★ 仅看里程碑
+                    </button>
+
+                    <button type="button" id="resetBtn" class="intl-reset-btn" hidden>
+                        重置筛选
+                    </button>
+
+                    <div class="intl-view-switch" role="group" aria-label="切换阅读视图">
+                        <button type="button" id="viewTimelineBtn" class="is-active" aria-pressed="true">编年长卷</button>
+                        <button type="button" id="viewGalleryBtn" aria-pressed="false">聚焦画廊</button>
+                    </div>
+                </div>
+
+                <div class="intl-result-bar">
+                    <span id="resultCount">共显示 61 条历史事件</span>
+                    <span class="intl-tip">点击任意事件卡片可展开详情，支持键盘 ← / → 切换</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="intl-content intl-container">
+            <div id="timelineView" class="intl-timeline" aria-label="编年长卷视图"></div>
+
+            <div id="galleryView" class="intl-gallery" hidden aria-label="聚焦画廊视图">
+                <div class="intl-gallery-stage" id="galleryStage">
+                    <button type="button" class="intl-gallery-nav intl-gallery-prev" id="galleryPrev" aria-label="上一条事件">‹</button>
+                    <article class="intl-gallery-card" id="galleryCard"></article>
+                    <button type="button" class="intl-gallery-nav intl-gallery-next" id="galleryNext" aria-label="下一条事件">›</button>
+                </div>
+                <div class="intl-gallery-scrubber">
+                    <div class="intl-scrubber-meta">
+                        <span id="galleryCounter">1 / 61</span>
+                        <span id="galleryYearLabel">1847</span>
+                    </div>
+                    <input type="range" id="galleryRange" min="0" max="60" value="0" aria-label="拖动切换历史事件" />
+                    <div class="intl-gallery-thumbs" id="galleryThumbs"></div>
+                </div>
+            </div>
+
+            <div id="emptyState" class="intl-empty" hidden>
+                <p class="intl-empty-title">未找到符合条件的历史事件</p>
+                <p class="intl-empty-desc">可以尝试清空搜索词，或切换回“全部时期”与“全部主题标签”。</p>
+                <button type="button" id="emptyResetBtn" class="intl-btn-primary">恢复全部史实</button>
+            </div>
+        </section>
     </main>
+
+    <div id="eventModal" class="intl-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="intl-modal-backdrop" id="modalBackdrop"></div>
+        <div class="intl-modal-dialog" role="document">
+            <div class="intl-modal-header">
+                <div class="intl-modal-badges" id="modalBadges"></div>
+                <button type="button" class="intl-modal-close" id="modalClose" aria-label="关闭详情">×</button>
+            </div>
+            <div class="intl-modal-body">
+                <p class="intl-modal-date" id="modalDate"></p>
+                <h2 class="intl-modal-title" id="modalTitle"></h2>
+                <p class="intl-modal-desc" id="modalDesc"></p>
+            </div>
+            <div class="intl-modal-footer">
+                <button type="button" class="intl-modal-step" id="modalPrev">← 上一条</button>
+                <span class="intl-modal-pos" id="modalPos"></span>
+                <button type="button" class="intl-modal-step" id="modalNext">下一条 →</button>
+            </div>
+        </div>
+    </div>
 
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
-            .then(function (res) { return res.text(); })
-            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
-            .catch(function (err) { console.warn('顶栏加载失败:', err); });
-
-        fetch('/components/footer.html?v=11')
-            .then(function (res) { return res.text(); })
-            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
-            .catch(function (err) { console.warn('页脚加载失败:', err); });
+        (function () {
+            function loadFragment(url, targetId, done) {
+                fetch(url)
+                    .then(function (r) { return r.ok ? r.text() : ''; })
+                    .then(function (html) {
+                        var el = document.getElementById(targetId);
+                        if (el && html) el.innerHTML = html;
+                        if (typeof done === 'function') done();
+                    })
+                    .catch(function () {});
+            }
+            loadFragment('/components/nav.html', 'nav-placeholder', function () {
+                var s = document.createElement('script');
+                s.src = '/components/nav.js';
+                document.body.appendChild(s);
+            });
+            loadFragment('/components/footer.html', 'footer-placeholder');
+        })();
     </script>
-    <script src="/components/nav.js?v=51"></script>
+    <script>
+    (function () {
+        "use strict";
+        var ERAS = [
+            { id: "all",  label: "全部时期",           range: "1847—1991", min: 0,    max: 9999 },
+            { id: "era1", label: "奠基与第一国际",     range: "1847—1888", min: 1847, max: 1888 },
+            { id: "era2", label: "第二国际与十月革命", range: "1889—1918", min: 1889, max: 1918 },
+            { id: "era3", label: "共产国际与世界革命", range: "1919—1944", min: 1919, max: 1944 },
+            { id: "era4", label: "社会主义阵营与曲折探索", range: "1945—1991", min: 1945, max: 1991 }
+        ];
+
+        var EVENTS = [
+            { id: 1, y: "1847", d: "6月", t: "共产主义者同盟成立", k: 1, g: "组织诞生",
+              x: "马克思、恩格斯将正义者同盟改组为共产主义者同盟，这是历史上第一个以科学社会主义为指导的无产阶级政党，为各国无产阶级政党的建立奠定了组织与思想基础。" },
+            { id: 2, y: "1848", d: "2月", t: "《共产党宣言》发表", k: 1, g: "理论奠基",
+              x: "受同盟委托，马克思、恩格斯起草的纲领在伦敦发表。它以“一个幽灵，共产主义的幽灵，在欧洲游荡”开篇，系统阐述阶级斗争学说与“全世界无产者，联合起来！”的口号，标志着马克思主义的正式诞生。" },
+            { id: 3, y: "1848", d: "2月—1849", t: "欧洲革命与同盟的实践", k: 0, g: "革命实践",
+              x: "法国二月革命引发全欧革命浪潮。同盟在巴黎重组中央委员会，马克思任主席，并在科隆创办《新莱茵报》指导革命。革命失败后同盟遭受重创，活动转入低潮。" },
+            { id: 4, y: "1852", d: "11月", t: "科隆审判与同盟解散", k: 0, g: "组织变动",
+              x: "普鲁士当局以叛国罪名审判共产主义者同盟科隆中央委员会成员，多数人被判刑。同盟事实上瓦解，马克思称其为一个以宣传为目的的团体的终结。" },
+            { id: 5, y: "1864", d: "9月28日", t: "第一国际成立", k: 1, g: "国际组织",
+              x: "英、法、德、意等国工人代表在伦敦圣马丁堂成立国际工人协会。马克思起草成立宣言和共同章程并成为实际领袖，在反对蒲鲁东主义、巴枯宁主义的斗争中维系了国际工人运动的团结。" },
+            { id: 6, y: "1871", d: "3月—5月", t: "巴黎公社", k: 1, g: "首次政权尝试",
+              x: "巴黎工人起义推翻资产阶级政府，建立世界上第一个工人阶级政权。公社实行普选、废除常备军、政教分离与公职人员限薪等措施，在凡尔赛军队与普鲁士的联合镇压下壮烈失败，但确立了无产阶级专政的伟大原则。" },
+            { id: 7, y: "1875", d: "5月", t: "《哥达纲领批判》", k: 0, g: "理论发展",
+              x: "马克思写下《德国工人党纲领批注》，批判拉萨尔主义的机会主义观点，系统阐述共产主义社会两个阶段的学说，成为国际共产主义运动的重要理论文献。" },
+            { id: 8, y: "1876", d: "7月", t: "第一国际解散", k: 0, g: "组织变动",
+              x: "费城代表会议宣告国际工人协会解散。第一国际虽告终结，但其传播的马克思主义和组织的工人运动，为各国无产阶级政党的建立准备了条件。" },
+            { id: 9, y: "1883", d: "3月14日", t: "马克思逝世", k: 1, g: "领袖凋零",
+              x: "卡尔·马克思在伦敦逝世，享年64岁。恩格斯在墓前发表演说，指出马克思发现了人类历史的发展规律与剩余价值规律，称他的英名和事业将永垂不朽。" },
+            { id: 10, y: "1886", d: "5月", t: "芝加哥干草市场事件", k: 0, g: "工人运动",
+              x: "芝加哥工人举行争取八小时工作制的罢工，遭遇警方血腥镇压。1889年第二国际成立大会决定将5月1日定为国际劳动节，以纪念工人阶级的英勇斗争。" },
+            { id: 11, y: "1889", d: "7月14日", t: "第二国际成立", k: 1, g: "国际组织",
+              x: "在恩格斯指导下，来自20多个国家的社会主义政党代表在巴黎召开国际社会主义者代表大会，成立第二国际。它在早期广泛传播马克思主义、推动工人运动合法斗争方面发挥了积极作用。" },
+            { id: 12, y: "1895", d: "8月5日", t: "恩格斯逝世", k: 0, g: "领袖凋零",
+              x: "弗里德里希·恩格斯在伦敦逝世。他是马克思的挚友与战友，整理出版了《资本论》第二、三卷，并在晚年坚定捍卫和发展了马克思主义理论。" },
+            { id: 13, y: "1898", d: "3月", t: "俄国社会民主工党成立", k: 0, g: "组织诞生",
+              x: "俄国社会民主工党第一次代表大会在明斯克召开，宣告建党。党成立初期内部派别林立，为后来布尔什维克与孟什维克的路线分化埋下伏笔。" },
+            { id: 14, y: "1903", d: "7月—8月", t: "布尔什维克形成", k: 1, g: "组织分化",
+              x: "俄国社会民主工党二大在伦敦召开，列宁与马尔托夫在建党原则与党章条文上产生根本分歧，以列宁为首的革命多数派布尔什维克由此形成，为十月革命奠定了组织基础。" },
+            { id: 15, y: "1905", d: "1月—12月", t: "俄国1905年革命", k: 0, g: "革命实践",
+              x: "彼得堡工人罢工与示威演变为全国性革命，沙皇被迫颁布《十月宣言》。革命虽遭镇压，但工人代表苏维埃作为新型群众政权形式首次出现，列宁称其为十月革命的总演习。" },
+            { id: 16, y: "1907", d: "8月", t: "第二国际斯图加特大会", k: 0, g: "国际会议",
+              x: "大会通过关于军国主义与战争的决议，列宁与罗莎·卢森堡对草案作了重要修正，强调工人阶级应利用战争造成的危机加速推翻资本主义统治。这是第二国际左派力量的一次重要集结。" },
+            { id: 17, y: "1912", d: "1月", t: "布拉格会议", k: 0, g: "组织分化",
+              x: "俄国社会民主工党在布拉格召开代表会议，清除机会主义的孟什维克取消派，布尔什维克成为独立的新型无产阶级革命政党。" },
+            { id: 18, y: "1914", d: "8月", t: "第二国际破产", k: 1, g: "分化与危机",
+              x: "第一次世界大战爆发，多数第二国际成员党背弃国际主义与反战誓言，投票支持本国资产阶级政府的战争预算，堕落为社会沙文主义。第二国际在政治和思想上宣告破产。" },
+            { id: 19, y: "1915", d: "9月", t: "齐美尔瓦尔德会议", k: 0, g: "国际会议",
+              x: "国际社会主义者反战代表会议在瑞士齐美尔瓦尔德召开，列宁团结国际左派，提出“变帝国主义战争为国内战争”的革命口号，为第三国际的建立作了思想准备。" },
+            { id: 20, y: "1917", d: "11月7日", t: "俄国十月革命", k: 1, g: "制度成为现实",
+              x: "列宁领导布尔什维克党在彼得格勒发动武装起义，推翻资产阶级临时政府，建立工农兵代表苏维埃政权。十月革命使科学社会主义从理论变为现实，诞生了世界上第一个社会主义国家。" },
+            { id: 21, y: "1918", d: "11月", t: "德国十一月革命", k: 0, g: "革命浪潮",
+              x: "基尔水兵起义引发全德革命，德皇威廉二世退位。斯巴达克同盟组建德国共产党并在柏林发动起义，罗莎·卢森堡与卡尔·李卜克内西惨遭反动势力杀害，革命惨遭镇压。" },
+            { id: 22, y: "1919", d: "3月2日", t: "共产国际成立", k: 1, g: "国际组织",
+              x: "在列宁主持下，来自30多个国家的共产党和左翼革命组织代表在莫斯科成立第三国际（共产国际），有力推动了各国共产党的建立与殖民地半殖民地的民族解放运动。" },
+            { id: 23, y: "1919", d: "3月—8月", t: "匈牙利苏维埃共和国", k: 0, g: "革命浪潮",
+              x: "贝拉·库恩领导的匈牙利共产党与社会民主党联合建立苏维埃共和国，实行银行与大工业国有化和土地改革。在协约国武装干涉与反革命进攻下，政权坚持了133天。" },
+            { id: 24, y: "1920", d: "7月—8月", t: "共产国际二大", k: 0, g: "国际会议",
+              x: "大会在彼得格勒和莫斯科召开。列宁提出《民族和殖民地问题提纲》，阐明被压迫民族解放运动与世界无产阶级革命的联盟关系，并通过加入共产国际的21项条件。" },
+            { id: 25, y: "1921", d: "1月", t: "意大利共产党成立", k: 0, g: "欧洲扩展",
+              x: "在意大利社会党里窝那大会上，以安东尼奥·葛兰西、陶里亚蒂为首的马克思主义革命派退出社会党，成立意大利共产党。" },
+            { id: 26, y: "1921", d: "3月", t: "蒙古人民革命", k: 0, g: "亚洲扩展",
+              x: "蒙古人民党在苏俄红军支援下领导反帝反封建革命取得胜利，1924年建立蒙古人民共和国，成为亚洲较早走上非资本主义发展道路的国家。" },
+            { id: 27, y: "1921", d: "7月", t: "中国共产党成立", k: 1, g: "亚洲扩展",
+              x: "中国共产党第一次全国代表大会在上海和嘉兴南湖召开。此后中国共产党把马克思主义同中国革命具体实践相结合，领导人民夺取新民主主义革命胜利。" },
+            { id: 28, y: "1922", d: "11月", t: "共产国际四大", k: 0, g: "国际会议",
+              x: "大会系统阐述工人阶级统一战线策略，提出“到群众中去”的号召，推动各国共产党深入工会与基层群众组织，扩大无产阶级革命影响。" },
+            { id: 29, y: "1923", d: "10月", t: "德国汉堡起义", k: 0, g: "革命实践",
+              x: "恩斯特·台尔曼等领导德国共产党人在汉堡发动武装起义，响应萨克森和图林根的工人政府。起义虽被镇压，但展现了德国无产阶级的革命勇气。" },
+            { id: 30, y: "1924", d: "1月21日", t: "列宁逝世", k: 1, g: "领袖凋零",
+              x: "国际无产阶级伟大导师列宁在莫斯科逝世。他领导了十月革命与苏维埃国家初期建设，把马克思主义推进到列宁主义阶段。其逝世后苏联进入斯大林领导的社会主义工业化与建设时期。" },
+            { id: 31, y: "1925", d: "4月", t: "朝鲜共产党成立", k: 0, g: "亚洲扩展",
+              x: "朝鲜共产党在汉城秘密成立，在极其严酷的日本殖民镇压下坚持地下斗争与抗日游击战争，为后来朝鲜劳动党的建立奠定了革命火种。" },
+            { id: 32, y: "1926", d: "5月", t: "英国全国大罢工", k: 0, g: "工人运动",
+              x: "为声援反对削减工资的煤矿工人，英国爆发数百万人参加的全国总罢工。罢工虽因改良派工会领袖妥协而中止，但充分显示了老牌资本主义国家工人阶级的阶级力量。" },
+            { id: 33, y: "1927", d: "4月—7月", t: "中国大革命受挫与武装起义", k: 0, g: "革命转折",
+              x: "国民党右派发动四一二反革命政变，血腥屠杀共产党人和工农群众。中国共产党发动南昌起义、秋收起义，建立工农红军，开辟农村包围城市、武装夺取政权的道路。" },
+            { id: 34, y: "1928", d: "7月—9月", t: "共产国际六大", k: 0, g: "国际会议",
+              x: "大会在莫斯科通过《共产国际纲领》，分析帝国主义总危机与殖民地革命形势，总结世界资本主义进入大萧条前夜的阶级斗争策略。" },
+            { id: 35, y: "1930", d: "2月3日", t: "越南共产党成立", k: 0, g: "亚洲扩展",
+              x: "胡志明在香港九龙主持统一会议，建立越南共产党（同年10月更名为印度支那共产党），领导越南人民开展了长达数十年的抗法、抗日与抗美民族解放战争。" },
+            { id: 36, y: "1933", d: "2月", t: "德国共产党遭法西斯镇压", k: 0, g: "反法西斯斗争",
+              x: "纳粹政权借国会纵火案取缔德国共产党，台尔曼等大批共产党员被捕或遇害。德国工人阶级的惨痛教训促使国际共运深刻反思建立反法西斯统一战线的紧迫性。" },
+            { id: 37, y: "1935", d: "7月—8月", t: "共产国际七大", k: 1, g: "政策转折",
+              x: "季米特洛夫在莫斯科大会上作报告，确立建立广泛反法西斯人民阵线与反帝统一战线的战略方针，团结各国左翼与进步力量共同抗击法西斯主义。" },
+            { id: 38, y: "1936", d: "7月—1939", t: "西班牙内战与国际纵队", k: 1, g: "反法西斯斗争",
+              x: "西班牙人民阵线政府奋起反抗佛朗哥法西斯叛乱。来自50多个国家的数万名共产党员与反法西斯战士组成国际纵队奔赴前线，写下无产阶级国际主义的悲壮篇章。" },
+            { id: 39, y: "1938", d: "9月", t: "第四国际成立", k: 0, g: "组织分化",
+              x: "托洛茨基在巴黎召集会议成立第四国际，提出世界革命与反对官僚化的纲领，成为国际共产主义运动内部一支独立而具影响力的左翼思潮与组织。" },
+            { id: 40, y: "1943", d: "6月10日", t: "共产国际解散", k: 1, g: "组织变动",
+              x: "鉴于各国共产党已日趋成熟、各国革命环境高度复杂，且为适应反法西斯战争全局需要，共产国际执委会宣布解散，各国共产党从此完全独立自主地领导本国斗争。" },
+            { id: 41, y: "1945", d: "1945—1949", t: "东欧人民民主国家群建立", k: 0, g: "阵营形成",
+              x: "在反法西斯战争胜利浪潮中，波兰、匈牙利、捷克斯洛伐克、保加利亚、罗马尼亚、阿尔巴尼亚、南斯拉夫等国相继建立人民民主政权，社会主义突破一国范围形成世界体系。" },
+            { id: 42, y: "1945", d: "10月10日", t: "朝鲜劳动党成立", k: 0, g: "亚洲扩展",
+              x: "北朝鲜共产党成立并先后与新民党、南朝鲜劳动党合并为朝鲜劳动党，1948年建立朝鲜民主主义人民共和国，在朝鲜半岛北部开展社会主义建设。" },
+            { id: 43, y: "1947", d: "9月", t: "共产党情报局成立", k: 0, g: "国际组织",
+              x: "苏、南、波、罗、保、匈、捷、法、意九国共产党代表在波兰成立共产党和工人党情报局，以协调冷战初期欧洲各国共产党的政治立场与经验交流，1956年解散。" },
+            { id: 44, y: "1948", d: "6月", t: "苏南冲突与南斯拉夫自治道路", k: 1, g: "分化与探索",
+              x: "情报局布加勒斯特会议将南斯拉夫共产党开除出情报局。南共在铁托领导下坚持独立自主，探索工人自治社会主义道路，社会主义阵营首次出现多元化探索与裂痕。" },
+            { id: 45, y: "1948", d: "6月", t: "马来亚共产党反殖武装斗争", k: 0, g: "东南亚",
+              x: "面对英殖民当局的镇压，马来亚共产党转入长期丛林武装斗争，反抗帝国主义殖民统治，直至1989年签署《合艾和平协议》结束武装对抗。" },
+            { id: 46, y: "1949", d: "10月1日", t: "中华人民共和国成立", k: 1, g: "亚洲扩展",
+              x: "毛泽东与中国共产党领导中国人民推翻帝国主义、封建主义和官僚资本主义统治，建立中华人民共和国。这是继十月革命后国际共产主义运动最伟大的胜利，极大鼓舞了亚非拉民族解放运动。" },
+            { id: 47, y: "1950", d: "6月", t: "抗美援朝与朝鲜战争", k: 0, g: "反帝斗争",
+              x: "朝鲜战争爆发后，面对美军越过三八线逼近鸭绿江，中国人民志愿军入朝作战，保卫了新生的社会主义阵营东翼，打破了帝国主义不可战胜的神话。" },
+            { id: 48, y: "1953", d: "3月5日", t: "斯大林逝世", k: 0, g: "历史节点",
+              x: "斯大林在莫斯科逝世。他领导苏联完成社会主义工业化并取得反法西斯战争决定性胜利；其逝世后苏联政治路线发生剧烈转折，深刻影响了整个社会主义阵营的走向。" },
+            { id: 49, y: "1955", d: "5月14日", t: "华沙条约组织成立", k: 1, g: "阵营形成",
+              x: "面对西德加入北约的军事威胁，苏联与东欧七国签署《华沙条约》，建立社会主义阵营的集体防务同盟，与北约形成冷战时期的战略对峙。" },
+            { id: 50, y: "1956", d: "2月", t: "苏共二十大与路线转折", k: 1, g: "分化与危机",
+              x: "赫鲁晓夫在苏共二十大作“秘密报告”全盘否定斯大林，并提出“和平过渡”“三和路线”。此举在国际共运内部引发剧烈思想震荡，埋下修正主义泛滥与阵营分裂的隐患。" },
+            { id: 51, y: "1959", d: "1月1日", t: "古巴革命胜利", k: 1, g: "拉丁美洲",
+              x: "菲德尔·卡斯特罗、切·格瓦拉等领导的七二六运动推翻亲美巴蒂斯塔独裁政权，实行土地改革与国有化，建立西半球第一个社会主义国家，极大振奋了拉美左翼革命运动。" },
+            { id: 52, y: "1960", d: "6月", t: "中苏大论战与两党公开分歧", k: 1, g: "路线斗争",
+              x: "围绕如何评价斯大林、和平共处与世界革命路线等重大马克思主义原则问题，中苏两党爆发公开论战，随后苏联撤走全部在华专家，国际共运出现深刻路线分化。" },
+            { id: 53, y: "1961", d: "10月", t: "苏共二十二大", k: 0, g: "阵营裂痕",
+              x: "大会通过新党纲，提出“全民国家”“全民党”论断，放弃无产阶级专政的经典表述，并在会上公开攻击阿尔巴尼亚劳动党，社会主义阵营的意识形态分裂进一步加深。" },
+            { id: 54, y: "1962", d: "10月", t: "古巴导弹危机", k: 0, g: "冷战对峙",
+              x: "美苏围绕古巴部署导弹爆发核对峙。苏联在未充分征求古巴意见下妥协撤弹，既暴露了大国博弈的局限，也促使拉美革命者更加强调独立自主的反帝斗争。" },
+            { id: 55, y: "1964", d: "10月", t: "赫鲁晓夫下台", k: 0, g: "领导更替",
+              x: "赫鲁晓夫被解除苏共中央第一书记职务，勃列日涅夫上台。苏联体制日趋官僚僵化，内部矛盾不断积累。" },
+            { id: 56, y: "1965", d: "9月30日", t: "印尼九三〇事件与印尼共受难", k: 0, g: "东南亚",
+              x: "苏哈托右翼军政府在外部反共势力支持下发动全国性血腥清共，数十万印尼共产党员与进步群众惨遭屠杀，东南亚最大的共产党组织被彻底摧毁，成为国际共运的惨痛教训。" },
+            { id: 57, y: "1966", d: "5月", t: "中国文化大革命发动", k: 1, g: "继续革命探索",
+              x: "毛泽东为防止党和国家变质、反对修正主义与官僚特权阶层形成，发动了大规模群众性政治运动。尽管实践过程充满复杂性与曲折，它仍是社会主义条件下探索继续革命、推进共产主义理想的独特历史尝试，并深刻影响了全球六八新左翼浪潮。" },
+            { id: 58, y: "1970", d: "9月—1973", t: "智利人民团结政府", k: 0, g: "拉丁美洲",
+              x: "萨尔瓦多·阿连德领导的左翼联盟通过选举执政，推行铜矿国有化与社会福利改革。1973年9月11日，皮诺切特在美国支持下发动军事政变，阿连德手持步枪殉职总统府，宣告“和平议会道路”的悲剧性终结。" },
+            { id: 59, y: "1989", d: "东欧", t: "东欧剧变", k: 1, g: "重大挫折",
+              x: "在长期官僚化积弊、经济停滞与西方和平演变夹击下，东欧各国共产党相继丧失执政地位，资本主义制度在东欧全面复辟，国际共产主义运动遭受重大打击。" },
+            { id: 60, y: "1991", d: "6月—7月", t: "经互会与华约解散", k: 0, g: "阵营解体",
+              x: "6月28日经互会正式解散，7月1日华沙条约组织签署终止议定书。二战后形成的欧洲社会主义阵营经济与军事合作体系宣告终结。" },
+            { id: 61, y: "1991", d: "12月", t: "苏共解散与苏联解体", k: 1, g: "历史节点",
+              x: "随着背离社会主义原则的演变走到终点，苏共被取缔，12月《别洛韦日协议》签署，世界上第一个社会主义国家苏联正式解体。二十世纪国际共产主义运动跌入低谷，但也为新一代马克思主义者留下深刻的历史反思。" }
+        ];
+/* __INTL_JS__ */
+    })();
+    </script>
 </body>
 </html>

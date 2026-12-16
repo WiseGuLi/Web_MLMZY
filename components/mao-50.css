@@ -1156,3 +1156,8 @@ body {
         transition: none;
     }
 }
+
+/* 全站统一右下角悬浮“回到顶部”按钮始终位于最上方（高于燃纸画布与交互层） */
+.site-back-to-top {
+    z-index: 1050 !important;
+}
