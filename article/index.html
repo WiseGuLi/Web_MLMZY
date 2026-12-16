@@ -270,11 +270,12 @@
         }
 
         .back-link {
+            position: relative;
             display: inline-flex;
             align-items: center;
             gap: 4px;
             margin-bottom: 18px;
-            padding: 2px 0;
+            padding: 2px 0 4px;
             border: 0;
             background: transparent;
             color: var(--muted);
@@ -283,11 +284,31 @@
             font-weight: 500;
             line-height: 1.5;
             cursor: pointer;
-            transition: color 0.15s ease;
+            transition: color 0.2s ease;
         }
 
-        .back-link:hover {
+        .back-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .back-link:hover,
+        .back-link:focus-visible {
             color: var(--red);
+        }
+
+        .back-link:hover::after,
+        .back-link:focus-visible::after {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .back-link[hidden] {
@@ -363,6 +384,9 @@
         }
 
         .mobile-category-list a {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             min-height: 38px;
@@ -374,12 +398,31 @@
             font-size: 15px;
             font-weight: 500;
             text-decoration: none;
-            transition: color 0.15s ease, border-color 0.15s ease;
+            transition: color 0.28s ease, border-color 0.28s ease;
         }
 
-        .mobile-category-list a:hover {
-            color: var(--red);
-            border-color: rgba(158, 20, 20, 0.4);
+        .mobile-category-list a::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .mobile-category-list a:hover,
+        .mobile-category-list a:focus-visible {
+            color: #fffaf2;
+            border-color: var(--red);
+        }
+
+        .mobile-category-list a:hover::before,
+        .mobile-category-list a:focus-visible::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .category-title {
@@ -404,13 +447,52 @@
             list-style: none;
         }
 
+        @keyframes articleFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .article-sidebar {
+            animation: articleFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .home-intro,
+        .category-title,
+        .category-intro,
+        .article-page-title,
+        .article-meta,
+        .article-body,
+        .article-download {
+            animation: articleFadeUp 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
         .article-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1.5rem;
-            padding: 17px 4px;
+            padding: 17px 10px;
             border-bottom: 1px solid var(--line);
+            animation: articleFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: background-color 0.22s ease, transform 0.22s ease;
+        }
+
+        .article-row:nth-child(2) { animation-delay: 0.04s; }
+        .article-row:nth-child(3) { animation-delay: 0.08s; }
+        .article-row:nth-child(4) { animation-delay: 0.12s; }
+        .article-row:nth-child(5) { animation-delay: 0.16s; }
+        .article-row:nth-child(6) { animation-delay: 0.2s; }
+        .article-row:nth-child(n+7) { animation-delay: 0.24s; }
+
+        .article-row:hover {
+            background-color: rgba(255, 254, 251, 0.85);
+            transform: translateX(3px);
         }
 
         .article-row-title {
@@ -422,6 +504,9 @@
         }
 
         .read-btn {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -437,12 +522,30 @@
             font-weight: 600;
             line-height: 1.4;
             text-decoration: none;
-            transition: background 0.15s ease, border-color 0.15s ease;
+            transition: border-color 0.28s ease;
         }
 
-        .read-btn:hover {
-            background: var(--red-dark);
-            border-color: var(--red-dark);
+        .read-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: #2a2724;
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .read-btn:hover,
+        .read-btn:focus-visible {
+            border-color: #2a2724;
+        }
+
+        .read-btn:hover::before,
+        .read-btn:focus-visible::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .empty-note {
@@ -489,7 +592,8 @@
         }
 
         .article-copy-link {
-            padding: 0;
+            position: relative;
+            padding: 0 0 2px;
             border: 0;
             background: transparent;
             color: var(--red);
@@ -499,10 +603,28 @@
             cursor: pointer;
         }
 
+        .article-copy-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .article-copy-link:hover,
         .article-copy-link:focus-visible {
-            text-decoration: underline;
             outline: none;
+        }
+
+        .article-copy-link:hover::after,
+        .article-copy-link:focus-visible::after {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .article-copy-link.is-copied {

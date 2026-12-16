@@ -178,7 +178,7 @@ body {
     display: block;
     margin-top: 3px;
     color: rgba(255, 250, 242, 0.72);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -227,18 +227,38 @@ body {
 
 .site-map-links a,
 .site-map-links span {
+    position: relative;
+    display: inline-block;
     color: #4b463f;
     font-size: 14px;
     line-height: 1.7;
     text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.site-map-links a:not(.is-broken)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 1.5px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-map-links a:hover,
 .site-map-links a:focus-visible {
     color: var(--red);
-    text-decoration: underline;
-    text-underline-offset: 3px;
     outline: none;
+}
+
+.site-map-links a:not(.is-broken):hover::after,
+.site-map-links a:not(.is-broken):focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
 .site-map-links .is-locked {
@@ -252,7 +272,7 @@ body {
 
 .site-map-links a.is-broken::after {
     content: "（检查失败）";
-    font-size: 12px;
+    font-size: 14px;
     text-decoration: none;
 }
 
@@ -375,7 +395,7 @@ body {
     padding: 0 5px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.06);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.7;
     text-align: center;
 }

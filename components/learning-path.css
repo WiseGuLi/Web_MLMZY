@@ -111,7 +111,7 @@ body {
 .learning-progress-count {
     flex: 0 0 auto;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
 }
@@ -199,7 +199,7 @@ body {
 
 .foundation-step {
     color: #8a8278;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1.5;
@@ -292,7 +292,7 @@ body {
     flex: 0 0 auto;
     min-height: 30px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
     cursor: pointer;
     user-select: none;
@@ -312,7 +312,7 @@ body {
 .round-questions > summary {
     padding: 10px 17px 10px 53px;
     color: #7c0d0d;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.5;
     cursor: pointer;
@@ -418,7 +418,7 @@ body {
 .track-tool {
     margin-top: 8px;
     color: #7c7368;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.6;
 }
 

@@ -87,7 +87,7 @@ body {
 .resource-source {
     margin-top: 9px;
     color: #7c7368;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.7;
 }
 
@@ -128,6 +128,7 @@ body {
 }
 
 .resource-name {
+    position: relative;
     display: inline-block;
     color: var(--red);
     font-family: var(--serif);
@@ -136,14 +137,32 @@ body {
     line-height: 1.55;
     text-decoration: none;
     overflow-wrap: anywhere;
+    padding-bottom: 2px;
+}
+
+a.resource-name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 a.resource-name:hover,
 a.resource-name:focus-visible {
     color: #7c0d0d;
-    text-decoration: underline;
-    text-underline-offset: 3px;
     outline: none;
+}
+
+a.resource-name:hover::after,
+a.resource-name:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
 .resource-description {
@@ -157,7 +176,7 @@ a.resource-name:focus-visible {
     display: block;
     margin-top: 4px;
     color: #8a8278;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
@@ -167,7 +186,7 @@ a.resource-name:focus-visible {
     margin-top: 3px;
     padding: 2px 9px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.8;
     white-space: nowrap;

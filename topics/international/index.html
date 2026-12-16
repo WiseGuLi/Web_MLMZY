@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="国际共产主义运动历史脉络（1847—1991）：收录61个关键历史事件与21个核心里程碑，支持编年长卷与聚焦画廊双视图检索与深度阅览。" />
-    <title>国际共产主义运动（1847—1991） | 马列毛主义学习站</title>
+    <title>国际共产主义运动 | 马列毛主义学习站</title>
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
@@ -196,6 +196,9 @@
         .intl-toggle-btn,
         .intl-reset-btn,
         .intl-btn-primary {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             min-height: 40px;
             padding: 8px 14px;
             border: 1px solid #cfc7b8;
@@ -206,12 +209,31 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            transition: border-color 0.28s ease, color 0.28s ease;
+        }
+        .intl-toggle-btn::before,
+        .intl-reset-btn::before,
+        .intl-btn-primary::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
         }
         .intl-toggle-btn:hover,
         .intl-reset-btn:hover {
             border-color: var(--red);
-            color: var(--red);
+            color: #fffaf2;
+        }
+        .intl-toggle-btn:hover::before,
+        .intl-reset-btn:hover::before,
+        .intl-btn-primary:hover::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
         .intl-toggle-btn.is-active,
         .intl-btn-primary {
@@ -219,9 +241,14 @@
             border-color: var(--red);
             color: #fffaf2;
         }
+        .intl-toggle-btn.is-active::before,
+        .intl-btn-primary::before {
+            background: #2a2724;
+        }
+        .intl-toggle-btn.is-active:hover,
         .intl-btn-primary:hover {
-            background: var(--red-dark);
-            border-color: var(--red-dark);
+            border-color: #2a2724;
+            color: #fffaf2;
         }
         .intl-view-switch {
             margin-left: auto;
@@ -573,6 +600,9 @@
             background: var(--paper);
         }
         .intl-modal-step {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             padding: 7px 14px;
             border: 1px solid #cfc7b8;
             background: var(--card);
@@ -582,10 +612,26 @@
             font-weight: 600;
             cursor: pointer;
             border-radius: 2px;
+            transition: border-color 0.28s ease, color 0.28s ease;
+        }
+        .intl-modal-step::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
         }
         .intl-modal-step:hover:not(:disabled) {
             border-color: var(--red);
-            color: var(--red);
+            color: #fffaf2;
+        }
+        .intl-modal-step:hover:not(:disabled)::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
         .intl-modal-step:disabled {
             opacity: 0.4;
@@ -886,7 +932,216 @@
             { id: 61, y: "1991", d: "12月", t: "苏共解散与苏联解体", k: 1, g: "历史节点",
               x: "随着背离社会主义原则的演变走到终点，苏共被取缔，12月《别洛韦日协议》签署，世界上第一个社会主义国家苏联正式解体。二十世纪国际共产主义运动跌入低谷，但也为新一代马克思主义者留下深刻的历史反思。" }
         ];
-/* __INTL_JS__ */
+        function getEraForYear(yStr) {
+            var y = parseInt(yStr, 10);
+            for (var i = 1; i < ERAS.length; i++) {
+                if (y >= ERAS[i].min && y <= ERAS[i].max) return ERAS[i];
+            }
+            return ERAS[ERAS.length - 1];
+        }
+        EVENTS.forEach(function (ev) {
+            var era = getEraForYear(ev.y);
+            ev.eraId = era.id;
+            ev.eraLabel = era.label;
+        });
+        var state = { era: "all", query: "", tag: "all", onlyMilestones: false, view: "timeline", galleryIndex: 0, modalIndex: -1 };
+        var filtered = EVENTS.slice();
+        var els = {
+            eraPills: document.getElementById("eraPills"),
+            searchInput: document.getElementById("searchInput"),
+            tagSelect: document.getElementById("tagSelect"),
+            milestoneBtn: document.getElementById("milestoneBtn"),
+            resetBtn: document.getElementById("resetBtn"),
+            emptyResetBtn: document.getElementById("emptyResetBtn"),
+            viewTimelineBtn: document.getElementById("viewTimelineBtn"),
+            viewGalleryBtn: document.getElementById("viewGalleryBtn"),
+            resultCount: document.getElementById("resultCount"),
+            timelineView: document.getElementById("timelineView"),
+            galleryView: document.getElementById("galleryView"),
+            galleryStage: document.getElementById("galleryStage"),
+            galleryCard: document.getElementById("galleryCard"),
+            galleryPrev: document.getElementById("galleryPrev"),
+            galleryNext: document.getElementById("galleryNext"),
+            galleryCounter: document.getElementById("galleryCounter"),
+            galleryYearLabel: document.getElementById("galleryYearLabel"),
+            galleryRange: document.getElementById("galleryRange"),
+            galleryThumbs: document.getElementById("galleryThumbs"),
+            emptyState: document.getElementById("emptyState"),
+            modal: document.getElementById("eventModal"),
+            modalBackdrop: document.getElementById("modalBackdrop"),
+            modalClose: document.getElementById("modalClose"),
+            modalBadges: document.getElementById("modalBadges"),
+            modalDate: document.getElementById("modalDate"),
+            modalTitle: document.getElementById("modalTitle"),
+            modalDesc: document.getElementById("modalDesc"),
+            modalPrev: document.getElementById("modalPrev"),
+            modalNext: document.getElementById("modalNext"),
+            modalPos: document.getElementById("modalPos")
+        };
+        function esc(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function initControls() {
+            els.eraPills.innerHTML = ERAS.map(function (era) {
+                var active = era.id === state.era ? " is-active" : "";
+                return '<button type="button" class="intl-era-pill' + active + '" data-era="' + era.id + '" role="tab" aria-selected="' + (era.id === state.era) + '">' +
+                    esc(era.label) + ' <span>' + esc(era.range) + '</span></button>';
+            }).join("");
+            var tags = [];
+            EVENTS.forEach(function (ev) { if (tags.indexOf(ev.g) === -1) tags.push(ev.g); });
+            tags.forEach(function (tag) {
+                var opt = document.createElement("option");
+                opt.value = tag; opt.textContent = tag;
+                els.tagSelect.appendChild(opt);
+            });
+        }
+        function applyFilters() {
+            var q = state.query.trim().toLowerCase();
+            filtered = EVENTS.filter(function (ev) {
+                if (state.era !== "all" && ev.eraId !== state.era) return false;
+                if (state.tag !== "all" && ev.g !== state.tag) return false;
+                if (state.onlyMilestones && !ev.k) return false;
+                if (q && (ev.y + " " + ev.d + " " + ev.t + " " + ev.g + " " + ev.x + " " + ev.eraLabel).toLowerCase().indexOf(q) === -1) return false;
+                return true;
+            });
+            if (state.galleryIndex >= filtered.length) state.galleryIndex = Math.max(0, filtered.length - 1);
+            var hasFilter = state.era !== "all" || q !== "" || state.tag !== "all" || state.onlyMilestones;
+            els.resetBtn.hidden = !hasFilter;
+            els.resultCount.textContent = "共显示 " + filtered.length + " 条历史事件" + (hasFilter ? "（已筛选）" : "");
+            render();
+        }
+        function renderCardHtml(ev, idx) {
+            return '<article class="intl-card' + (ev.k ? ' is-milestone' : '') + '" tabindex="0" data-idx="' + idx + '">' +
+                '<div class="intl-card-meta"><span class="intl-year">' + esc(ev.y) + '</span><span class="intl-date">' + esc(ev.d) + '</span><span class="intl-badge">' + esc(ev.g) + '</span>' +
+                (ev.k ? '<span class="intl-badge intl-badge-star">★ 关键里程碑</span>' : '') +
+                '</div><h3>' + esc(ev.t) + '</h3><p>' + esc(ev.x) + '</p></article>';
+        }
+        function renderTimeline() {
+            if (!filtered.length) { els.timelineView.innerHTML = ""; return; }
+            var html = [];
+            var groups = state.era === "all" ? ERAS.slice(1) : ERAS.filter(function (e) { return e.id === state.era; });
+            groups.forEach(function (era) {
+                var items = [];
+                filtered.forEach(function (ev, idx) { if (ev.eraId === era.id) items.push({ ev: ev, idx: idx }); });
+                if (!items.length) return;
+                html.push('<div class="intl-era-heading"><h2>' + esc(era.label) + '</h2><span class="intl-era-range">' + esc(era.range) + '</span><span class="intl-era-count">' + items.length + ' 条史实</span></div><div class="intl-list">');
+                items.forEach(function (item) { html.push(renderCardHtml(item.ev, item.idx)); });
+                html.push('</div>');
+            });
+            els.timelineView.innerHTML = html.join("");
+        }
+        function renderGallery() {
+            if (!filtered.length) return;
+            var idx = state.galleryIndex, ev = filtered[idx];
+            els.galleryCard.innerHTML = '<div class="intl-card-meta"><span class="intl-year">' + esc(ev.y) + '</span><span class="intl-date">' + esc(ev.d) + '</span><span class="intl-badge">' + esc(ev.eraLabel) + '</span><span class="intl-badge">' + esc(ev.g) + '</span>' +
+                (ev.k ? '<span class="intl-badge intl-badge-star">★ 关键里程碑</span>' : '') + '</div><h2>' + esc(ev.t) + '</h2><p>' + esc(ev.x) + '</p>';
+            els.galleryPrev.disabled = idx <= 0;
+            els.galleryNext.disabled = idx >= filtered.length - 1;
+            els.galleryCounter.textContent = (idx + 1) + " / " + filtered.length;
+            els.galleryYearLabel.textContent = ev.y + " · " + ev.t;
+            els.galleryRange.max = String(Math.max(0, filtered.length - 1));
+            els.galleryRange.value = String(idx);
+            els.galleryThumbs.innerHTML = filtered.map(function (item, i) {
+                return '<button type="button" class="intl-thumb' + (i === idx ? ' is-active' : '') + '" data-gidx="' + i + '">' + esc(item.y) + ' ' + esc(item.t.length > 8 ? item.t.slice(0, 8) + "…" : item.t) + '</button>';
+            }).join("");
+            var activeThumb = els.galleryThumbs.querySelector(".is-active");
+            if (activeThumb && activeThumb.scrollIntoView) activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+        function render() {
+            var isEmpty = filtered.length === 0;
+            els.emptyState.hidden = !isEmpty;
+            els.timelineView.hidden = isEmpty || state.view !== "timeline";
+            els.galleryView.hidden = isEmpty || state.view !== "gallery";
+            if (!isEmpty) { if (state.view === "timeline") renderTimeline(); else renderGallery(); }
+        }
+        function openModal(idx) {
+            if (idx < 0 || idx >= filtered.length) return;
+            state.modalIndex = idx;
+            var ev = filtered[idx];
+            els.modalBadges.innerHTML = '<span class="intl-badge">' + esc(ev.eraLabel) + '</span><span class="intl-badge">' + esc(ev.g) + '</span>' + (ev.k ? '<span class="intl-badge intl-badge-star">★ 关键里程碑</span>' : '');
+            els.modalDate.textContent = ev.y + " 年 · " + ev.d;
+            els.modalTitle.textContent = ev.t;
+            els.modalDesc.textContent = ev.x;
+            els.modalPrev.disabled = idx <= 0;
+            els.modalNext.disabled = idx >= filtered.length - 1;
+            els.modalPos.textContent = (idx + 1) + " / " + filtered.length;
+            els.modal.hidden = false;
+            document.body.style.overflow = "hidden";
+            els.modalClose.focus();
+        }
+        function closeModal() {
+            if (els.modal.hidden) return;
+            els.modal.hidden = true; state.modalIndex = -1; document.body.style.overflow = "";
+        }
+        function resetFilters() {
+            state.era = "all"; state.query = ""; state.tag = "all"; state.onlyMilestones = false; state.galleryIndex = 0;
+            els.searchInput.value = ""; els.tagSelect.value = "all";
+            els.milestoneBtn.classList.remove("is-active"); els.milestoneBtn.setAttribute("aria-pressed", "false");
+            Array.prototype.forEach.call(els.eraPills.querySelectorAll(".intl-era-pill"), function (btn) {
+                var active = btn.getAttribute("data-era") === "all";
+                btn.classList.toggle("is-active", active); btn.setAttribute("aria-selected", String(active));
+            });
+            applyFilters();
+        }
+        els.eraPills.addEventListener("click", function (e) {
+            var btn = e.target.closest(".intl-era-pill"); if (!btn) return;
+            state.era = btn.getAttribute("data-era"); state.galleryIndex = 0;
+            Array.prototype.forEach.call(els.eraPills.querySelectorAll(".intl-era-pill"), function (b) {
+                var active = b === btn; b.classList.toggle("is-active", active); b.setAttribute("aria-selected", String(active));
+            });
+            applyFilters();
+        });
+        els.searchInput.addEventListener("input", function () { state.query = els.searchInput.value; state.galleryIndex = 0; applyFilters(); });
+        els.tagSelect.addEventListener("change", function () { state.tag = els.tagSelect.value; state.galleryIndex = 0; applyFilters(); });
+        els.milestoneBtn.addEventListener("click", function () {
+            state.onlyMilestones = !state.onlyMilestones; state.galleryIndex = 0;
+            els.milestoneBtn.classList.toggle("is-active", state.onlyMilestones);
+            els.milestoneBtn.setAttribute("aria-pressed", String(state.onlyMilestones));
+            applyFilters();
+        });
+        els.resetBtn.addEventListener("click", resetFilters);
+        els.emptyResetBtn.addEventListener("click", resetFilters);
+        function setView(v) {
+            state.view = v;
+            els.viewTimelineBtn.classList.toggle("is-active", v === "timeline"); els.viewTimelineBtn.setAttribute("aria-pressed", String(v === "timeline"));
+            els.viewGalleryBtn.classList.toggle("is-active", v === "gallery"); els.viewGalleryBtn.setAttribute("aria-pressed", String(v === "gallery"));
+            render();
+        }
+        els.viewTimelineBtn.addEventListener("click", function () { setView("timeline"); });
+        els.viewGalleryBtn.addEventListener("click", function () { setView("gallery"); });
+        els.timelineView.addEventListener("click", function (e) { var c = e.target.closest(".intl-card"); if (c) openModal(parseInt(c.getAttribute("data-idx"), 10)); });
+        els.timelineView.addEventListener("keydown", function (e) { if (e.key !== "Enter" && e.key !== " ") return; var c = e.target.closest(".intl-card"); if (c) { e.preventDefault(); openModal(parseInt(c.getAttribute("data-idx"), 10)); } });
+        els.galleryPrev.addEventListener("click", function () { if (state.galleryIndex > 0) { state.galleryIndex--; renderGallery(); } });
+        els.galleryNext.addEventListener("click", function () { if (state.galleryIndex < filtered.length - 1) { state.galleryIndex++; renderGallery(); } });
+        els.galleryRange.addEventListener("input", function () { state.galleryIndex = parseInt(els.galleryRange.value, 10) || 0; renderGallery(); });
+        els.galleryThumbs.addEventListener("click", function (e) { var b = e.target.closest(".intl-thumb"); if (b) { state.galleryIndex = parseInt(b.getAttribute("data-gidx"), 10) || 0; renderGallery(); } });
+        var touchStartX = 0;
+        els.galleryStage.addEventListener("touchstart", function (e) { if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX; }, { passive: true });
+        els.galleryStage.addEventListener("touchend", function (e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) < 42) return;
+            if (dx < 0 && state.galleryIndex < filtered.length - 1) { state.galleryIndex++; renderGallery(); }
+            else if (dx > 0 && state.galleryIndex > 0) { state.galleryIndex--; renderGallery(); }
+        }, { passive: true });
+        els.modalClose.addEventListener("click", closeModal);
+        els.modalBackdrop.addEventListener("click", closeModal);
+        els.modalPrev.addEventListener("click", function () { if (state.modalIndex > 0) openModal(state.modalIndex - 1); });
+        els.modalNext.addEventListener("click", function () { if (state.modalIndex < filtered.length - 1) openModal(state.modalIndex + 1); });
+        document.addEventListener("keydown", function (e) {
+            if (!els.modal.hidden) {
+                if (e.key === "Escape") closeModal();
+                else if (e.key === "ArrowLeft" && state.modalIndex > 0) openModal(state.modalIndex - 1);
+                else if (e.key === "ArrowRight" && state.modalIndex < filtered.length - 1) openModal(state.modalIndex + 1);
+                return;
+            }
+            if (state.view === "gallery" && document.activeElement !== els.searchInput) {
+                if (e.key === "ArrowLeft" && state.galleryIndex > 0) { state.galleryIndex--; renderGallery(); }
+                else if (e.key === "ArrowRight" && state.galleryIndex < filtered.length - 1) { state.galleryIndex++; renderGallery(); }
+            }
+        });
+        initControls();
+        applyFilters();
     })();
     </script>
 </body>

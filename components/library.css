@@ -842,6 +842,9 @@
         }
 
         .book-btn {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -855,7 +858,31 @@
             line-height: 1.4;
             text-decoration: none;
             white-space: nowrap;
-            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+            transition: border-color 0.28s ease, color 0.28s ease, transform 0.18s ease;
+        }
+
+        .book-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .book-btn:hover,
+        .book-btn:focus-visible {
+            border-color: var(--red);
+            color: #fffaf2;
+        }
+
+        .book-btn:hover::before,
+        .book-btn:focus-visible::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         @media (hover: hover) and (pointer: fine) {
@@ -870,9 +897,14 @@
             color: #fffaf2;
         }
 
-        .book-btn-primary:hover {
-            background: var(--red-dark);
-            border-color: var(--red-dark);
+        .book-btn-primary::before {
+            background: #2a2724;
+        }
+
+        .book-btn-primary:hover,
+        .book-btn-primary:focus-visible {
+            border-color: #2a2724;
+            color: #fffaf2;
         }
 
         /* 多格式书籍：自定义下载下拉列表 */

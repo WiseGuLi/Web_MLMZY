@@ -829,6 +829,9 @@ body {
 }
 
 .mao-story-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -843,15 +846,33 @@ body {
     letter-spacing: 0.06em;
     text-decoration: none;
     box-shadow: 0 6px 18px rgba(158, 20, 20, 0.22);
-    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.28s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mao-story-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #2a2724;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 }
 
 .mao-story-cta:hover,
 .mao-story-cta:focus-visible {
-    background: var(--red-dark);
+    border-color: #2a2724;
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(124, 13, 13, 0.3);
+    box-shadow: 0 10px 24px rgba(42, 39, 36, 0.28);
     outline: none;
+}
+
+.mao-story-cta:hover::before,
+.mao-story-cta:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
 .mao-story-cta-arrow {
@@ -888,50 +909,65 @@ body {
     gap: 12px;
 }
 
-.mao-reset-btn {
+.mao-reset-btn,
+.mao-top-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
+    border-radius: 4px;
+    background: var(--card);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.28s ease, border-color 0.28s ease;
+}
+
+.mao-reset-btn {
     gap: 8px;
     padding: 9px 18px;
     border: 1px solid rgba(158, 20, 20, 0.36);
-    border-radius: 4px;
-    background: var(--card);
     color: var(--red);
     font-family: var(--serif);
-    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.mao-top-btn {
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--sans);
+}
+
+.mao-reset-btn::before,
+.mao-top-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 }
 
 .mao-reset-btn:hover,
-.mao-reset-btn:focus-visible {
-    background: var(--red);
+.mao-reset-btn:focus-visible,
+.mao-top-btn:hover,
+.mao-top-btn:focus-visible {
     border-color: var(--red);
     color: #fffaf2;
     outline: none;
 }
 
-.mao-top-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 9px 16px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--card);
-    color: var(--muted);
-    font-family: var(--sans);
-    font-size: 14px;
-    cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.mao-top-btn:hover,
-.mao-top-btn:focus-visible {
-    color: var(--ink);
-    border-color: #c8c0b2;
-    outline: none;
+.mao-reset-btn:hover::before,
+.mao-reset-btn:focus-visible::before,
+.mao-top-btn:hover::before,
+.mao-top-btn:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
 /* ===== 平板适配 ===== */

@@ -15,7 +15,7 @@
             '#maoStoryEntry:hover,#maoStoryEntry:focus-visible{background:#7c0d0d;color:#fff;' +
             'transform:translateY(-1px);outline:2px solid rgba(255,216,107,.8);outline-offset:2px}' +
             '#maoStoryEntry svg{width:16px;height:16px;flex-shrink:0}' +
-            '@media(max-width:600px){#maoStoryEntry{right:16px;bottom:76px;padding:8px 13px;font-size:13px}}';
+            '@media(max-width:600px){#maoStoryEntry{right:16px;bottom:76px;padding:8px 13px;font-size:14px}}';
         document.head.appendChild(style);
 
         var link = document.createElement('a');

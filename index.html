@@ -235,7 +235,7 @@
         .notice-banner-hint {
             flex-shrink: 0;
             color: rgba(255, 250, 242, 0.68);
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.55;
             white-space: nowrap;
         }
@@ -377,12 +377,12 @@
         }
 
         .btn-primary::before {
-            background: var(--red-dark);
+            background: #2a2724;
         }
 
         .btn-primary:hover,
         .btn-primary:focus-visible {
-            border-color: var(--red-dark);
+            border-color: #2a2724;
         }
 
         .btn-ghost {
@@ -535,37 +535,25 @@
             line-height: 1.85;
         }
 
-        /* ===== 首页快速淡入 ===== */
-        @keyframes homeFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* ===== 首页滚动淡入（柔和节奏） ===== */
+        .home-reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        @keyframes homeFadeOnly {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .home-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        .hero-main {
-            animation: homeFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        .home-reveal-fade {
+            opacity: 0;
+            transition: opacity 0.75s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.22s ease;
         }
 
-        .hero-quote {
-            animation: homeFadeOnly 0.38s ease 0.05s both;
-        }
-
-        .section {
-            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-        }
-
-        .closing {
-            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        .home-reveal-fade.is-visible {
+            opacity: 1;
         }
 
         /* ===== 五位革命导师 ===== */
@@ -573,7 +561,6 @@
             background: var(--card);
             border-top: 1px solid var(--ink);
             border-bottom: 1px solid var(--ink);
-            animation: homeFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
         }
 
         .thinkers-grid {
@@ -689,12 +676,13 @@
             flex-shrink: 0;
             object-fit: contain;
             display: block;
-            filter: brightness(0.84) saturate(0.95);
+            transform: scaleX(-1);
+            filter: brightness(1.08) saturate(1.18);
             transition: transform 0.25s ease;
         }
 
         .thinker-item:hover .thinker-avatar {
-            transform: translateY(-2px);
+            transform: scaleX(-1) translateY(-2px);
         }
 
         .thinker-desc {
@@ -1539,6 +1527,31 @@
 
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
+
+    <script>
+        (function () {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) return;
+            var targets = document.querySelectorAll('.hero-main, .thinkers, .section, .closing');
+            var quote = document.querySelector('.hero-quote');
+            if (!('IntersectionObserver' in window)) return;
+            targets.forEach(function (el) { el.classList.add('home-reveal'); });
+            if (quote) quote.classList.add('home-reveal-fade');
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
+            targets.forEach(function (el) { io.observe(el); });
+            if (quote) {
+                requestAnimationFrame(function () {
+                    setTimeout(function () { quote.classList.add('is-visible'); }, 90);
+                });
+            }
+        })();
+    </script>
 
     <script>
         (function () {
