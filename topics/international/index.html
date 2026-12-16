@@ -119,22 +119,31 @@
             top: 0;
         }
         .intl-toolbar {
-            padding-top: 14px;
-            padding-bottom: 12px;
+            padding-top: 9px;
+            padding-bottom: 9px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
         }
         .intl-era-pills {
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            gap: 6px;
+            padding-bottom: 2px;
+        }
+        .intl-era-pills::-webkit-scrollbar {
+            display: none;
         }
         .intl-era-pill {
+            flex: 0 0 auto;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
+            gap: 5px;
+            padding: 5px 12px;
             border: 1px solid var(--line);
             background: var(--card);
             color: var(--ink);
@@ -279,12 +288,15 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
             font-size: 14px;
             color: var(--muted);
         }
         /* Content */
         .intl-content {
-            padding-top: 28px;
+            padding-top: 20px;
             padding-bottom: 64px;
         }
         .intl-era-heading {
@@ -644,7 +656,7 @@
         }
         @media (max-width: 760px) {
             .intl-container { padding: 0 16px; }
-            .intl-toolbar-wrap { top: 56px; }
+            .intl-toolbar-wrap { position: static; top: auto; }
             .intl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .intl-view-switch { margin-left: 0; width: 100%; }
             .intl-view-switch button { flex: 1; }
@@ -721,14 +733,14 @@
                     </div>
                 </div>
 
-                <div class="intl-result-bar">
-                    <span id="resultCount">共显示 61 条历史事件</span>
-                    <span class="intl-tip">点击任意事件卡片可展开详情，支持键盘 ← / → 切换</span>
-                </div>
             </div>
         </section>
 
         <section class="intl-content intl-container">
+            <div class="intl-result-bar">
+                <span id="resultCount">共显示 61 条历史事件</span>
+                <span class="intl-tip">点击任意事件卡片可展开详情，支持键盘 ← / → 切换</span>
+            </div>
             <div id="timelineView" class="intl-timeline" aria-label="编年长卷视图"></div>
 
             <div id="galleryView" class="intl-gallery" hidden aria-label="聚焦画廊视图">

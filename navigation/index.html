@@ -11,7 +11,7 @@
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/navigation.css?v=1" />
+    <link rel="stylesheet" href="/components/navigation.css?v=2" />
     <link rel="stylesheet" href="/components/loading.css?v=4" />
     <script src="/components/site-font.js?v=22"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=22" />
@@ -109,7 +109,7 @@
             <div class="navigation-section">
                 <div class="navigation-section-head">
                     <h2 class="navigation-section-title" id="siteSearchTitle">全站检索</h2>
-                    <span class="navigation-section-note" id="navigationDataNote">文库与文章</span>
+                    <span class="navigation-section-note" id="navigationDataNote">文库、文章与箴言</span>
                 </div>
 
                 <div class="navigation-search-form">
@@ -121,8 +121,8 @@
                         class="navigation-search-input"
                         id="siteSearchInput"
                         type="search"
-                        placeholder="搜索全部文库与文章，可用空格分隔关键词"
-                        aria-label="搜索全部文库与文章，可用空格分隔关键词"
+                        placeholder="搜索全部文库、文章与箴言，可用空格分隔关键词"
+                        aria-label="搜索全部文库、文章与箴言，可用空格分隔关键词"
                         autocomplete="off"
                         spellcheck="false"
                     />
@@ -136,9 +136,12 @@
                     <button class="navigation-type" type="button" data-type="article" aria-pressed="false">
                         文章 <span class="navigation-type-count" id="articleTypeCount">0</span>
                     </button>
+                    <button class="navigation-type" type="button" data-type="quote" aria-pressed="false">
+                        箴言 <span class="navigation-type-count" id="quoteTypeCount">0</span>
+                    </button>
                 </div>
 
-                <p class="navigation-search-status is-loading" id="siteSearchStatus">正在加载全站文库与文章…</p>
+                <p class="navigation-search-status is-loading" id="siteSearchStatus">正在加载全站文库、文章与箴言…</p>
                 <ul class="navigation-results" id="siteSearchResults" aria-live="polite"></ul>
                 <p class="navigation-search-empty" id="siteSearchEmpty" hidden>没有找到匹配的内容，换个关键词试试。</p>
             </div>
@@ -164,7 +167,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/navigation.js?v=1"></script>
+    <script src="/components/navigation.js?v=2"></script>
     <script src="/components/nav.js?v=51"></script>
 </body>
 </html>

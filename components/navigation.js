@@ -16,6 +16,7 @@
         { key: 'mao-story', title: '[专题]毛泽东的故事', config: '/data/文库/[专题]毛泽东的故事.csv' }
     ];
     var ARTICLE_CONFIG = '/data/文章.csv';
+    var QUOTE_CONFIG = '/data/箴言.csv';
     var MERGED = '马克思 & 恩格斯';
 
     var input = document.getElementById('siteSearchInput');
@@ -26,10 +27,12 @@
     var typeButtons = Array.prototype.slice.call(document.querySelectorAll('.navigation-type'));
     var libraryCount = document.getElementById('libraryTypeCount');
     var articleCount = document.getElementById('articleTypeCount');
+    var quoteCount = document.getElementById('quoteTypeCount');
     var dataNote = document.getElementById('navigationDataNote');
 
     var books = [];
     var articles = [];
+    var quotes = [];
     var activeType = 'library';
     var activePanel = 'nav';
     var panelButtons = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel]'));
@@ -171,6 +174,27 @@
         });
     }
 
+    function loadQuotes() {
+        return fetchText(QUOTE_CONFIG).then(function (text) {
+            if (!text) return;
+            var rows = parseCsv(text);
+            if (rows.length < 2) return;
+            var headers = rows[0].map(function (cell) { return cell.trim(); });
+            var textIndex = findColumn(headers, ['箴言', '内容']);
+            var sourceIndex = findColumn(headers, ['来源', '出处', '作者']);
+            if (textIndex === -1) return;
+
+            quotes = rows.slice(1).map(function (cells) {
+                var content = String(cells[textIndex] || '').trim();
+                if (!content) return null;
+                return {
+                    text: content,
+                    source: sourceIndex === -1 ? '' : String(cells[sourceIndex] || '').trim()
+                };
+            }).filter(Boolean);
+        });
+    }
+
     function getTerms() {
         return input.value.trim().toLowerCase().split(/[\s\u3000]+/).filter(Boolean);
     }
@@ -216,7 +240,18 @@
         return '/article/' + encodeURIComponent(article.category) + '/' + encodeURIComponent(article.title);
     }
 
-    function bookMatches(book, terms) {
+    function titleScore(title, terms, rawQuery) {
+        var lower = String(title || '').toLowerCase();
+        if (!lower) return 0;
+        if (rawQuery && lower === rawQuery) return 5;
+        if (rawQuery && lower.indexOf(rawQuery) === 0) return 4;
+        if (rawQuery && lower.indexOf(rawQuery) !== -1) return 3;
+        if (terms.every(function (term) { return lower.indexOf(term) !== -1; })) return 2;
+        if (terms.some(function (term) { return lower.indexOf(term) !== -1; })) return 1;
+        return 0;
+    }
+
+    function bookScore(book, terms, rawQuery) {
         var haystack = [
             book.title,
             book.author,
@@ -225,12 +260,33 @@
             book.quote,
             book.library.title
         ].join(' ').toLowerCase();
-        return terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
+        return titleScore(book.title, terms, rawQuery);
     }
 
-    function articleMatches(article, terms) {
-        var title = article.title.toLowerCase();
-        return terms.every(function (term) { return title.indexOf(term) !== -1; });
+    function articleScore(article, terms, rawQuery) {
+        var haystack = [article.title, article.author, article.category].join(' ').toLowerCase();
+        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
+        return titleScore(article.title, terms, rawQuery);
+    }
+
+    function quoteScore(quote, terms, rawQuery) {
+        var haystack = [quote.text, quote.source].join(' ').toLowerCase();
+        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
+        return titleScore(quote.text, terms, rawQuery);
+    }
+
+    function filterAndRank(list, scorer, terms, rawQuery) {
+        return list.map(function (item, index) {
+            return { item: item, score: scorer(item, terms, rawQuery), index: index };
+        }).filter(function (entry) {
+            return entry.score >= 0;
+        }).sort(function (a, b) {
+            if (b.score !== a.score) return b.score - a.score;
+            return a.index - b.index;
+        }).map(function (entry) {
+            return entry.item;
+        });
     }
 
     function setType(type) {
@@ -322,22 +378,41 @@
         return item;
     }
 
+    function renderQuote(quote) {
+        var item = document.createElement('li');
+        item.className = 'navigation-result';
+
+        var main = document.createElement('div');
+        main.className = 'navigation-result-main';
+
+        var title = document.createElement('div');
+        title.className = 'navigation-result-title';
+        title.textContent = '“' + quote.text + '”';
+
+        main.appendChild(title);
+        if (quote.source) {
+            main.appendChild(makeMeta(['来源：' + quote.source]));
+        }
+
+        item.appendChild(main);
+        return item;
+    }
+
     function render() {
         var terms = getTerms();
+        var rawQuery = input.value.trim().toLowerCase();
         clearButton.hidden = !input.value;
         results.innerHTML = '';
         empty.hidden = true;
         status.classList.remove('is-loading');
 
-        var matchedBooks = terms.length ? books.filter(function (book) {
-            return bookMatches(book, terms);
-        }) : [];
-        var matchedArticles = terms.length ? articles.filter(function (article) {
-            return articleMatches(article, terms);
-        }) : [];
+        var matchedBooks = terms.length ? filterAndRank(books, bookScore, terms, rawQuery) : [];
+        var matchedArticles = terms.length ? filterAndRank(articles, articleScore, terms, rawQuery) : [];
+        var matchedQuotes = terms.length ? filterAndRank(quotes, quoteScore, terms, rawQuery) : [];
 
         libraryCount.textContent = String(matchedBooks.length);
         articleCount.textContent = String(matchedArticles.length);
+        if (quoteCount) quoteCount.textContent = String(matchedQuotes.length);
 
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
@@ -345,13 +420,13 @@
 
         if (!terms.length) {
             status.hidden = false;
-            status.textContent = '输入关键词，检索全站文库与文章。';
+            status.textContent = '输入关键词，检索全站文库、文章与箴言。';
             return;
         }
 
-        var active = activeType === 'library' ? matchedBooks : matchedArticles;
+        var active = activeType === 'library' ? matchedBooks : (activeType === 'article' ? matchedArticles : matchedQuotes);
         status.hidden = false;
-        status.textContent = '找到 ' + matchedBooks.length + ' 本文库书籍，' + matchedArticles.length + ' 篇文章。';
+        status.textContent = '找到 ' + matchedBooks.length + ' 本文库书籍，' + matchedArticles.length + ' 篇文章，' + matchedQuotes.length + ' 条箴言。';
 
         if (!active.length) {
             empty.hidden = false;
@@ -359,7 +434,9 @@
         }
 
         active.forEach(function (item) {
-            results.appendChild(activeType === 'library' ? renderBook(item) : renderArticle(item));
+            if (activeType === 'library') results.appendChild(renderBook(item));
+            else if (activeType === 'article') results.appendChild(renderArticle(item));
+            else results.appendChild(renderQuote(item));
         });
     }
 
@@ -377,7 +454,7 @@
             clearButton.hidden = false;
         }
         var type = params.get('type');
-        if (type === 'article' || type === 'library') activeType = type;
+        if (type === 'article' || type === 'library' || type === 'quote') activeType = type;
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
         });
@@ -421,18 +498,19 @@
     setPanel(hasSearchLink ? 'search' : 'nav', false);
     if (hasSearchLink) updateSearchUrl();
     status.hidden = false;
-    status.textContent = '正在加载全站文库与文章…';
+    status.textContent = '正在加载全站文库、文章与箴言…';
 
-    Promise.all([loadBooks(), loadArticles()]).then(function () {
+    Promise.all([loadBooks(), loadArticles(), loadQuotes()]).then(function () {
         status.classList.remove('is-loading');
         if (dataNote) {
-            dataNote.textContent = '已载入 ' + books.length + ' 本文库书籍、' + articles.length + ' 篇文章';
+            dataNote.textContent = '已载入 ' + books.length + ' 本文库书籍、' + articles.length + ' 篇文章、' + quotes.length + ' 条箴言';
         }
         if (input.value) render();
         else {
             libraryCount.textContent = '0';
             articleCount.textContent = '0';
-            status.textContent = '输入关键词，检索全站文库与文章。';
+            if (quoteCount) quoteCount.textContent = '0';
+            status.textContent = '输入关键词，检索全站文库、文章与箴言。';
         }
     }).catch(function (error) {
         console.warn('全站检索数据加载失败:', error);
