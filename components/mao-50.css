@@ -23,6 +23,13 @@ html {
     scroll-behavior: smooth;
 }
 
+/* 等待燃纸封面首次渲染完成后再显示底层页面内容，避免首屏闪烁 */
+html.pbr-pending .mao-page,
+html.pbr-pending #footer-placeholder {
+    opacity: 0;
+    visibility: hidden;
+}
+
 html.pbr-scroll-locked,
 body.pbr-scroll-locked {
     overflow: hidden !important;
@@ -163,13 +170,13 @@ body {
 }
 
 .pbr-skip-btn {
-    padding: 6px 14px;
+    padding: 7px 16px;
     border: 1px solid rgba(110, 82, 52, 0.32);
     border-radius: 999px;
     background: rgba(246, 237, 218, 0.72);
     color: #5c4632;
     font-family: var(--sans);
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: 0.06em;
     cursor: pointer;
     transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
@@ -205,12 +212,12 @@ body {
 .mao-hero::before {
     content: "1976—2026";
     position: absolute;
-    right: -6px;
-    bottom: -18px;
+    right: 0;
+    bottom: -10px;
     z-index: 0;
     color: rgba(158, 20, 20, 0.048);
     font-family: var(--serif);
-    font-size: clamp(4.6rem, 12vw, 9rem);
+    font-size: clamp(3.4rem, 10vw, 7.6rem);
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1;
@@ -222,7 +229,7 @@ body {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 186px;
+    grid-template-columns: minmax(0, 1fr) 196px;
     align-items: center;
     gap: 24px 36px;
 }
@@ -234,20 +241,20 @@ body {
     color: var(--red);
     font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     line-height: 1.5;
 }
 
 .mao-kicker::before {
     content: "★";
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: 0;
 }
 
 .mao-title {
     margin-top: 10px;
     font-family: var(--serif);
-    font-size: clamp(2.25rem, 5.2vw, 3.55rem);
+    font-size: clamp(2.15rem, 5.2vw, 3.55rem);
     font-weight: 700;
     letter-spacing: 0.05em;
     line-height: 1.26;
@@ -261,10 +268,11 @@ body {
     margin-top: 16px;
     color: var(--red);
     font-family: var(--serif);
-    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+    font-size: clamp(1.08rem, 2.2vw, 1.32rem);
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     line-height: 1.5;
+    white-space: nowrap;
 }
 
 .mao-years::after {
@@ -272,6 +280,7 @@ body {
     width: 68px;
     height: 1px;
     background: rgba(158, 20, 20, 0.45);
+    flex-shrink: 0;
 }
 
 .mao-lead {
@@ -287,7 +296,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px 16px 14px;
+    padding: 18px 14px 14px;
     border: 1px solid rgba(158, 20, 20, 0.22);
     border-radius: 6px;
     background: linear-gradient(180deg, rgba(255, 254, 251, 0.92), rgba(250, 244, 234, 0.78));
@@ -305,9 +314,10 @@ body {
     margin-top: 10px;
     color: var(--muted);
     font-family: var(--serif);
-    font-size: 12.5px;
-    letter-spacing: 0.14em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
     text-align: center;
+    white-space: nowrap;
 }
 
 .mao-toc {
@@ -325,7 +335,7 @@ body {
 .mao-toc a {
     position: relative;
     color: #6f675e;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     line-height: 1.6;
     text-decoration: none;
@@ -374,15 +384,15 @@ body {
     align-items: center;
     gap: 8px;
     color: var(--red);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     margin-bottom: 14px;
 }
 
 .mao-tribute-label::before {
     content: "★";
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .mao-tribute-quote {
@@ -449,8 +459,8 @@ body {
 .mao-section-sub {
     margin-left: auto;
     color: var(--muted);
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
 }
 
 /* ===== 01 介绍 ===== */
@@ -462,7 +472,7 @@ body {
 }
 
 .mao-milestone {
-    padding: 11px 10px;
+    padding: 12px 10px;
     border: 1px solid var(--line);
     border-top: 2px solid rgba(158, 20, 20, 0.55);
     border-radius: 4px;
@@ -474,7 +484,7 @@ body {
     display: block;
     color: var(--red);
     font-family: var(--serif);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1.4;
@@ -482,9 +492,9 @@ body {
 
 .mao-milestone span {
     display: block;
-    margin-top: 2px;
+    margin-top: 3px;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.45;
 }
 
@@ -540,8 +550,8 @@ body {
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-family: var(--serif);
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
     line-height: 1.6;
 }
 
@@ -589,8 +599,8 @@ body {
 .mao-poem-meta {
     margin-top: 4px;
     color: var(--muted);
-    font-size: 13.5px;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
 }
 
 .mao-poem-body {
@@ -641,9 +651,9 @@ body {
 
 .mao-music-label {
     color: var(--red);
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     line-height: 1.5;
 }
 
@@ -682,7 +692,7 @@ body {
 
 .mao-lyrics-label {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.14em;
     margin-bottom: 12px;
@@ -735,12 +745,12 @@ body {
 .mao-memorial-subtitle {
     margin-top: 2px;
     color: #b5a998;
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
 }
 
 .mao-memorial-body {
-    max-width: 72ch;
+    width: 100%;
     color: #ded5c8;
     font-family: var(--serif);
     font-size: 17px;
@@ -787,14 +797,14 @@ body {
     align-items: center;
     gap: 8px;
     color: var(--red);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
 }
 
 .mao-story-kicker::before {
     content: "★";
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .mao-story-title {
@@ -903,7 +913,7 @@ body {
     outline: none;
 }
 
-.mao-top-link {
+.mao-top-btn {
     display: inline-flex;
     align-items: center;
     padding: 9px 16px;
@@ -911,13 +921,14 @@ body {
     border-radius: 4px;
     background: var(--card);
     color: var(--muted);
+    font-family: var(--sans);
     font-size: 14px;
-    text-decoration: none;
+    cursor: pointer;
     transition: color 0.18s ease, border-color 0.18s ease;
 }
 
-.mao-top-link:hover,
-.mao-top-link:focus-visible {
+.mao-top-btn:hover,
+.mao-top-btn:focus-visible {
     color: var(--ink);
     border-color: #c8c0b2;
     outline: none;
@@ -956,13 +967,14 @@ body {
     }
 
     .mao-hero {
-        padding-bottom: 26px;
+        padding-bottom: 30px;
     }
 
     .mao-hero::before {
-        right: -10px;
-        bottom: -6px;
-        font-size: clamp(3.8rem, 18vw, 5.8rem);
+        right: 4px;
+        bottom: 2px;
+        font-size: clamp(2.1rem, 11vw, 3.4rem);
+        letter-spacing: 0;
     }
 
     .mao-hero-grid {
@@ -988,7 +1000,17 @@ body {
     }
 
     .mao-title {
-        font-size: clamp(2rem, 9vw, 2.85rem);
+        font-size: clamp(1.9rem, 8.2vw, 2.75rem);
+    }
+
+    .mao-years {
+        gap: 10px;
+        font-size: 1.05rem;
+        letter-spacing: 0.08em;
+    }
+
+    .mao-years::after {
+        width: 40px;
     }
 
     .mao-lead {
@@ -1128,6 +1150,7 @@ body {
     .mao-story-cta,
     .mao-story-cta-arrow,
     .mao-reset-btn,
+    .mao-top-btn,
     .pbr-ignite-btn,
     .pbr-ignite-layer {
         transition: none;

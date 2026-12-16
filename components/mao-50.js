@@ -9,7 +9,7 @@
                 skipButton: '#pbr-skip-btn',
                 igniteLayer: '#pbr-ignite-layer',
                 resetButtons: ['#bottom-reset'],
-                restLineRatio: 0.81,
+                restLineRatio: 0.90,
                 contourRoughness: 1.0,
                 igniteSpeed: 540,
                 maxBurnSpeed: 420,
@@ -76,23 +76,6 @@
             this.MAX_ASHES = 22;
             this.MAX_SMOKES = 18;
 
-            // 13 处非均匀聚簇火舌（带独立纵向偏移、横向微抖与偏斜）
-            this.flameSeeds = [
-                { base: 0.055, speed: 0.011, phase: 0.3, scale: 0.80, yOff: 3.5, xJit: 7.0, lean: -1.6 },
-                { base: 0.125, speed: -0.015, phase: 1.4, scale: 1.10, yOff: 5.4, xJit: 9.5, lean: 1.9 },
-                { base: 0.175, speed: 0.018, phase: 2.3, scale: 0.74, yOff: -2.6, xJit: 7.5, lean: 2.3 },
-                { base: 0.275, speed: -0.012, phase: 3.6, scale: 0.98, yOff: 4.2, xJit: 9.0, lean: -2.0 },
-                { base: 0.355, speed: 0.016, phase: 4.5, scale: 1.16, yOff: 6.2, xJit: 10.5, lean: 1.3 },
-                { base: 0.410, speed: -0.019, phase: 5.4, scale: 0.78, yOff: -3.2, xJit: 7.0, lean: -2.6 },
-                { base: 0.515, speed: 0.013, phase: 0.9, scale: 1.18, yOff: 5.0, xJit: 11.5, lean: 1.0 },
-                { base: 0.570, speed: -0.014, phase: 2.1, scale: 0.86, yOff: 2.4, xJit: 7.5, lean: 2.5 },
-                { base: 0.675, speed: 0.017, phase: 3.4, scale: 1.06, yOff: 5.8, xJit: 10.0, lean: -1.7 },
-                { base: 0.740, speed: -0.016, phase: 4.8, scale: 0.76, yOff: -2.4, xJit: 8.5, lean: -2.2 },
-                { base: 0.825, speed: 0.014, phase: 1.7, scale: 1.00, yOff: 4.4, xJit: 9.0, lean: 1.6 },
-                { base: 0.895, speed: -0.013, phase: 2.9, scale: 0.92, yOff: 3.2, xJit: 7.5, lean: -1.2 },
-                { base: 0.950, speed: 0.012, phase: 4.1, scale: 0.76, yOff: 2.0, xJit: 6.0, lean: 1.4 }
-            ];
-
             this.gl = null;
             this.program = null;
             this.coverTex = null;
@@ -107,14 +90,36 @@
                 return;
             }
 
+            this._scrollToTopInstant();
             this._lockScroll(true);
-            window.scrollTo(0, 0);
             this._handleResize();
+
+            // 等燃纸封面实际合成到屏幕后，再显现底层页面内容，避免进入时闪现正文
+            requestAnimationFrame(() => {
+                this._drawGL((performance.now() - this.state.startTime) * 0.001);
+                requestAnimationFrame(() => {
+                    this._revealUnderlyingContent();
+                });
+            });
         }
 
         // ==================== 公共 API ====================
         getPhase() {
             return this.state.phase;
+        }
+
+        _revealUnderlyingContent() {
+            document.documentElement.classList.remove('pbr-pending');
+        }
+
+        _scrollToTopInstant() {
+            try {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            } catch (e) {
+                window.scrollTo(0, 0);
+            }
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
         }
 
         skip() {
@@ -125,6 +130,7 @@
             }
             this.state.phase = 'skipped';
             this._lockScroll(false);
+            this._revealUnderlyingContent();
             this.sparks.length = 0;
             this.ashes.length = 0;
             this.smokes.length = 0;
@@ -139,6 +145,8 @@
 
         ignite(clientX, clientY) {
             if (this.state.phase !== 'locked' || this.state.destroyed || !this.state.webglReady) return;
+
+            this._revealUnderlyingContent();
 
             let ox = clientX;
             let oy = clientY;
@@ -204,7 +212,9 @@
             if (this.glCanvas) this.glCanvas.classList.remove('pbr-hidden');
             if (this.particleCanvas) this.particleCanvas.classList.remove('pbr-hidden');
 
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            // 先解锁并瞬时回到顶部，避免 smooth scroll 导致 scrollY 非零而隐藏封面标题
+            this._lockScroll(false);
+            this._scrollToTopInstant();
             this._lockScroll(true);
 
             this.state.phase = 'locked';
@@ -231,6 +241,13 @@
             if (this.igniteLayer) this.igniteLayer.classList.remove('hidden');
 
             this._handleResize();
+            requestAnimationFrame(() => {
+                if (this.state.phase === 'locked') {
+                    this._scrollToTopInstant();
+                    this.state.scrollY = 0;
+                    this._drawGL((performance.now() - this.state.startTime) * 0.001);
+                }
+            });
 
             if (typeof this.config.onReset === 'function') {
                 this.config.onReset();
@@ -244,6 +261,7 @@
                 this.state.rafId = null;
             }
             this._lockScroll(false);
+            this._revealUnderlyingContent();
 
             window.removeEventListener('scroll', this._onScroll);
             window.removeEventListener('resize', this._onResize);
@@ -379,14 +397,12 @@
             ctx.fillStyle = '#efe5cf';
             ctx.fillRect(0, 0, S, S);
 
-            // 手工纸横向帘纹
             for (let y = 0; y < S; y += 4) {
                 const alpha = (y % 8 === 0) ? 0.022 : 0.012;
                 ctx.fillStyle = `rgba(130, 102, 68, ${alpha})`;
                 ctx.fillRect(0, y, S, 1);
             }
 
-            // 无缝 3×3 周期陈旧斑驳与茶渍云团
             for (let i = 0; i < 82; i++) {
                 const cx = Math.random() * S;
                 const cy = Math.random() * S;
@@ -416,7 +432,6 @@
                 }
             }
 
-            // 交错纸浆纤维
             ctx.lineCap = 'round';
             for (let i = 0; i < 3600; i++) {
                 const x = Math.random() * S;
@@ -444,7 +459,6 @@
                 ctx.stroke();
             }
 
-            // 氧化褐斑
             for (let i = 0; i < 140; i++) {
                 const x = Math.random() * S;
                 const y = Math.random() * S;
@@ -455,7 +469,6 @@
                 ctx.fill();
             }
 
-            // 微观纸面颗粒
             for (let i = 0; i < 7200; i++) {
                 const x = Math.random() * S;
                 const y = Math.random() * S;
@@ -486,10 +499,9 @@
             const isMobile = vw < 640;
             const cover = this.config.cover;
 
-            // 外框与内细框（典籍扉页质感）
-            const padX = isMobile ? 20 : Math.max(36, vw * 0.07);
-            const padTop = isMobile ? 76 : 92;
-            const padBottom = isMobile ? 24 : 38;
+            const padX = isMobile ? 16 : Math.max(36, vw * 0.07);
+            const padTop = isMobile ? 74 : 92;
+            const padBottom = isMobile ? 22 : 38;
             const boxW = Math.max(200, vw - padX * 2);
             const boxH = Math.max(260, vh - padTop - padBottom);
 
@@ -516,28 +528,27 @@
             ctx.lineTo(cx + 56, cy - (isMobile ? 64 : 74));
             ctx.stroke();
 
-            // 年份眉题
+            // 年份眉题（不小于 14px）
             ctx.fillStyle = 'rgba(158, 20, 20, 0.88)';
-            ctx.font = `600 ${isMobile ? 12 : 13}px system-ui, -apple-system, "PingFang SC", sans-serif`;
+            ctx.font = '600 14px system-ui, -apple-system, "PingFang SC", sans-serif';
             ctx.fillText(cover.eyebrow, cx, cy - (isMobile ? 42 : 48));
 
             // 主标题
             ctx.fillStyle = 'rgba(29, 25, 22, 0.92)';
-            const titleSize = isMobile ? Math.min(28, Math.floor(vw * 0.072)) : 44;
+            const titleSize = isMobile ? Math.max(22, Math.min(28, Math.floor(vw * 0.068))) : 44;
             ctx.font = `700 ${titleSize}px "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif`;
             ctx.fillText(cover.title, cx, cy + (isMobile ? 4 : 6));
 
             // 副题箴言
             if (cover.motto) {
                 ctx.fillStyle = 'rgba(130, 32, 24, 0.82)';
-                ctx.font = `600 ${isMobile ? 14 : 17}px "Noto Serif SC", "Songti SC", serif`;
+                ctx.font = `600 ${isMobile ? 15 : 17}px "Noto Serif SC", "Songti SC", serif`;
                 ctx.fillText(cover.motto, cx, cy + (isMobile ? 44 : 56));
             }
 
-            // 操作提示
+            // 操作提示（不小于 14px）
             ctx.fillStyle = 'rgba(92, 72, 52, 0.78)';
-            const subSize = isMobile ? 12.5 : 14;
-            ctx.font = `400 ${subSize}px system-ui, -apple-system, "PingFang SC", sans-serif`;
+            ctx.font = '400 14px system-ui, -apple-system, "PingFang SC", sans-serif';
             ctx.fillText(isMobile ? cover.subtitleMobile : cover.subtitleDesktop, cx, cy + (isMobile ? 76 : 92));
 
             return c;
@@ -877,141 +888,7 @@
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, coverCanvas);
         }
 
-        // ==================== 2D 火舌与物理粒子绘制 ====================
-        _drawSingleFlame(x, baseY, h, w, sway1, sway2, intensity, pulse) {
-            const ctx = this.pCtx;
-            const tipX = x + sway1 + sway2 * 0.65;
-            const tipY = baseY - h;
-
-            const blueH = Math.min(5.5, h * 0.24);
-            const blueGrad = ctx.createRadialGradient(x, baseY, 0.3, x + sway1 * 0.08, baseY - blueH * 0.3, w * 1.15);
-            blueGrad.addColorStop(0.0, `rgba(92, 138, 255, ${0.26 * intensity * pulse})`);
-            blueGrad.addColorStop(1.0, 'rgba(60, 90, 220, 0)');
-            ctx.fillStyle = blueGrad;
-            ctx.beginPath();
-            ctx.ellipse(x, baseY, w * 1.1, blueH * 0.65, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            const outerGrad = ctx.createLinearGradient(x, baseY + 1, tipX, tipY);
-            outerGrad.addColorStop(0.0, `rgba(255, 86, 12, ${0.78 * intensity})`);
-            outerGrad.addColorStop(0.45, `rgba(255, 146, 28, ${0.56 * intensity})`);
-            outerGrad.addColorStop(0.82, `rgba(255, 198, 74, ${0.24 * intensity})`);
-            outerGrad.addColorStop(1.0, 'rgba(255, 220, 120, 0)');
-
-            ctx.fillStyle = outerGrad;
-            ctx.beginPath();
-            ctx.moveTo(x - w, baseY + 1);
-            ctx.bezierCurveTo(
-                x - w * 0.95 + sway1 * 0.25, baseY - h * 0.36,
-                x - w * 0.25 + sway1 * 0.72, baseY - h * 0.72,
-                tipX, tipY
-            );
-            ctx.bezierCurveTo(
-                x + w * 0.35 + sway1 * 0.68, baseY - h * 0.68,
-                x + w * 0.92 + sway1 * 0.22, baseY - h * 0.34,
-                x + w, baseY + 1
-            );
-            ctx.closePath();
-            ctx.fill();
-
-            const innerH = h * 0.50;
-            const innerW = w * 0.44;
-            const innerTipX = x + sway1 * 0.48;
-            const innerGrad = ctx.createLinearGradient(x, baseY, innerTipX, baseY - innerH);
-            innerGrad.addColorStop(0.0, `rgba(255, 250, 224, ${0.86 * intensity})`);
-            innerGrad.addColorStop(0.55, `rgba(255, 222, 132, ${0.52 * intensity})`);
-            innerGrad.addColorStop(1.0, 'rgba(255, 190, 72, 0)');
-
-            ctx.fillStyle = innerGrad;
-            ctx.beginPath();
-            ctx.moveTo(x - innerW, baseY + 0.5);
-            ctx.quadraticCurveTo(x - innerW * 0.6 + sway1 * 0.16, baseY - innerH * 0.55, innerTipX, baseY - innerH);
-            ctx.quadraticCurveTo(x + innerW * 0.6 + sway1 * 0.16, baseY - innerH * 0.55, x + innerW, baseY + 0.5);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        _drawTurbulentFlames(elapsedSec) {
-            if (this.state.heat <= 0.10) return;
-            const ctx = this.pCtx;
-            const intensity = Math.min(1, (this.state.heat - 0.10) / 0.90);
-            const draftBias = Math.sin(elapsedSec * 1.45) * 2.4 + Math.cos(elapsedSec * 2.9) * 1.2;
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-
-            if (this.state.phase === 'igniting') {
-                const R = this.state.igniteRadius;
-                const ox = this.state.igniteOriginX;
-                const oy = this.state.igniteOriginY - this.state.scrollY;
-                const floorYBase = this.state.currentBurnY - this.state.scrollY;
-                const count = 16;
-
-                for (let i = 0; i < count; i++) {
-                    const baseAng = (i / count) * Math.PI * 2 + elapsedSec * 0.22;
-                    const pulse = 0.52 + 0.30 * Math.sin(elapsedSec * 5.2 + i * 1.9) + 0.18 * Math.cos(elapsedSec * 10.4 - i * 2.7);
-                    if (pulse < 0.26) continue;
-
-                    const rOff = this._radialContour(baseAng, R);
-                    const effectiveR = Math.max(4, R - rOff);
-                    const px = ox + Math.cos(baseAng) * effectiveR;
-                    let py = oy + Math.sin(baseAng) * effectiveR;
-
-                    if (px < -20 || px > this.state.width + 20 || py < -30 || py > this.state.height + 30) continue;
-
-                    const lineY = floorYBase - this._macroContour(px, this.state.currentBurnY);
-                    if (py > lineY) {
-                        py = lineY + Math.sin(elapsedSec * 3.8 + i) * 3.2 + 2.5;
-                    } else {
-                        py += Math.sin(elapsedSec * 4.1 + i * 2.3) * 3.0;
-                    }
-
-                    const scale = 0.78 + 0.38 * ((i * 37) % 10) / 10;
-                    const h = (10 + 22 * intensity * pulse) * scale;
-                    const w = (2.4 + 2.7 * intensity) * scale;
-                    const sway1 = Math.sin(elapsedSec * 8.4 + i * 2.1) * 3.4 + draftBias;
-                    const sway2 = Math.cos(elapsedSec * 13.8 - i * 1.7) * 2.1;
-
-                    this._drawSingleFlame(px, py, h, w, sway1, sway2, intensity, pulse);
-                }
-            } else if (this.state.phase === 'scrolling') {
-                const edgeScreenY = this.state.currentBurnY - this.state.scrollY;
-                if (edgeScreenY >= -90 && edgeScreenY <= this.state.height + 90) {
-                    for (let i = 0; i < this.flameSeeds.length; i++) {
-                        const s = this.flameSeeds[i];
-                        const pulse =
-                            0.50 +
-                            0.31 * Math.sin(elapsedSec * 4.3 + s.phase * 2.1) +
-                            0.19 * Math.sin(elapsedSec * 9.7 - s.phase * 3.4);
-                        if (pulse < 0.24) continue;
-
-                        let u = (s.base + Math.sin(elapsedSec * 0.38 + s.phase) * 0.065 + elapsedSec * s.speed) % 1;
-                        if (u < 0) u += 1;
-
-                        const xOffset =
-                            Math.sin(elapsedSec * 2.6 + s.phase * 3.1) * s.xJit +
-                            Math.cos(elapsedSec * 5.8 - s.phase * 1.7) * (s.xJit * 0.40);
-                        const x = Math.max(8, Math.min(this.state.width - 8, u * this.state.width + xOffset));
-
-                        const dynamicYOff =
-                            s.yOff +
-                            Math.sin(elapsedSec * 3.2 + s.phase * 2.4) * 2.6 +
-                            Math.cos(elapsedSec * 7.1 - s.phase * 1.3) * 1.3;
-                        const baseY = edgeScreenY - this._macroContour(x, this.state.currentBurnY) + dynamicYOff;
-
-                        const h = (9 + 21 * intensity * pulse) * s.scale;
-                        const w = (2.3 + 2.7 * intensity) * s.scale;
-                        const sway1 = Math.sin(elapsedSec * 8.2 + s.phase * 2.7) * (2.2 + 2.6 * intensity) + s.lean + draftBias * 0.75;
-                        const sway2 = Math.cos(elapsedSec * 13.5 - s.phase * 1.9) * (1.3 + 1.9 * intensity);
-
-                        this._drawSingleFlame(x, baseY, h, w, sway1, sway2, intensity, pulse);
-                    }
-                }
-            }
-
-            ctx.restore();
-        }
-
+        // ==================== 2D 火星、炭灰与轻烟粒子绘制（无迷你火舌） ====================
         _sampleBurnEdgePoint() {
             if (this.state.phase === 'igniting') {
                 const R = this.state.igniteRadius;
@@ -1112,7 +989,7 @@
             }
         }
 
-        _updateAndDraw2DLayer(dt, elapsedSec) {
+        _updateAndDraw2DLayer(dt) {
             const ctx = this.pCtx;
             ctx.clearRect(0, 0, this.state.width, this.state.height);
             const step = dt * 60;
@@ -1141,8 +1018,6 @@
                 ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
                 ctx.fill();
             }
-
-            this._drawTurbulentFlames(elapsedSec);
 
             for (let i = this.ashes.length - 1; i >= 0; i--) {
                 const a = this.ashes[i];
@@ -1227,10 +1102,15 @@
 
         // ==================== 燃烧状态推进与渲染循环 ====================
         _updateScrollTarget() {
-            this.state.scrollY = window.scrollY || window.pageYOffset || 0;
             this.state.docHeight = document.documentElement.scrollHeight;
             this.state.maxScroll = Math.max(1, this.state.docHeight - this.state.height);
 
+            if (this.state.phase === 'locked') {
+                this.state.scrollY = 0;
+                return;
+            }
+
+            this.state.scrollY = window.scrollY || window.pageYOffset || 0;
             if (this.state.phase !== 'scrolling') return;
 
             let targetY = this.state.scrollY + this.state.height * this.config.restLineRatio;
@@ -1344,7 +1224,7 @@
 
             this._spawnParticles(advance, dt);
             this._drawGL(elapsedSec);
-            this._updateAndDraw2DLayer(dt, elapsedSec);
+            this._updateAndDraw2DLayer(dt);
 
             const isSettled =
                 this.state.phase !== 'igniting' &&
@@ -1367,7 +1247,7 @@
             if (this.state.phase === 'skipped') return;
             if (this.state.phase !== 'scrolling') {
                 if ((window.scrollY || window.pageYOffset || 0) !== 0) {
-                    window.scrollTo(0, 0);
+                    this._scrollToTopInstant();
                 }
                 return;
             }
@@ -1414,7 +1294,7 @@
             skipButton: '#pbr-skip-btn',
             igniteLayer: '#pbr-ignite-layer',
             resetButtons: ['#bottom-reset'],
-            restLineRatio: 0.81,
+            restLineRatio: 0.90,
             contourRoughness: 1.0,
             igniteSpeed: 540,
             maxBurnSpeed: 420,
@@ -1427,6 +1307,13 @@
                 subtitleMobile: '点击启封 · 点燃纸页展开阅读'
             }
         });
+
+        const topBtn = document.getElementById('mao-top-btn');
+        if (topBtn) {
+            topBtn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

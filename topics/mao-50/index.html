@@ -11,7 +11,25 @@
     <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/mao-50.css?v=2" />
+    <script>
+        (function () {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
+            if (!reduce && !hasHash) {
+                document.documentElement.classList.add('pbr-pending');
+            }
+        })();
+    </script>
+    <noscript>
+        <style>
+            html.pbr-pending .mao-page,
+            html.pbr-pending #footer-placeholder {
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+        </style>
+    </noscript>
+    <link rel="stylesheet" href="/components/mao-50.css?v=3" />
     <script src="/components/site-font.js?v=5"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=1" />
 </head>
@@ -29,7 +47,7 @@
         </div>
     </div>
 
-    <main class="mao-page" id="top">
+    <main class="mao-page">
         <header class="mao-hero">
             <div class="mao-hero-grid">
                 <div class="mao-hero-copy">
@@ -101,7 +119,7 @@
 
             <div class="mao-intro-layout">
                 <div class="mao-intro-text">
-                    <p>★　毛泽东（1893年12月26日—1976年9月9日），字润之（原作咏芝，后改润芝），笔名子任，湖南湘潭人，伟大的马克思主义者，伟大的无产阶级革命家、战略家、理论家，中国共产党、中国人民解放军和中华人民共和国的主要缔造者和领导人。</p>
+                    <p>　　毛泽东（1893年12月26日—1976年9月9日），字润之（原作咏芝，后改润芝），笔名子任，湖南湘潭人，伟大的马克思主义者，伟大的无产阶级革命家、战略家、理论家，中国共产党、中国人民解放军和中华人民共和国的主要缔造者和领导人。</p>
                     <p>　　五四运动前后，毛泽东接触和接受马克思主义。1921年，出席中共一大。1923年，出席中共三大，任中央执行委员，参加中央领导工作。1924年，国共合作，当选国民党候补中央执行委员。1927年，国共合作破裂，领导秋收起义，率起义部队上井冈山。1928年，同朱德井冈山会师，成立工农革命军第四军。1931年，任中华苏维埃共和国临时中央政府主席。1933年，补选为中共中央政治局委员。1934年，参加长征。1935年，遵义会议确立以毛泽东为代表的新的中央领导。1936年，任中央革命军事委员会主席。 抗日战争期间，带领中国共产党开展敌后游击战争。1943年，任中共中央政治局主席。1949至1976年，任中华人民共和国最高领导人。</p>
                     <p>　　毛泽东对马克思列宁主义的发展、军事理论的贡献以及对共产党的理论贡献被称为毛泽东思想，于1945年被确定为中共的指导思想。他是马克思主义中国化的伟大开拓者、中国社会主义现代化建设事业的伟大奠基者，是近代以来中国伟大的爱国者和民族英雄，是党的第一代中央领导集体的核心，是领导中国人民彻底改变自己命运和国家面貌的一代伟人，是为世界被压迫民族的解放和人类进步事业作出重大贡献的伟大国际主义者，被视为现代世界历史中最重要的人物之一。</p>
                     <p class="mao-source-note">（来自：百度词条）</p>
@@ -207,7 +225,7 @@
                 </div>
 
                 <div class="mao-memorial-body">
-                    <p>★　五十年的时间，足以让一代人老去，也足以让历史的迷雾暂时掩盖真理的光芒。但正如资本主义的内生矛盾无法被永远掩盖一样，毛主席留下的理论遗产——尤其是关于无产阶级专政下继续革命的伟大探索，在今天日益极化的全球阶级矛盾中，正重新焕发出夺目的光彩。</p>
+                    <p>　　五十年的时间，足以让一代人老去，也足以让历史的迷雾暂时掩盖真理的光芒。但正如资本主义的内生矛盾无法被永远掩盖一样，毛主席留下的理论遗产——尤其是关于无产阶级专政下继续革命的伟大探索，在今天日益极化的全球阶级矛盾中，正重新焕发出夺目的光彩。</p>
                     <p>　　这一遗产的核心，是对社会主义社会内部矛盾的清醒认知。毛主席尖锐地指出，在社会主义阶段始终存在着阶级斗争，并突出地表现为党内走资本主义道路的当权派。这一判断是对官僚主义、特权阶层以及修正主义倾向的战略预警。</p>
                     <p>　　毛主席的伟大，不仅在于他领导中国人民推翻了帝国主义、封建主义和官僚资本主义的压迫，建立了人民当家作主的新中国，更在于他没有把革命理解为一次性的夺权事件，而是把革命看作一个长期的、不断深入的社会改造过程。在他看来，旧社会的剥削关系被推翻以后，旧思想、旧习惯、旧制度残余仍然会在新的条件下反复滋生；如果无产阶级放松警惕，人民群众被排除在政治生活之外，社会主义就可能逐渐失去自己的革命方向。</p>
                     <p>　　因此，毛主席始终强调群众是真正的英雄。革命不是少数人替多数人完成的事业，而是广大劳动人民在实践中改造世界、也改造自身的历史过程。从土地革命到抗日战争，从解放战争到社会主义建设，群众路线贯穿始终：一切为了群众，一切依靠群众，从群众中来，到群众中去。这不是一句抽象口号，而是一种根本的政治立场。它要求革命者必须深入人民之中，把人民的经验、痛苦、智慧和斗争意志集中起来，再回到人民之中，变成改造现实的物质力量。</p>
@@ -248,7 +266,7 @@
             <p class="mao-end-note">★ 纪念毛泽东同志逝世五十周年 · 1976—2026</p>
             <div class="mao-end-actions">
                 <button id="bottom-reset" class="mao-reset-btn" type="button">重温燃纸启封</button>
-                <a class="mao-top-link" href="#top">返回顶部</a>
+                <button id="mao-top-btn" class="mao-top-btn" type="button">返回顶部</button>
             </div>
         </div>
     </main>
@@ -272,7 +290,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/mao-50.js?v=2"></script>
+    <script src="/components/mao-50.js?v=3"></script>
     <script src="/components/nav.js?v=30"></script>
 </body>
 </html>
