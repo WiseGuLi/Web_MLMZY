@@ -1,4 +1,4 @@
-/* GuLi 马列毛主义学习站 PWA Service Worker */
+/* GuLi 马列毛主义学习站 PWA Service Worker (v100) */
 self.addEventListener('install', function () {
     self.skipWaiting();
 });

@@ -90,7 +90,7 @@ export async function onRequest(context) {
         });
 
         if (typeof HTMLRewriter === 'function' && !url.pathname.startsWith('/components/')) {
-            const SHARED_VER = '2612182220';
+            const SHARED_VER = '100';
             const antiFlashSnippet =
                 '<meta name="color-scheme" content="light dark">' +
                 '<style id="anti-flash-dark">html[data-theme="dark"],html[data-theme="dark"] body{background:#121214!important;color:#f1f1f4!important;color-scheme:dark!important}</style>' +
@@ -101,6 +101,11 @@ export async function onRequest(context) {
                 'r.setAttribute("data-theme-pref",t);' +
                 'r.setAttribute("data-theme",d?"dark":"light");' +
                 'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";}' +
+                'var f=window.fetch;' +
+                'if(f&&!f.__mlmzyVer){var w=function(u,o){' +
+                'if(typeof u==="string"&&(u.indexOf("/components/nav.html")===0||u.indexOf("/components/footer.html")===0)){' +
+                'u=u.split("?")[0]+"?v=' + SHARED_VER + '";}' +
+                'return f.call(this,u,o);};w.__mlmzyVer=1;window.fetch=w;}' +
                 '}catch(e){}})();</script>';
 
             return new HTMLRewriter()

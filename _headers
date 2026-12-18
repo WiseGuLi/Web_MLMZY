@@ -13,3 +13,18 @@
   Content-Type: text/javascript
   Cache-Control: no-cache
   Service-Worker-Allowed: /
+
+/components/nav.html
+  Cache-Control: no-cache
+
+/components/footer.html
+  Cache-Control: no-cache
+
+/components/nav.js
+  Cache-Control: no-cache
+
+/components/site-font.js
+  Cache-Control: no-cache
+
+/components/site-font.css
+  Cache-Control: no-cache

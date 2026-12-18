@@ -29,9 +29,9 @@
             }
         </style>
     </noscript>
-    <link rel="stylesheet" href="/components/mao-50.css?v=2612182220" />
-    <script src="/components/site-font.js?v=2612182209"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612182209" />
+    <link rel="stylesheet" href="/components/mao-50.css?v=100" />
+    <script src="/components/site-font.js?v=100"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=100" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -274,7 +274,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=2612182209')
+        fetch('/components/nav.html?v=100')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -282,7 +282,7 @@
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=2612181705')
+        fetch('/components/footer.html?v=100')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -290,7 +290,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/mao-50.js?v=2612182220"></script>
-    <script src="/components/nav.js?v=2612182209"></script>
+    <script src="/components/mao-50.js?v=100"></script>
+    <script src="/components/nav.js?v=100"></script>
 </body>
 </html>
