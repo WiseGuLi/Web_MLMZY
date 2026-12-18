@@ -2,12 +2,12 @@
 (function () {
     'use strict';
 
+    var THEME_KEY = 'mlmzy-appearance-theme';
     var KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
-    var BG_KEY = 'mlmzy-appearance-background';
+    var DEFAULT_THEME = 'light';
     var DEFAULT_FONT = 'serif';
     var DEFAULT_NAV_POSITION = 'top';
-    var DEFAULT_BACKGROUND = 'cream';
     var LOADING_MASKS = [
         '/icons/加载动画/加载1.svg',
         '/icons/加载动画/加载2.svg',
@@ -44,24 +44,95 @@
         return position;
     }
 
-    function readBackground() {
+
+
+    function readTheme() {
         try {
-            var value = window.localStorage.getItem(BG_KEY);
-            return value === 'white' || value === 'cream' ? value : DEFAULT_BACKGROUND;
+            var value = window.localStorage.getItem(THEME_KEY);
+            return value === 'dark' || value === 'light' ? value : DEFAULT_THEME;
         } catch (error) {
-            return DEFAULT_BACKGROUND;
+            return DEFAULT_THEME;
         }
     }
 
-    function applyBackground(value) {
-        var background = value === 'white' ? 'white' : 'cream';
-        document.documentElement.setAttribute('data-bg', background);
-        return background;
+    function syncThemeColor(theme) {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        if (theme === 'dark') {
+            if (!meta.hasAttribute('data-light-color')) {
+                meta.setAttribute('data-light-color', meta.getAttribute('content') || '#9e1414');
+            }
+            meta.setAttribute('content', '#171614');
+        } else if (meta.hasAttribute('data-light-color')) {
+            meta.setAttribute('content', meta.getAttribute('data-light-color'));
+        }
     }
 
+    function applyTheme(value) {
+        var theme = value === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        syncThemeColor(theme);
+        return theme;
+    }
+
+    /* 触屏/键鼠输入模式混合判定：先用媒体查询初始化，再随 pointerType 动态切换。 */
+    var coarseQuery = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(hover: none) and (pointer: coarse)')
+        : null;
+    var lastTouchAt = 0;
+
+    function setInputMode(mode) {
+        var next = mode === 'touch' ? 'touch' : 'mouse';
+        if (document.documentElement.getAttribute('data-input') !== next) {
+            document.documentElement.setAttribute('data-input', next);
+        }
+        return next;
+    }
+
+    function detectInitialInputMode() {
+        if (coarseQuery && coarseQuery.matches) return 'touch';
+        if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(hover: hover)').matches) {
+            return 'touch';
+        }
+        return 'mouse';
+    }
+
+    setInputMode(detectInitialInputMode());
+
+    if (coarseQuery) {
+        var onCoarseChange = function (e) {
+            setInputMode(e.matches ? 'touch' : 'mouse');
+        };
+        if (typeof coarseQuery.addEventListener === 'function') {
+            coarseQuery.addEventListener('change', onCoarseChange);
+        } else if (typeof coarseQuery.addListener === 'function') {
+            coarseQuery.addListener(onCoarseChange);
+        }
+    }
+
+    document.addEventListener('pointerdown', function (event) {
+        if (event.pointerType === 'touch') {
+            lastTouchAt = Date.now();
+            setInputMode('touch');
+        } else if (event.pointerType === 'mouse' && Date.now() - lastTouchAt > 600) {
+            setInputMode('mouse');
+        }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'mouse' && Date.now() - lastTouchAt > 600) {
+            setInputMode('mouse');
+        }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('touchstart', function () {
+        lastTouchAt = Date.now();
+        setInputMode('touch');
+    }, { passive: true, capture: true });
+
+    applyTheme(readTheme());
     applyFont(readFont());
     applyNavPosition(readNavPosition());
-    applyBackground(readBackground());
 
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
@@ -113,26 +184,29 @@
     }
 
     window.addEventListener('storage', function (event) {
-        if (event.key === KEY) {
+        if (event.key === THEME_KEY) {
+            applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
+        } else if (event.key === KEY) {
             applyFont(event.newValue === 'sans' ? 'sans' : 'serif');
         } else if (event.key === NAV_KEY) {
             applyNavPosition(event.newValue === 'bottom' ? 'bottom' : 'top');
-        } else if (event.key === BG_KEY) {
-            applyBackground(event.newValue === 'white' ? 'white' : 'cream');
         }
     });
 
     /* 供顶栏脚本调用；即使没有这个对象，nav.js 也会直接设置属性。 */
     window.SiteFont = {
+        themeKey: THEME_KEY,
         key: KEY,
         navKey: NAV_KEY,
-        bgKey: BG_KEY,
+        readTheme: readTheme,
+        applyTheme: applyTheme,
         read: readFont,
         apply: applyFont,
         readNavPosition: readNavPosition,
         applyNavPosition: applyNavPosition,
-        readBackground: readBackground,
-        applyBackground: applyBackground,
+        isTouch: function () {
+            return document.documentElement.getAttribute('data-input') === 'touch';
+        },
         randomizeLoading: randomizeLoadingMask
     };
 })();

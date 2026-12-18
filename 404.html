@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>404 Not Found | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
@@ -66,7 +66,7 @@
 
         .not-found-face {
             margin-top: 4px;
-            color: #8a8278;
+            color: var(--muted);
             font-family: var(--serif);
             font-size: 1.65rem;
             line-height: 1.5;
@@ -122,7 +122,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: var(--red);
+            background: var(--red-fill);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -130,19 +130,19 @@
         }
 
         .not-found-actions a:first-child {
-            border-color: var(--red);
-            background: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
         }
 
         .not-found-actions a:first-child::before {
-            background: #2a2724;
+            background: var(--red-fill-hover);
         }
 
         .not-found-actions a:hover,
         .not-found-actions a:focus-visible {
-            border-color: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            color: var(--on-red);
             outline: none;
         }
 
@@ -154,8 +154,8 @@
 
         .not-found-actions a:first-child:hover,
         .not-found-actions a:first-child:focus-visible {
-            border-color: #2a2724;
-            color: #ffffff;
+            border-color: var(--red-fill-hover);
+            color: var(--on-red);
         }
 
         @media (max-width: 600px) {
@@ -164,8 +164,8 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -183,7 +183,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -191,7 +191,7 @@
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -199,6 +199,6 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

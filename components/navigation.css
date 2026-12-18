@@ -1,12 +1,5 @@
 /* 本站导航与检索 */
 :root {
-    --paper: #faf9f5;
-    --ink: #1d1b19;
-    --muted: #68625b;
-    --red: #9e1414;
-    --red-dark: #7c0d0d;
-    --line: #e2ddd2;
-    --card: #fffefb;
     --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
     --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
@@ -82,7 +75,7 @@ body {
     padding: 4px;
     gap: 4px;
     border-radius: 999px;
-    background: #eae5db;
+    background: var(--paper-deep);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -91,7 +84,7 @@ body {
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #666;
+    color: var(--muted);
     font-family: var(--sans);
     font-size: 15px;
     font-weight: 500;
@@ -135,7 +128,7 @@ body {
 }
 
 .navigation-section-note {
-    color: #8a8278;
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.5;
 }
@@ -152,11 +145,11 @@ body {
     position: relative;
     flex: 0 0 215px;
     padding: 22px 18px;
-    border: 1px solid rgba(158, 20, 20, 0.25);
+    border: 1px solid var(--red-fill);
     border-radius: 6px;
-    background: var(--red);
-    color: #fffaf2;
-    box-shadow: 0 10px 26px rgba(158, 20, 20, 0.16);
+    background: var(--red-fill);
+    color: var(--on-red);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
 }
 
 .site-map-root-star {
@@ -229,7 +222,7 @@ body {
 .site-map-links span {
     position: relative;
     display: inline-block;
-    color: #4b463f;
+    color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.7;
     text-decoration: none;
@@ -262,11 +255,13 @@ body {
 }
 
 .site-map-links .is-locked {
-    color: #a29b91;
+    color: var(--muted);
+    opacity: 0.72;
 }
 
 .site-map-links a.is-broken {
-    color: #a29b91;
+    color: var(--muted);
+    opacity: 0.72;
     text-decoration: line-through;
 }
 
@@ -288,7 +283,7 @@ body {
     left: 16px;
     width: 19px;
     height: 19px;
-    color: #8a8278;
+    color: var(--muted);
     transform: translateY(-50%);
     pointer-events: none;
 }
@@ -307,13 +302,13 @@ body {
 }
 
 .navigation-search-input::placeholder {
-    color: #9a9082;
+    color: var(--muted);
 }
 
 .navigation-search-input:focus {
-    outline: 2px solid rgba(158, 20, 20, 0.28);
+    outline: 2px solid var(--red-soft);
     outline-offset: 2px;
-    border-color: rgba(158, 20, 20, 0.45);
+    border-color: var(--red);
 }
 
 .navigation-search-input::-webkit-search-cancel-button {
@@ -333,7 +328,7 @@ body {
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #8a8278;
+    color: var(--muted);
     font-family: var(--sans);
     font-size: 21px;
     line-height: 1;
@@ -343,7 +338,7 @@ body {
 
 .navigation-search-clear:hover,
 .navigation-search-clear:focus-visible {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--surface-hover);
     color: var(--red);
     outline: none;
 }
@@ -368,7 +363,7 @@ body {
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
-    color: #6f675e;
+    color: var(--ink-soft);
     font-family: var(--sans);
     font-size: 14px;
     font-weight: 600;
@@ -379,22 +374,23 @@ body {
 
 .navigation-type:hover,
 .navigation-type:focus-visible {
-    border-color: rgba(158, 20, 20, 0.38);
+    border-color: var(--red);
+    background: var(--surface-hover);
     color: var(--red);
     outline: none;
 }
 
 .navigation-type[aria-pressed="true"] {
-    border-color: var(--red);
-    background: var(--red);
-    color: #fffaf2;
+    border-color: var(--red-fill);
+    background: var(--red-fill);
+    color: var(--on-red);
 }
 
 .navigation-type-count {
     min-width: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.06);
+    background: var(--paper-deep);
     font-size: 14px;
     line-height: 1.7;
     text-align: center;
@@ -469,7 +465,7 @@ body {
 
 .navigation-result-desc {
     margin-top: 5px;
-    color: #5f574e;
+    color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.7;
     display: -webkit-box;
@@ -480,7 +476,7 @@ body {
 
 .navigation-result-go {
     flex: 0 0 auto;
-    color: #a49a8d;
+    color: var(--muted);
     font-size: 20px;
     line-height: 1.5;
     transition: color 0.15s ease, transform 0.15s ease;

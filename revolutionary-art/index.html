@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>革命文艺 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
@@ -106,15 +106,15 @@
         }
 
         a.entry-card:hover {
-            border-color: #d4cbbc;
-            box-shadow: 0 8px 24px rgba(50, 43, 35, 0.08);
+            border-color: var(--red);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
         }
 
         .entry-thumb {
             position: relative;
             aspect-ratio: 16 / 9;
             overflow: hidden;
-            background: #f0ebe2;
+            background: var(--paper-deep);
         }
 
         .entry-thumb img {
@@ -142,20 +142,20 @@
 
         .entry-note {
             flex: 0 0 auto;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
         }
 
         .entry-card.is-disabled {
-            color: #68625b;
+            color: var(--muted);
         }
 
         .entry-card.is-disabled .entry-thumb {
-            background: #f4f0e8;
+            background: var(--paper-deep);
         }
 
         .entry-card.is-disabled .entry-name {
-            color: #68625b;
+            color: var(--muted);
         }
 
         @media (max-width: 560px) {
@@ -187,8 +187,8 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
 
@@ -245,7 +245,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -257,7 +257,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -314,6 +314,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

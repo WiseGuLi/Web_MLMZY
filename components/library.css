@@ -1,12 +1,5 @@
 /* 文库页公共样式 */
         :root {
-            --paper: #faf9f5;
-            --ink: #1d1b19;
-            --muted: #68625b;
-            --red: #9e1414;
-            --red-dark: #7c0d0d;
-            --line: #e2ddd2;
-            --card: #fffefb;
             --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
             --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
         }
@@ -62,29 +55,50 @@
         }
 
         .library-switch-btn {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             height: 46px;
             padding: 0 20px;
-            border: 1px solid var(--red);
+            border: 1px solid var(--red-fill);
             border-radius: 3px;
-            background: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            color: var(--on-red);
             font-family: var(--sans);
             font-size: 15px;
             font-weight: 600;
             line-height: 1;
             white-space: nowrap;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(158, 20, 20, 0.2);
-            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+            transition: border-color 0.28s ease, box-shadow 0.28s ease, color 0.28s ease;
         }
 
-        .library-switch:hover .library-switch-btn {
-            background: var(--red-dark);
-            border-color: var(--red-dark);
-            box-shadow: 0 4px 14px rgba(158, 20, 20, 0.28);
+        .library-switch-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--red-fill-hover);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .library-switch:hover .library-switch-btn,
+        .library-switch-btn:focus-visible {
+            border-color: var(--red-fill-hover);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        }
+
+        .library-switch:hover .library-switch-btn::before,
+        .library-switch-btn:focus-visible::before {
+            transform: scaleX(1);
+            transform-origin: left center;
         }
 
         .library-switch:focus-within .library-switch-btn {
@@ -137,7 +151,7 @@
             border: 0;
             border-radius: 3px;
             background: transparent;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 500;
@@ -149,13 +163,13 @@
 
         .library-menu button:hover,
         .library-menu button:focus-visible {
-            background: rgba(158, 20, 20, 0.07);
+            background: var(--red-soft);
             color: var(--red);
             outline: none;
         }
 
         .library-menu button[aria-current="true"] {
-            background: rgba(158, 20, 20, 0.08);
+            background: var(--red-soft);
             color: var(--red);
             font-weight: 700;
         }
@@ -225,7 +239,7 @@
             margin-left: 10px;
             padding-left: 10px;
             border-left: 1px solid var(--line);
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             letter-spacing: 0.04em;
         }
@@ -255,7 +269,7 @@
             width: 17px;
             height: 17px;
             transform: translateY(-50%);
-            color: #8a8278;
+            color: var(--muted);
             pointer-events: none;
         }
 
@@ -273,7 +287,7 @@
         }
 
         .library-search-input::placeholder {
-            color: #9a9082;
+            color: var(--muted);
         }
 
         .library-search-input::-webkit-search-cancel-button {
@@ -282,9 +296,9 @@
         }
 
         .library-search-input:focus {
-            outline: 2px solid rgba(158, 20, 20, 0.3);
+            outline: 2px solid var(--red-soft);
             outline-offset: 2px;
-            border-color: rgba(158, 20, 20, 0.45);
+            border-color: var(--red);
         }
 
         .search-clear {
@@ -299,7 +313,7 @@
             border: 0;
             border-radius: 50%;
             background: transparent;
-            color: #8a8278;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 20px;
             line-height: 1;
@@ -309,7 +323,7 @@
         }
 
         .search-clear:hover {
-            background: rgba(0, 0, 0, 0.05);
+            background: var(--surface-hover);
             color: var(--red);
         }
 
@@ -340,18 +354,18 @@
             border: 0;
             border-radius: 2px;
             background: transparent;
-            color: #8a8278;
+            color: var(--muted);
             cursor: pointer;
             transition: background 0.15s ease, color 0.15s ease;
         }
 
         .view-btn:hover {
-            background: #f3efe8;
+            background: var(--surface-hover);
             color: var(--ink);
         }
 
         .view-btn[aria-pressed="true"] {
-            background: rgba(158, 20, 20, 0.08);
+            background: var(--red-soft);
             color: var(--red);
         }
 
@@ -366,7 +380,7 @@
             position: relative;
             display: flex;
             justify-content: space-between;
-            background: #eae5db;
+            background: var(--paper-deep);
             border-radius: 40px;
             padding: 4px;
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -389,7 +403,7 @@
             text-align: center;
             font-size: 1.05rem;
             font-weight: 500;
-            color: #666;
+            color: var(--muted);
             cursor: pointer;
             border-radius: 30px;
             transition: color 0.2s ease;
@@ -430,8 +444,8 @@
             right: 17px;
             width: 8px;
             height: 8px;
-            border-right: 2px solid #6f675e;
-            border-bottom: 2px solid #6f675e;
+            border-right: 2px solid var(--muted);
+            border-bottom: 2px solid var(--muted);
             transform: translateY(-65%) rotate(45deg);
             pointer-events: none;
         }
@@ -486,7 +500,7 @@
         }
 
         .book-item:hover {
-            background: rgba(255, 255, 255, 0.55);
+            background: var(--surface-hover);
         }
 
         /* 列表入场、简介展开和布局切换的轻量动画 */
@@ -583,10 +597,10 @@
         }
 
         .book-list.view-double .book-item:hover {
-            background: #fffefb;
-            border-color: #d8d0c3;
+            background: var(--surface-hover);
+            border-color: var(--line);
             transform: translateY(-2px);
-            box-shadow: 0 8px 22px rgba(50, 43, 35, 0.08);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
         }
 
         .book-list.is-view-switching {
@@ -648,12 +662,12 @@
         }
 
         .book-title-mark {
-            color: #4b4540;
+            color: var(--ink-soft);
             font-weight: 400;
         }
 
         .book-quote-mark {
-            color: #c45b5b;
+            color: var(--red);
             font-weight: 700;
         }
 
@@ -671,20 +685,20 @@
 
         .book-badge {
             color: var(--red);
-            border-color: rgba(158, 20, 20, 0.35);
-            background: rgba(158, 20, 20, 0.05);
+            border-color: var(--red);
+            background: var(--red-soft);
         }
 
         .book-format {
-            color: #6b635a;
-            background: #f4f1ea;
+            color: var(--muted);
+            background: var(--paper-deep);
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             font-weight: 500;
         }
 
         .book-author {
             margin-top: 3px;
-            color: #746b61;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.6;
         }
@@ -701,8 +715,8 @@
             display: none;
             margin: 8px 0 0;
             padding-left: 10px;
-            border-left: 2px solid rgba(158, 20, 20, 0.28);
-            color: #5f574e;
+            border-left: 2px solid var(--red);
+            color: var(--ink-soft);
             font-family: var(--serif);
             font-size: 16px;
             line-height: 1.75;
@@ -736,7 +750,7 @@
         .search-hit {
             padding: 0 1px;
             border-radius: 2px;
-            background: rgba(158, 20, 20, 0.08);
+            background: var(--red-soft);
             color: var(--red);
             font-family: var(--sans);
             font-weight: 700;
@@ -772,7 +786,7 @@
 
         .library-progress-kicker {
             margin-bottom: 4px;
-            color: #8a7f72;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 600;
@@ -798,7 +812,7 @@
         }
 
         .library-progress-limit {
-            color: #746b61;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 14px;
             line-height: 1.6;
@@ -819,7 +833,7 @@
             margin-top: 16px;
             overflow: hidden;
             border-radius: 999px;
-            background: #eee8de;
+            background: var(--paper-deep);
         }
 
         .library-progress-fill {
@@ -866,7 +880,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: var(--red);
+            background: var(--red-fill);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -875,8 +889,8 @@
 
         .book-btn:hover,
         .book-btn:focus-visible {
-            border-color: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
 
         .book-btn:hover::before,
@@ -892,19 +906,19 @@
         }
 
         .book-btn-primary {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
 
         .book-btn-primary::before {
-            background: #2a2724;
+            background: var(--red-fill-hover);
         }
 
         .book-btn-primary:hover,
         .book-btn-primary:focus-visible {
-            border-color: #2a2724;
-            color: #fffaf2;
+            border-color: var(--red-fill-hover);
+            color: var(--on-red);
         }
 
         /* 多格式书籍：自定义下载下拉列表 */
@@ -965,7 +979,7 @@
             border: 0;
             border-radius: 2px;
             background: transparent;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 600;
@@ -978,13 +992,13 @@
 
         .book-download-menu button:hover,
         .book-download-menu button:focus-visible {
-            background: rgba(158, 20, 20, 0.07);
-            color: #2d2925;
+            background: var(--red-soft);
+            color: var(--ink);
             outline: none;
         }
 
         .book-download-menu .download-ext {
-            color: #4b463f;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 500;
@@ -1038,11 +1052,11 @@
         }
 
         .collection-summary:hover {
-            background: #faf7f1;
+            background: var(--surface-hover);
         }
 
         .collection-summary:focus-visible {
-            outline: 2px solid rgba(158, 20, 20, 0.3);
+            outline: 2px solid var(--red-soft);
             outline-offset: -2px;
         }
 
@@ -1059,7 +1073,7 @@
 
         .collection-count {
             flex: 0 0 auto;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             letter-spacing: 0.03em;
             white-space: nowrap;
@@ -1069,7 +1083,7 @@
             flex: 0 0 auto;
             width: 17px;
             height: 17px;
-            color: #8a8278;
+            color: var(--muted);
             transition: transform 0.22s ease;
         }
 
@@ -1090,7 +1104,7 @@
         .collection-files {
             padding: 4px 20px 10px;
             border-top: 1px solid var(--line);
-            background: #fdfbf7;
+            background: var(--paper-deep);
         }
 
         .collection-file {
@@ -1098,8 +1112,8 @@
             align-items: center;
             gap: 12px;
             padding: 11px 2px;
-            border-bottom: 1px dashed #ece5d9;
-            color: #3d3934;
+            border-bottom: 1px dashed var(--line);
+            color: var(--ink-soft);
         }
 
         .collection-file:last-child {
@@ -1120,7 +1134,7 @@
 
         .collection-file-format {
             flex: 0 0 auto;
-            color: #8a8278;
+            color: var(--muted);
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             font-size: 14px;
             text-transform: uppercase;
@@ -1137,15 +1151,15 @@
             gap: 8px;
             min-height: 42px;
             padding: 0 16px;
-            border: 1px solid rgba(158, 20, 20, 0.2);
+            border: 1px solid var(--line);
             border-radius: 999px;
-            background: rgba(255, 254, 251, 0.95);
+            background: var(--card);
             color: var(--red);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -1162,9 +1176,9 @@
 
         @media (hover: hover) and (pointer: fine) {
             .back-to-top:hover {
-                background: var(--red);
-                color: #fffaf2;
-                border-color: var(--red);
+                background: var(--red-fill);
+                color: var(--on-red);
+                border-color: var(--red-fill);
             }
         }
 

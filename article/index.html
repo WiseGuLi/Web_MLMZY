@@ -6,20 +6,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>文章 | 马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站文章栏目：按主题分类整理理论学习文章，供阅读与参考。" />
     <style>
         :root {
-            --paper: #faf9f5;
-            --ink: #1d1b19;
-            --muted: #68625b;
-            --red: #9e1414;
-            --red-dark: #7c0d0d;
-            --line: #e2ddd2;
-            --card: #fffefb;
             --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
             --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
         }
@@ -40,7 +33,6 @@
             font-size: 16px;
             line-height: 1.8;
             -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
         }
 
         #nav-placeholder,
@@ -98,15 +90,16 @@
             width: 200px;
             min-width: 0;
             overflow: hidden;
-            transition: opacity 0.2s ease, transform 0.28s ease, visibility 0s linear 0s;
+            contain: layout paint style;
+            transition: opacity 0.2s ease, transform 0.26s ease, visibility 0s linear 0s;
         }
 
         .article-page.sidebar-hidden .article-sidebar {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: translateX(-18px);
-            transition: opacity 0.16s ease, transform 0.26s ease, visibility 0s linear 0.26s;
+            transform: translate3d(-18px, 0, 0);
+            transition: opacity 0.16s ease, transform 0.24s ease, visibility 0s linear 0.24s;
         }
 
         /* 底栏模式没有顶部导航，固定侧栏和按钮同步上移 */
@@ -149,7 +142,7 @@
             border: 1px solid var(--line);
             border-radius: 4px;
             background: var(--card);
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.4;
             text-decoration: none;
@@ -158,8 +151,8 @@
 
         .article-search-entry:hover,
         .article-search-entry:focus-visible {
-            border-color: rgba(158, 20, 20, 0.42);
-            background: #fffdf8;
+            border-color: var(--red);
+            background: var(--surface-hover);
             color: var(--red);
             outline: none;
         }
@@ -191,11 +184,10 @@
             gap: 10px;
             padding: 12px 0;
             border-bottom: 1px solid var(--line);
-            color: #4b463f;
+            color: var(--ink-soft);
             font-size: 15px;
             font-weight: 500;
             text-decoration: none;
-            transition: color 0.15s ease;
         }
 
         .category-tabs a::before {
@@ -205,9 +197,6 @@
             flex-shrink: 0;
             background: var(--red);
             opacity: 0;
-            transform: scaleY(0);
-            transform-origin: center;
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
         }
 
         .category-tabs a:hover {
@@ -215,8 +204,7 @@
         }
 
         .category-tabs a:hover::before {
-            opacity: 0.45;
-            transform: scaleY(0.6);
+            opacity: 0.55;
         }
 
         .category-tabs a.is-active {
@@ -226,7 +214,6 @@
 
         .category-tabs a.is-active::before {
             opacity: 1;
-            transform: scaleY(1);
         }
 
         /* ----- 右侧正文区 ----- */
@@ -264,8 +251,8 @@
 
         .sidebar-toggle:hover {
             color: var(--red);
-            border-color: rgba(158, 20, 20, 0.4);
-            background: #fffdf8;
+            border-color: var(--red);
+            background: var(--surface-hover);
         }
 
         .sidebar-toggle:focus-visible {
@@ -373,7 +360,7 @@
 
         .home-intro p {
             margin-top: 14px;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-size: 17px;
             line-height: 1.95;
         }
@@ -404,7 +391,7 @@
             border: 1px solid var(--line);
             border-radius: 2px;
             background: var(--card);
-            color: #4b463f;
+            color: var(--ink-soft);
             font-size: 15px;
             font-weight: 500;
             text-decoration: none;
@@ -416,7 +403,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: var(--red);
+            background: var(--red-fill);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -425,8 +412,8 @@
 
         .mobile-category-list a:hover,
         .mobile-category-list a:focus-visible {
-            color: #fffaf2;
-            border-color: var(--red);
+            color: var(--on-red);
+            border-color: var(--red-fill);
         }
 
         .mobile-category-list a:hover::before,
@@ -496,7 +483,7 @@
         .article-row:nth-child(n+6) { animation-delay: 0.1s; }
 
         .article-row:hover {
-            background-color: rgba(255, 254, 251, 0.8);
+            background-color: var(--surface-hover);
         }
 
         .article-row-title {
@@ -517,10 +504,10 @@
             flex-shrink: 0;
             min-height: 36px;
             padding: 6px 16px;
-            border: 1px solid var(--red);
+            border: 1px solid var(--red-fill);
             border-radius: 2px;
-            background: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            color: var(--on-red);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 600;
@@ -534,7 +521,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: #2a2724;
+            background: var(--red-fill-hover);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -543,7 +530,7 @@
 
         .read-btn:hover,
         .read-btn:focus-visible {
-            border-color: #2a2724;
+            border-color: var(--red-fill-hover);
         }
 
         .read-btn:hover::before,
@@ -592,7 +579,7 @@
         }
 
         .article-meta-label {
-            color: #8a8177;
+            color: var(--muted);
         }
 
         .article-copy-link {
@@ -643,7 +630,7 @@
         }
 
         .article-body p {
-            color: #3d3934;
+            color: var(--ink-soft);
             font-family: var(--serif);
             font-size: 17px;
             line-height: 1.8;
@@ -665,9 +652,9 @@
             display: inline-flex;
             align-items: center;
             padding: 2px 9px;
-            border: 1px solid rgba(158, 20, 20, 0.28);
+            border: 1px solid var(--red);
             border-radius: 999px;
-            background: rgba(158, 20, 20, 0.05);
+            background: var(--red-soft);
             color: var(--red);
             font-family: var(--sans);
             font-size: 14px;
@@ -715,7 +702,7 @@
         .article-body ol {
             margin: 14px 0 0;
             padding-left: 1.55em;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-family: var(--serif);
             font-size: 17px;
             line-height: 1.8;
@@ -728,9 +715,9 @@
         .article-body blockquote {
             margin: 18px 0 0;
             padding: 12px 18px;
-            border-left: 3px solid rgba(158, 20, 20, 0.45);
-            background: rgba(158, 20, 20, 0.035);
-            color: #5b544c;
+            border-left: 3px solid var(--red);
+            background: var(--red-soft);
+            color: var(--ink-soft);
         }
 
         .article-body blockquote p {
@@ -760,8 +747,8 @@
         .article-body code {
             padding: 1px 5px;
             border-radius: 3px;
-            background: #f2eee7;
-            color: #6d2828;
+            background: var(--paper-deep);
+            color: var(--red);
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             font-size: 14px;
         }
@@ -772,13 +759,13 @@
             overflow-x: auto;
             border: 1px solid var(--line);
             border-radius: 4px;
-            background: #faf7f1;
+            background: var(--paper-deep);
         }
 
         .article-body pre code {
             padding: 0;
             background: transparent;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-size: 14px;
             line-height: 1.7;
         }
@@ -822,7 +809,7 @@
         }
 
         .article-body th {
-            background: #f5f1e9;
+            background: var(--paper-deep);
             font-weight: 700;
         }
 
@@ -854,7 +841,7 @@
         }
 
         .article-state--error {
-            color: #8a3a31;
+            color: var(--red);
         }
 
         .article-retry {
@@ -898,7 +885,7 @@
 
         .article-download-kicker {
             margin-bottom: 4px;
-            color: #8a7f72;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 14px;
             font-weight: 600;
@@ -924,7 +911,7 @@
         }
 
         .article-download-limit {
-            color: #746b61;
+            color: var(--muted);
             font-family: var(--sans);
             font-size: 14px;
             line-height: 1.6;
@@ -944,7 +931,7 @@
             margin-top: 16px;
             overflow: hidden;
             border-radius: 999px;
-            background: #eee8de;
+            background: var(--paper-deep);
         }
 
         .article-download-fill {
@@ -1012,7 +999,7 @@
                 border: 1px solid var(--line);
                 border-radius: 2px;
                 background: var(--card);
-                color: #4b463f;
+                color: var(--ink-soft);
                 font-size: 15px;
                 font-weight: 500;
                 text-decoration: none;
@@ -1021,7 +1008,7 @@
 
             .mobile-category-list a:hover {
                 color: var(--red);
-                border-color: rgba(158, 20, 20, 0.4);
+                border-color: var(--red);
             }
 
             .category-title::before {
@@ -1100,10 +1087,10 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=4" />
-    <link rel="stylesheet" href="/components/katex/katex.min.css?v=1" />
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
+    <link rel="stylesheet" href="/components/katex/katex.min.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181728" />
 </head>
 <body>
 
@@ -1162,14 +1149,15 @@
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
 
-    <script src="/components/markdown-it/markdown-it.min.js?v=1"></script>
-    <script src="/components/markdown-it/texmath.js?v=1"></script>
-    <script src="/components/katex/katex.min.js?v=1"></script>
-    <script src="/article-page.js?v=17"></script>
+    <script src="/components/markdown-it/markdown-it.min.js?v=2612181705"></script>
+    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=2612181705"></script>
+    <script src="/components/markdown-it/texmath.js?v=2612181705"></script>
+    <script src="/components/katex/katex.min.js?v=2612181705"></script>
+    <script src="/article-page.js?v=2612181705"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181728')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1181,7 +1169,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1194,6 +1182,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

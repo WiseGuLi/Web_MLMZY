@@ -6,21 +6,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：宣传马克思列宁主义、毛泽东思想，提供经典著作免费下载、理论文章与多媒体学习资源。零基础也能读懂。" />
     <style>
         :root {
-            --paper: #faf9f5;
-            --paper-deep: #f1efe9;
-            --ink: #1d1b19;
-            --muted: #68625b;
-            --red: #9e1414;
-            --red-dark: #7c0d0d;
-            --line: #e2ddd2;
-            --card: #fffefb;
             --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
             --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
             --max: 1120px;
@@ -318,9 +310,17 @@
             white-space: nowrap;
         }
 
+        .hero h1 .hero-title-sub {
+            color: #45423e;
+        }
+
+        html[data-theme="dark"] .hero h1 .hero-title-sub {
+            color: #c4c4cf;
+        }
+
         .hero-lead {
             max-width: 40rem;
-            color: #4f473f;
+            color: var(--ink-soft);
             font-size: 16.5px;
             line-height: 1.95;
         }
@@ -371,34 +371,34 @@
         }
 
         .btn-primary {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
 
         .btn-primary::before {
-            background: #2a2724;
+            background: var(--red-fill-hover);
         }
 
         .btn-primary:hover,
         .btn-primary:focus-visible {
-            border-color: #2a2724;
+            border-color: var(--red-fill-hover);
         }
 
         .btn-ghost {
             background: transparent;
-            border-color: #b9ad9c;
+            border-color: var(--line);
             color: var(--ink);
         }
 
         .btn-ghost::before {
-            background: var(--red);
+            background: var(--red-fill);
         }
 
         .btn-ghost:hover,
         .btn-ghost:focus-visible {
-            border-color: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
 
         .btn .arrow {
@@ -425,22 +425,22 @@
             display: flex;
             flex-direction: column;
             padding: clamp(1.6rem, 3vw, 2.4rem);
-            background: var(--red-dark);
+            background: var(--quote-bg);
             border-radius: 2px;
-            color: #f8f1e5;
+            color: var(--on-red);
             cursor: pointer;
             transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
             transform-style: preserve-3d;
             will-change: transform;
-            box-shadow: 0 22px 50px rgba(80, 12, 12, 0.3);
+            box-shadow: 0 22px 50px rgba(80, 12, 12, 0.28);
             transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.22s ease;
             -webkit-user-select: none;
             user-select: none;
         }
 
         .hero-quote:hover {
-            background: #851111;
-            box-shadow: 0 26px 58px rgba(80, 12, 12, 0.4);
+            background: var(--quote-bg-hover);
+            box-shadow: 0 26px 58px rgba(80, 12, 12, 0.36);
         }
 
         .hero-quote.is-tilting {
@@ -626,7 +626,7 @@
         }
 
         .thinker-item:hover {
-            background-color: #f2e5e2;
+            background-color: var(--red-soft);
         }
 
         .thinker-item:hover::after {
@@ -751,7 +751,7 @@
 
         .mission-text p + p {
             margin-top: 16px;
-            color: #4f473f;
+            color: var(--ink-soft);
             font-size: 15px;
             line-height: 1.95;
         }
@@ -805,7 +805,7 @@
             flex-direction: column;
             min-height: 264px;
             padding: 26px 22px;
-            background: rgba(255, 255, 255, 0.28);
+            background: var(--paper);
             border-right: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
             text-decoration: none;
@@ -889,7 +889,7 @@
             margin-top: auto;
             padding: 2px 7px;
             border: 1px solid var(--line);
-            color: #8a8073;
+            color: var(--muted);
             font-size: 14px;
             letter-spacing: 0.08em;
             line-height: 1.6;
@@ -897,7 +897,7 @@
 
         /* ===== 学习路径 ===== */
         .path-section {
-            background: rgba(241, 239, 233, 0.6);
+            background: var(--paper-deep);
         }
 
         .path-grid {
@@ -1242,8 +1242,8 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181748" />
 </head>
 <body>
     <!-- 顶部导航栏占位 -->
@@ -1269,7 +1269,7 @@
     <!-- ===== 首页公告横幅（内容读取 data/公告.csv，只显示最新公告标题） ===== -->
     <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
         <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
-            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=1" alt="" width="17" height="17" />
+            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=2612181705" alt="" width="17" height="17" />
             <span class="notice-banner-tag">【公告】</span>
             <span class="notice-banner-title" id="noticeBannerTitle"></span>
             <span class="notice-banner-hint">点击查看详情</span>
@@ -1287,7 +1287,7 @@
             <div class="container hero-grid">
                 <div class="hero-main">
                     <p class="eyebrow">理论学习 · 思想武装 · 实践斗争</p>
-                    <h1>马列毛主义学习站</h1>
+                    <h1>马列毛主义<span class="hero-title-sub">学习站</span></h1>
                     <p class="hero-lead">
                         宣传马克思列宁主义、毛泽东思想，提供经典著作免费下载、理论文章与多媒体学习资源。
                         无论你此前是否了解共产主义，都可以从这里开始，逐步读懂、学会、用得上。
@@ -1324,7 +1324,7 @@
                     <div class="thinker-meta"><span class="thinker-num">01</span><span class="thinker-years">1818–1883</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">马克思</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2612181748#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">科学社会主义奠基</p>
                 </div>
@@ -1332,7 +1332,7 @@
                     <div class="thinker-meta"><span class="thinker-num">02</span><span class="thinker-years">1820–1895</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">恩格斯</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2612181748#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">辩证唯物主义阐发</p>
                 </div>
@@ -1340,7 +1340,7 @@
                     <div class="thinker-meta"><span class="thinker-num">03</span><span class="thinker-years">1870–1924</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">列宁</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2612181748#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">帝国主义时代革命论</p>
                 </div>
@@ -1348,7 +1348,7 @@
                     <div class="thinker-meta"><span class="thinker-num">04</span><span class="thinker-years">1878–1953</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">斯大林</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2612181748#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">社会主义建设与辩证法</p>
                 </div>
@@ -1356,7 +1356,7 @@
                     <div class="thinker-meta"><span class="thinker-num">05</span><span class="thinker-years">1893–1976</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">毛泽东</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=2612181748#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">矛盾论实践论与继续革命</p>
                 </div>
@@ -1987,7 +1987,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181748')
             .then(function (res) {
                 if (!res.ok) throw new Error('导航栏加载失败');
                 return res.text();
@@ -1999,7 +1999,7 @@
                 console.warn('导航栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('页脚加载失败');
                 return res.text();
@@ -2052,6 +2052,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

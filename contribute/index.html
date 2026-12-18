@@ -6,7 +6,7 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>投稿 | 马列毛主义学习站</title>
@@ -94,7 +94,7 @@
         .lead {
             max-width: 720px;
             margin-top: 14px;
-            color: #4b463f;
+            color: var(--ink-soft);
             font-size: 17px;
             line-height: 1.9;
         }
@@ -123,7 +123,7 @@
         }
 
         p {
-            color: #3d3934;
+            color: var(--ink-soft);
             font-size: 16px;
             line-height: 1.9;
         }
@@ -159,13 +159,13 @@
         .notice-card {
             margin-top: 14px;
             padding: 20px 22px;
-            border: 1px solid rgba(158, 20, 20, 0.24);
+            border: 1px solid var(--line);
             border-left: 3px solid var(--red);
-            background: #f7f1e8;
+            background: var(--paper-deep);
         }
 
         .notice-card p {
-            color: #3d3934;
+            color: var(--ink-soft);
         }
 
         .notice-card p + p {
@@ -256,7 +256,7 @@
             padding: 24px 26px;
             border: 1px solid var(--line);
             border-left: 3px solid var(--red);
-            background: #f5f2eb;
+            background: var(--paper-deep);
         }
 
         .mail-label {
@@ -289,7 +289,7 @@
             gap: 8px 12px;
             margin-top: 20px;
             padding-top: 16px;
-            border-top: 1px solid rgba(158, 20, 20, 0.18);
+            border-top: 1px solid var(--line);
         }
 
         .subject span {
@@ -360,8 +360,8 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
 
@@ -473,7 +473,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -485,7 +485,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -498,6 +498,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

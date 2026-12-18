@@ -1,14 +1,5 @@
 /* 纪念毛泽东逝世50周年专题（1976—2026） */
 :root {
-    --paper: #faf9f5;
-    --ink: #1d1b19;
-    --muted: #68625b;
-    --red: #9e1414;
-    --red-dark: #7c0d0d;
-    --red-soft: rgba(158, 20, 20, 0.08);
-    --gold: #a67c37;
-    --line: #e2ddd2;
-    --card: #fffefb;
     --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
     --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
@@ -92,8 +83,8 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 64px 20px 24px;
+    justify-content: flex-start;
+    padding: 0 20px 24px;
     pointer-events: none;
     transition: opacity 0.45s ease;
 }
@@ -108,7 +99,7 @@ body {
 }
 
 .pbr-ignite-controls {
-    margin-top: clamp(205px, 28vh, 260px);
+    margin-top: var(--pbr-controls-top, clamp(340px, 58vh, 520px));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -286,7 +277,7 @@ body {
 .mao-lead {
     max-width: 680px;
     margin-top: 16px;
-    color: #4b463f;
+    color: var(--ink-soft);
     font-size: 17px;
     line-height: 1.9;
 }
@@ -297,10 +288,10 @@ body {
     align-items: center;
     justify-content: center;
     padding: 18px 14px 14px;
-    border: 1px solid rgba(158, 20, 20, 0.22);
+    border: 1px solid var(--line);
     border-radius: 6px;
-    background: linear-gradient(180deg, rgba(255, 254, 251, 0.92), rgba(250, 244, 234, 0.78));
-    box-shadow: 0 8px 24px rgba(50, 43, 35, 0.05);
+    background: var(--card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 .mao-hero-portrait img {
@@ -334,7 +325,7 @@ body {
 
 .mao-toc a {
     position: relative;
-    color: #6f675e;
+    color: var(--muted);
     font-size: 15px;
     font-weight: 600;
     line-height: 1.6;
@@ -372,11 +363,11 @@ body {
     position: relative;
     margin-top: clamp(32px, 4.5vw, 48px);
     padding: clamp(24px, 3.8vw, 38px) clamp(22px, 4vw, 42px);
-    border: 1px solid rgba(158, 20, 20, 0.22);
+    border: 1px solid var(--line);
     border-left: 4px solid var(--red);
     border-radius: 5px;
-    background: linear-gradient(135deg, #fffefb 0%, #faf5eb 100%);
-    box-shadow: 0 8px 26px rgba(50, 43, 35, 0.045);
+    background: var(--card);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
 }
 
 .mao-tribute-label {
@@ -397,7 +388,7 @@ body {
 
 .mao-tribute-quote {
     margin: 0;
-    color: #272320;
+    color: var(--ink);
     font-family: var(--serif);
     font-size: clamp(16.5px, 2vw, 19px);
     line-height: 2.15;
@@ -507,7 +498,7 @@ body {
 }
 
 .mao-intro-text {
-    color: #38342f;
+    color: var(--ink-soft);
     font-family: var(--serif);
     font-size: 17px;
     line-height: 2.08;
@@ -561,8 +552,8 @@ body {
     padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 44px);
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: linear-gradient(180deg, #fffefb 0%, #faf6ee 100%);
-    box-shadow: 0 8px 26px rgba(50, 43, 35, 0.04);
+    background: var(--card);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
 }
 
 .mao-poem-top {
@@ -607,7 +598,7 @@ body {
     max-width: 680px;
     margin: 0 auto;
     text-align: center;
-    color: #36322d;
+    color: var(--ink-soft);
     font-family: var(--serif);
     font-size: clamp(16.5px, 2vw, 18px);
     line-height: 2.2;
@@ -621,7 +612,7 @@ body {
 .mao-poem-stanza + .mao-poem-stanza {
     margin-top: 22px;
     padding-top: 22px;
-    border-top: 1px dashed rgba(210, 200, 184, 0.85);
+    border-top: 1px dashed var(--line);
 }
 
 .mao-poem-stanza--lead,
@@ -686,7 +677,7 @@ body {
     padding: 22px 24px 24px;
     border: 1px solid var(--line);
     border-radius: 5px;
-    background: #faf7f1;
+    background: var(--paper-deep);
     text-align: center;
 }
 
@@ -699,7 +690,7 @@ body {
 }
 
 .mao-lyrics-text {
-    color: #38342f;
+    color: var(--ink-soft);
     font-family: var(--serif);
     font-size: 17px;
     line-height: 2.15;
@@ -776,15 +767,15 @@ body {
 .mao-story-banner {
     margin-top: 22px;
     padding: clamp(22px, 3.6vw, 34px) clamp(20px, 3.8vw, 36px);
-    border: 1px solid rgba(158, 20, 20, 0.24);
+    border: 1px solid var(--line);
     border-left: 4px solid var(--red);
     border-radius: 6px;
-    background: linear-gradient(135deg, #fffefb 0%, #f9f2e6 100%);
+    background: var(--card);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px 32px;
-    box-shadow: 0 8px 24px rgba(50, 43, 35, 0.045);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 .mao-story-content {
@@ -819,7 +810,7 @@ body {
 
 .mao-story-desc {
     margin-top: 8px;
-    color: #514a42;
+    color: var(--ink-soft);
     font-size: 15.5px;
     line-height: 1.85;
 }
@@ -837,15 +828,15 @@ body {
     gap: 10px;
     padding: 13px 24px;
     border-radius: 4px;
-    border: 1px solid var(--red-dark);
-    background: var(--red);
-    color: #fffaf2;
+    border: 1px solid var(--red-fill);
+    background: var(--red-fill);
+    color: var(--on-red);
     font-family: var(--serif);
     font-size: 15.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-decoration: none;
-    box-shadow: 0 6px 18px rgba(158, 20, 20, 0.22);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     transition: border-color 0.28s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -854,7 +845,7 @@ body {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: #2a2724;
+    background: var(--red-fill-hover);
     transform: scaleX(0);
     transform-origin: right center;
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -863,9 +854,9 @@ body {
 
 .mao-story-cta:hover,
 .mao-story-cta:focus-visible {
-    border-color: #2a2724;
+    border-color: var(--red-fill-hover);
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(42, 39, 36, 0.28);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     outline: none;
 }
 
@@ -946,7 +937,7 @@ body {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--red);
+    background: var(--red-fill);
     transform: scaleX(0);
     transform-origin: right center;
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -957,8 +948,8 @@ body {
 .mao-reset-btn:focus-visible,
 .mao-top-btn:hover,
 .mao-top-btn:focus-visible {
-    border-color: var(--red);
-    color: #fffaf2;
+    border-color: var(--red-fill);
+    color: var(--on-red);
     outline: none;
 }
 

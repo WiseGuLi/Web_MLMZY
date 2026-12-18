@@ -495,8 +495,8 @@
             }
 
             const cx = vw * 0.5;
-            const cy = vh * 0.43;
             const isMobile = vw < 640;
+            const isCompact = vh < 680;
             const cover = this.config.cover;
 
             const padX = isMobile ? 16 : Math.max(36, vw * 0.07);
@@ -504,6 +504,7 @@
             const padBottom = isMobile ? 22 : 38;
             const boxW = Math.max(200, vw - padX * 2);
             const boxH = Math.max(260, vh - padTop - padBottom);
+            const maxTextW = Math.max(160, boxW - 36);
 
             ctx.strokeStyle = 'rgba(158, 20, 20, 0.24)';
             ctx.lineWidth = 1.2;
@@ -513,43 +514,70 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(padX + 7, padTop + 7, boxW - 14, boxH - 14);
 
+            // 按可视高度动态计算文字与启封按钮组的纵向排版，确保提示文字上下留白充足、永不遮挡
+            const starOffset = isCompact ? -76 : (isMobile ? -88 : -104);
+            const lineOffset = isCompact ? -54 : (isMobile ? -64 : -74);
+            const eyebrowOffset = isCompact ? -34 : (isMobile ? -42 : -48);
+            const titleOffset = isCompact ? 2 : (isMobile ? 4 : 6);
+            const mottoOffset = isCompact ? 38 : (isMobile ? 44 : 56);
+            const subtitleOffset = isCompact ? 68 : (isMobile ? 78 : 94);
+            const controlsGap = isCompact ? 22 : (isMobile ? 28 : 36);
+            const controlsH = 104;
+
+            const innerTop = padTop + 16;
+            const innerBottom = vh - padBottom - 16;
+            const availH = Math.max(240, innerBottom - innerTop);
+            const topSpan = Math.abs(starOffset) + 16;
+            const bottomSpan = subtitleOffset + 14 + controlsGap + controlsH;
+            const totalH = topSpan + bottomSpan;
+            const rawCy = innerTop + Math.max(topSpan, (availH - totalH) * 0.46 + topSpan);
+            const maxCy = innerBottom - bottomSpan;
+            const cy = Math.max(innerTop + topSpan, Math.min(rawCy, maxCy));
+
+            if (this.igniteLayer) {
+                const controlsTop = Math.round(cy + subtitleOffset + 14 + controlsGap);
+                this.igniteLayer.style.setProperty('--pbr-controls-top', `${controlsTop}px`);
+            }
+
             // 五角星徽记
             ctx.fillStyle = 'rgba(158, 20, 20, 0.86)';
             ctx.font = `700 ${isMobile ? 20 : 24}px "Noto Serif SC", "Songti SC", serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('★', cx, cy - (isMobile ? 88 : 104));
+            ctx.fillText('★', cx, cy + starOffset);
 
             // 装饰短线
             ctx.strokeStyle = 'rgba(158, 20, 20, 0.34)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(cx - 56, cy - (isMobile ? 64 : 74));
-            ctx.lineTo(cx + 56, cy - (isMobile ? 64 : 74));
+            ctx.moveTo(cx - 56, cy + lineOffset);
+            ctx.lineTo(cx + 56, cy + lineOffset);
             ctx.stroke();
 
             // 年份眉题（不小于 14px）
             ctx.fillStyle = 'rgba(158, 20, 20, 0.88)';
             ctx.font = '600 14px system-ui, -apple-system, "PingFang SC", sans-serif';
-            ctx.fillText(cover.eyebrow, cx, cy - (isMobile ? 42 : 48));
+            ctx.fillText(cover.eyebrow, cx, cy + eyebrowOffset, maxTextW);
 
             // 主标题
             ctx.fillStyle = 'rgba(29, 25, 22, 0.92)';
-            const titleSize = isMobile ? Math.max(22, Math.min(28, Math.floor(vw * 0.068))) : 44;
+            const titleSize = isMobile
+                ? Math.max(22, Math.min(28, Math.floor(vw * 0.068)))
+                : (isCompact ? 36 : 44);
             ctx.font = `700 ${titleSize}px "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif`;
-            ctx.fillText(cover.title, cx, cy + (isMobile ? 4 : 6));
+            ctx.fillText(cover.title, cx, cy + titleOffset, maxTextW);
 
             // 副题箴言
             if (cover.motto) {
                 ctx.fillStyle = 'rgba(130, 32, 24, 0.82)';
                 ctx.font = `600 ${isMobile ? 15 : 17}px "Noto Serif SC", "Songti SC", serif`;
-                ctx.fillText(cover.motto, cx, cy + (isMobile ? 44 : 56));
+                ctx.fillText(cover.motto, cx, cy + mottoOffset, maxTextW);
             }
 
             // 操作提示（不小于 14px）
-            ctx.fillStyle = 'rgba(92, 72, 52, 0.78)';
+            ctx.fillStyle = 'rgba(92, 72, 52, 0.82)';
             ctx.font = '400 14px system-ui, -apple-system, "PingFang SC", sans-serif';
-            ctx.fillText(isMobile ? cover.subtitleMobile : cover.subtitleDesktop, cx, cy + (isMobile ? 76 : 92));
+            ctx.fillText(isMobile ? cover.subtitleMobile : cover.subtitleDesktop, cx, cy + subtitleOffset, maxTextW);
 
             return c;
         }

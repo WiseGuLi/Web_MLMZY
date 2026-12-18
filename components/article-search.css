@@ -1,12 +1,5 @@
 /* 文章搜索页 */
 :root {
-    --paper: #faf9f5;
-    --ink: #1d1b19;
-    --muted: #68625b;
-    --red: #9e1414;
-    --red-dark: #7c0d0d;
-    --line: #e2ddd2;
-    --card: #fffefb;
     --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
     --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
@@ -92,7 +85,7 @@ body {
     left: 15px;
     width: 18px;
     height: 18px;
-    color: #8a8278;
+    color: var(--muted);
     transform: translateY(-50%);
     pointer-events: none;
 }
@@ -111,13 +104,13 @@ body {
 }
 
 .article-search-input::placeholder {
-    color: #9a9082;
+    color: var(--muted);
 }
 
 .article-search-input:focus {
-    outline: 2px solid rgba(158, 20, 20, 0.28);
+    outline: 2px solid var(--red-soft);
     outline-offset: 2px;
-    border-color: rgba(158, 20, 20, 0.45);
+    border-color: var(--red);
 }
 
 .article-search-input::-webkit-search-cancel-button {
@@ -137,7 +130,7 @@ body {
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #8a8278;
+    color: var(--muted);
     font-family: var(--sans);
     font-size: 21px;
     line-height: 1;
@@ -147,7 +140,7 @@ body {
 
 .article-search-clear:hover,
 .article-search-clear:focus-visible {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--surface-hover);
     color: var(--red);
     outline: none;
 }
@@ -168,7 +161,7 @@ body {
     padding: 14px 16px;
     border: 1px solid var(--line);
     border-radius: 5px;
-    background: rgba(255, 254, 251, 0.72);
+    background: var(--card);
 }
 
 .article-search-tags[hidden] {
@@ -194,10 +187,10 @@ body {
     align-items: center;
     gap: 5px;
     padding: 4px 10px;
-    border: 1px solid #ded7ca;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: #fffefb;
-    color: #5c554c;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
     font-family: var(--sans);
     font-size: 14px;
     line-height: 1.5;
@@ -207,15 +200,16 @@ body {
 
 .article-search-tag:hover,
 .article-search-tag:focus-visible {
-    border-color: rgba(158, 20, 20, 0.4);
+    border-color: var(--red);
+    background: var(--surface-hover);
     color: var(--red);
     outline: none;
 }
 
 .article-search-tag.is-active {
-    border-color: var(--red);
-    background: var(--red);
-    color: #fffaf2;
+    border-color: var(--red-fill);
+    background: var(--red-fill);
+    color: var(--on-red);
 }
 
 .article-search-tag-count {

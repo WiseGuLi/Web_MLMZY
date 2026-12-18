@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>网站数据 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
@@ -101,7 +101,7 @@
 
         .stats-meta {
             margin-top: 10px;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.7;
         }
@@ -131,7 +131,7 @@
         }
 
         .stats-status--error {
-            color: #8a3a31;
+            color: var(--red);
         }
 
         .stats-retry {
@@ -147,7 +147,7 @@
         }
 
         .stats-retry:hover {
-            border-color: rgba(158, 20, 20, 0.45);
+            border-color: var(--red);
         }
 
         .stats-dashboard[hidden] {
@@ -211,7 +211,7 @@
 
         .stat-note {
             margin-top: 6px;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.6;
         }
@@ -241,7 +241,7 @@
 
         .stats-panel-note {
             flex-shrink: 0;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             line-height: 1.6;
             font-variant-numeric: tabular-nums;
@@ -268,12 +268,12 @@
         }
 
         .trend-grid-line {
-            stroke: #ece6dc;
+            stroke: var(--line);
             stroke-width: 1;
         }
 
         .trend-axis-text {
-            fill: #8a8278;
+            fill: var(--muted);
             font-size: 14px;
         }
 
@@ -290,7 +290,7 @@
         }
 
         .trend-guide {
-            stroke: rgba(158, 20, 20, 0.45);
+            stroke: var(--red);
             stroke-width: 1;
             stroke-dasharray: 3 4;
             opacity: 0;
@@ -432,7 +432,7 @@
             margin-top: 6px;
             overflow: hidden;
             border-radius: 3px;
-            background: #f0ebe2;
+            background: var(--paper-deep);
         }
 
         .rank-fill {
@@ -642,9 +642,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=4" />
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612181705" />
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
 
@@ -760,7 +760,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -772,7 +772,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1307,6 +1307,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

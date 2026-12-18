@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>美术图片 · 革命文艺 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
@@ -82,7 +82,7 @@
             margin: 24px 0 30px;
             padding: 4px;
             border-radius: 40px;
-            background: #eae5db;
+            background: var(--paper-deep);
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
             user-select: none;
         }
@@ -98,7 +98,7 @@
             z-index: 2;
             flex: 1 1 0;
             padding: 10px 0;
-            color: #666;
+            color: var(--muted);
             font-size: 15px;
             font-weight: 500;
             line-height: 1.4;
@@ -163,7 +163,7 @@
         }
 
         .art-status--error {
-            color: #8a3a31;
+            color: var(--red);
         }
 
         .art-sections {
@@ -189,7 +189,7 @@
         }
 
         .art-section-count {
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
         }
 
@@ -215,7 +215,7 @@
             overflow: hidden;
             border: 1px solid var(--line);
             border-radius: 4px;
-            background: #f0ebe2;
+            background: var(--paper-deep);
             color: inherit;
             font: inherit;
             text-align: left;
@@ -224,13 +224,13 @@
         }
 
         .art-card:hover {
-            border-color: rgba(158, 20, 20, 0.75);
+            border-color: var(--red);
             transform: translateY(-1px);
-            box-shadow: inset 0 0 0 1px rgba(158, 20, 20, 0.55), 0 8px 22px rgba(50, 43, 35, 0.08);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
         }
 
         .art-card:focus-visible {
-            outline: 2px solid rgba(158, 20, 20, 0.4);
+            outline: 2px solid var(--red);
             outline-offset: 2px;
         }
 
@@ -239,7 +239,7 @@
             width: 100%;
             aspect-ratio: 4 / 5;
             object-fit: cover;
-            background: #f0ebe2;
+            background: var(--paper-deep);
             opacity: 0;
             transform: translateY(4px);
             transition: opacity 0.3s ease, transform 0.3s ease;
@@ -354,9 +354,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=4" />
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
 
@@ -395,7 +395,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -407,7 +407,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -773,6 +773,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

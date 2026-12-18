@@ -81,7 +81,7 @@ body {
     margin: 26px auto 30px;
     padding: 4px;
     border-radius: 40px;
-    background: #eae5db;
+    background: var(--paper-deep);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
     user-select: none;
 }
@@ -97,7 +97,7 @@ body {
     z-index: 2;
     flex: 1 1 0;
     padding: 10px 4px;
-    color: #666;
+    color: var(--muted);
     font-size: 15px;
     font-weight: 500;
     line-height: 1.4;
@@ -138,7 +138,7 @@ body {
 }
 
 .media-status--error {
-    color: #8a3a31;
+    color: var(--red);
 }
 
 .media-list-card {
@@ -170,7 +170,7 @@ body {
 
 .media-list-count {
     flex-shrink: 0;
-    color: #8a8278;
+    color: var(--muted);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
 }
@@ -201,7 +201,7 @@ body {
 
 .media-item:hover,
 .media-item:focus-visible {
-    background: #faf6ee;
+    background: var(--surface-hover);
     outline: none;
 }
 
@@ -212,9 +212,9 @@ body {
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-    border: 1px solid rgba(158, 20, 20, 0.28);
+    border: 1px solid var(--red);
     border-radius: 50%;
-    background: rgba(158, 20, 20, 0.04);
+    background: var(--red-soft);
     color: var(--red);
     transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
@@ -228,9 +228,9 @@ body {
 
 .media-item:hover .media-play,
 .media-item:focus-visible .media-play {
-    border-color: var(--red);
-    background: var(--red);
-    color: #fffaf2;
+    border-color: var(--red-fill);
+    background: var(--red-fill);
+    color: var(--on-red);
 }
 
 .media-item-body {
@@ -263,7 +263,7 @@ body {
 
 .media-item-arrow {
     flex-shrink: 0;
-    color: #a49a8d;
+    color: var(--muted);
     font-size: 20px;
     line-height: 1;
     transition: color 0.16s ease, transform 0.16s ease;
@@ -296,9 +296,9 @@ body {
     width: 58px;
     height: 58px;
     margin-bottom: 16px;
-    border: 1px solid rgba(158, 20, 20, 0.2);
+    border: 1px solid var(--line);
     border-radius: 50%;
-    background: rgba(158, 20, 20, 0.04);
+    background: var(--red-soft);
     color: var(--red);
 }
 
@@ -418,9 +418,9 @@ body {
 
 .media-modal-close:hover,
 .media-modal-close:focus-visible {
-    border-color: var(--red);
-    background: var(--red);
-    color: #fffaf2;
+    border-color: var(--red-fill);
+    background: var(--red-fill);
+    color: var(--on-red);
     outline: none;
 }
 

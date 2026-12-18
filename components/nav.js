@@ -218,17 +218,14 @@ var navCloseSuppressUntil = 0;
     var THEME_KEY = 'mlmzy-appearance-theme';
     var FONT_KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
-    var BG_KEY = 'mlmzy-appearance-background';
     var CLICK_KEY = 'mlmzy-appearance-click-effect';
     var THEME_TEXT = { light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
-    var BG_TEXT = { cream: '米白背景', white: '纯白背景' };
     var CLICK_TEXT = { off: '关闭', stars: '五角星' };
     var theme = null;
     var font = null;
     var navPosition = null;
-    var background = null;
     var clickEffect = null;
 
     function readValue(key, allowed, fallback) {
@@ -258,9 +255,6 @@ var navCloseSuppressUntil = 0;
         if (navPosition === null) {
             navPosition = readValue(NAV_KEY, ['top', 'bottom'], 'top');
         }
-        if (background === null) {
-            background = readValue(BG_KEY, ['cream', 'white'], 'cream');
-        }
         if (clickEffect === null) {
             clickEffect = readValue(CLICK_KEY, ['off', 'stars'], 'off');
         }
@@ -269,7 +263,6 @@ var navCloseSuppressUntil = 0;
     function getText(type) {
         if (type === 'theme') return THEME_TEXT[theme];
         if (type === 'nav') return NAV_TEXT[navPosition];
-        if (type === 'background') return BG_TEXT[background];
         if (type === 'click') return CLICK_TEXT[clickEffect];
         return FONT_TEXT[font];
     }
@@ -279,7 +272,7 @@ var navCloseSuppressUntil = 0;
 
         var type = button.getAttribute('data-appearance-toggle');
         if (type !== 'theme' && type !== 'font' && type !== 'nav' &&
-            type !== 'background' && type !== 'click') return;
+            type !== 'click') return;
 
         var text = getText(type);
         var displayText = type === 'click' ? '点击效果' : text;
@@ -287,9 +280,7 @@ var navCloseSuppressUntil = 0;
             ? theme
             : (type === 'nav'
                 ? navPosition
-                : (type === 'background'
-                    ? background
-                    : (type === 'click' ? clickEffect : font)));
+                : (type === 'click' ? clickEffect : font));
         button.setAttribute('data-value', value);
 
         if (type === 'click') {
@@ -307,9 +298,13 @@ var navCloseSuppressUntil = 0;
     }
 
     function applyAppearance() {
+        if (window.SiteFont && typeof window.SiteFont.applyTheme === 'function') {
+            window.SiteFont.applyTheme(theme);
+        } else {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
-        document.documentElement.setAttribute('data-bg', background);
         document.documentElement.setAttribute('data-click-effect', clickEffect);
     }
 
@@ -362,9 +357,6 @@ var navCloseSuppressUntil = 0;
             navCloseSuppressUntil = Date.now() + 1200;
             navPosition = navPosition === 'top' ? 'bottom' : 'top';
             saveValue(NAV_KEY, navPosition);
-        } else if (type === 'background') {
-            background = background === 'cream' ? 'white' : 'cream';
-            saveValue(BG_KEY, background);
         } else if (type === 'click') {
             clickEffect = clickEffect === 'stars' ? 'off' : 'stars';
             saveValue(CLICK_KEY, clickEffect);
@@ -381,9 +373,13 @@ var navCloseSuppressUntil = 0;
     window.addEventListener('load', initAppearance);
 
     window.addEventListener('storage', function (event) {
-        if (event.key !== CLICK_KEY) return;
-        clickEffect = event.newValue === 'stars' ? 'stars' : 'off';
-        syncAll();
+        if (event.key === THEME_KEY) {
+            theme = event.newValue === 'dark' ? 'dark' : 'light';
+            syncAll();
+        } else if (event.key === CLICK_KEY) {
+            clickEffect = event.newValue === 'stars' ? 'stars' : 'off';
+            syncAll();
+        }
     });
 
     var navPlaceholder = document.getElementById('nav-placeholder');

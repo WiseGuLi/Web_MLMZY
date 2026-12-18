@@ -10,14 +10,14 @@
     margin: 0 auto 32px;
     padding: 4px;
     border-radius: 999px;
-    background: #eae5db;
+    background: var(--paper-deep);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .resource-tabs a {
     padding: 8px 17px;
     border-radius: 999px;
-    color: #666;
+    color: var(--muted);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
     font-size: 14px;
     font-weight: 500;
@@ -29,13 +29,13 @@
 
 .resource-tabs a:hover,
 .resource-tabs a:focus-visible {
-    color: #9e1414;
+    color: var(--red);
     outline: none;
 }
 
 .resource-tabs a[aria-current="page"] {
-    background: #fffefb;
-    color: #9e1414;
+    background: var(--card);
+    color: var(--red);
     font-weight: 600;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }

@@ -8,20 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="国际共产主义运动历史脉络（1847—1991）：收录61个关键历史事件与21个核心里程碑，支持编年长卷与聚焦画廊双视图检索与深度阅览。" />
     <title>国际共产主义运动 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
         :root {
-            --paper: #faf9f5;
-            --paper-deep: #f1efe9;
-            --card: #fffefb;
-            --ink: #1d1b19;
-            --muted: #68625b;
-            --line: #e2ddd2;
-            --red: #9e1414;
-            --red-dark: #7c0d0d;
-            --red-soft: #f6eaea;
             --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
             --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
             --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -54,7 +45,7 @@
         }
         /* Hero */
         .intl-hero {
-            background: linear-gradient(180deg, #f4f1ea 0%, var(--paper) 100%);
+            background: linear-gradient(180deg, var(--paper-deep) 0%, var(--paper) 100%);
             border-bottom: 1px solid var(--line);
             padding: clamp(2.4rem, 5vw, 3.8rem) 0 clamp(2rem, 4vw, 3rem);
         }
@@ -111,7 +102,7 @@
             position: sticky;
             top: 64px;
             z-index: 40;
-            background: rgba(250, 249, 245, 0.96);
+            background: var(--nav-bg);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--line);
         }
@@ -162,15 +153,16 @@
         }
         .intl-era-pill:hover {
             border-color: var(--red);
+            background: var(--surface-hover);
             color: var(--red);
         }
         .intl-era-pill.is-active {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-era-pill.is-active span {
-            color: rgba(255, 250, 242, 0.85);
+            color: rgba(255, 255, 255, 0.85);
         }
         .intl-controls-row {
             display: flex;
@@ -187,7 +179,7 @@
             width: 100%;
             min-height: 40px;
             padding: 8px 12px;
-            border: 1px solid #cfc7b8;
+            border: 1px solid var(--line);
             border-radius: 2px;
             background: var(--card);
             color: var(--ink);
@@ -196,7 +188,7 @@
         }
         .intl-search-box input:focus,
         .intl-select-box select:focus {
-            outline: 2px solid rgba(158, 20, 20, 0.25);
+            outline: 2px solid var(--red-soft);
             border-color: var(--red);
         }
         .intl-select-box {
@@ -210,7 +202,7 @@
             overflow: hidden;
             min-height: 40px;
             padding: 8px 14px;
-            border: 1px solid #cfc7b8;
+            border: 1px solid var(--line);
             border-radius: 2px;
             background: var(--card);
             color: var(--ink);
@@ -227,7 +219,7 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: var(--red);
+            background: var(--red-fill);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -235,8 +227,8 @@
         }
         .intl-toggle-btn:hover,
         .intl-reset-btn:hover {
-            border-color: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-toggle-btn:hover::before,
         .intl-reset-btn:hover::before,
@@ -246,23 +238,23 @@
         }
         .intl-toggle-btn.is-active,
         .intl-btn-primary {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-toggle-btn.is-active::before,
         .intl-btn-primary::before {
-            background: #2a2724;
+            background: var(--red-fill-hover);
         }
         .intl-toggle-btn.is-active:hover,
         .intl-btn-primary:hover {
-            border-color: #2a2724;
-            color: #fffaf2;
+            border-color: var(--red-fill-hover);
+            color: var(--on-red);
         }
         .intl-view-switch {
             margin-left: auto;
             display: inline-flex;
-            border: 1px solid #cfc7b8;
+            border: 1px solid var(--line);
             border-radius: 2px;
             overflow: hidden;
             background: var(--card);
@@ -279,8 +271,8 @@
             cursor: pointer;
         }
         .intl-view-switch button.is-active {
-            background: var(--ink);
-            color: #fffaf2;
+            background: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-result-bar {
             display: flex;
@@ -412,7 +404,7 @@
         }
         .intl-card p {
             margin: 0;
-            color: #4a433c;
+            color: var(--ink-soft);
             font-size: 15px;
             line-height: 1.8;
         }
@@ -427,7 +419,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            border: 1px solid #cfc7b8;
+            border: 1px solid var(--line);
             background: var(--card);
             color: var(--ink);
             font-size: 26px;
@@ -436,9 +428,9 @@
             transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
         }
         .intl-gallery-nav:hover:not(:disabled) {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-gallery-nav:disabled {
             opacity: 0.35;
@@ -465,7 +457,7 @@
             margin: 0;
             font-size: 16px;
             line-height: 1.9;
-            color: #3f3932;
+            color: var(--ink-soft);
         }
         .intl-gallery-scrubber {
             margin-top: 22px;
@@ -504,9 +496,9 @@
             border-radius: 2px;
         }
         .intl-thumb.is-active {
-            background: var(--red);
-            border-color: var(--red);
-            color: #fffaf2;
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
             font-weight: 600;
         }
         /* Empty & Modal */
@@ -601,7 +593,7 @@
             margin: 0;
             font-size: 16px;
             line-height: 1.9;
-            color: #3a342e;
+            color: var(--ink-soft);
         }
         .intl-modal-footer {
             display: flex;
@@ -616,7 +608,7 @@
             isolation: isolate;
             overflow: hidden;
             padding: 7px 14px;
-            border: 1px solid #cfc7b8;
+            border: 1px solid var(--line);
             background: var(--card);
             color: var(--ink);
             font-family: var(--sans);
@@ -631,15 +623,15 @@
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: var(--red);
+            background: var(--red-fill);
             transform: scaleX(0);
             transform-origin: right center;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
         .intl-modal-step:hover:not(:disabled) {
-            border-color: var(--red);
-            color: #fffaf2;
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
         .intl-modal-step:hover:not(:disabled)::before {
             transform: scaleX(1);
@@ -666,8 +658,8 @@
             .intl-card::before { left: -26px; }
         }
     </style>
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
     <div id="nav-placeholder"></div>

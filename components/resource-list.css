@@ -1,11 +1,5 @@
 /* 资源列表页：网站 / 新闻媒体 / 资料库 */
 :root {
-    --paper: #faf9f5;
-    --ink: #1d1b19;
-    --muted: #68625b;
-    --red: #9e1414;
-    --line: #e2ddd2;
-    --card: #fffefb;
     --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
     --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 }
@@ -72,8 +66,8 @@ body {
     border: 1px solid var(--line);
     border-left: 3px solid var(--red);
     border-radius: 3px;
-    background: rgba(255, 254, 251, 0.72);
-    color: #5f574e;
+    background: var(--card);
+    color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.8;
 }
@@ -86,7 +80,7 @@ body {
 
 .resource-source {
     margin-top: 9px;
-    color: #7c7368;
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.7;
 }
@@ -155,7 +149,7 @@ a.resource-name::after {
 
 a.resource-name:hover,
 a.resource-name:focus-visible {
-    color: #7c0d0d;
+    color: var(--red-dark);
     outline: none;
 }
 
@@ -167,7 +161,7 @@ a.resource-name:focus-visible::after {
 
 .resource-description {
     margin-top: 3px;
-    color: #5f574e;
+    color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.75;
 }
@@ -175,7 +169,7 @@ a.resource-name:focus-visible::after {
 .resource-url {
     display: block;
     margin-top: 4px;
-    color: #8a8278;
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
     overflow-wrap: anywhere;
@@ -193,18 +187,18 @@ a.resource-name:focus-visible::after {
 }
 
 .resource-access.is-ok {
-    background: rgba(31, 122, 61, 0.09);
-    color: #1f7a3d;
+    background: rgba(46, 157, 91, 0.14);
+    color: #2e9d5b;
 }
 
 .resource-access.is-blocked {
-    background: rgba(158, 20, 20, 0.08);
+    background: var(--red-soft);
     color: var(--red);
 }
 
 .resource-access.is-unknown {
-    background: rgba(104, 98, 91, 0.1);
-    color: #7c7368;
+    background: var(--paper-deep);
+    color: var(--muted);
 }
 
 .resource-empty {

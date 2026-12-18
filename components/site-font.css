@@ -1,3 +1,83 @@
+/* =====================================================================
+   全站统一设计令牌（浅色默认 / 深色中性暗灰）
+   后期调整配色只需修改这里的变量，无需逐页改写。
+   ===================================================================== */
+:root {
+    --paper: #faf9f5;
+    --paper-deep: #f1efe9;
+    --card: #fffefb;
+    --surface-hover: #f3f0e8;
+    --ink: #1d1b19;
+    --ink-soft: #302d2a;
+    --muted: #666059;
+    --line: #ddd7cc;
+    --red: #9e1414;
+    --red-dark: #7c0d0d;
+    --red-fill: #9e1414;
+    --red-fill-hover: #1d1b19;
+    --red-soft: rgba(158, 20, 20, 0.08);
+    --on-red: #fffaf2;
+    --quote-bg: #7c0d0d;
+    --quote-bg-hover: #8a1212;
+    --gold: #9a6d28;
+    --nav-bg: rgba(255, 255, 255, 0.88);
+    --nav-border: rgba(0, 0, 0, 0.1);
+    --nav-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    --nav-ink: #1f1f1f;
+    --nav-red: #cc0000;
+    --nav-drawer-bg: #ffffff;
+    --nav-sub-mobile-bg: #f3f0e8;
+    --nav-blue: #1659b5;
+    --nav-blue-hover: #094696;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #121214;
+    --paper-deep: #1a1a1e;
+    --card: #1e1e23;
+    --surface-hover: #28282f;
+    --ink: #f1f1f4;
+    --ink-soft: #d4d4dc;
+    --muted: #a1a1ad;
+    --line: #2f2f37;
+    --red: #e85d5d;
+    --red-dark: #f47a7a;
+    --red-fill: #b32626;
+    --red-fill-hover: #33333c;
+    --red-soft: rgba(232, 93, 93, 0.14);
+    --on-red: #ffffff;
+    --quote-bg: #6b1616;
+    --quote-bg-hover: #7d1c1c;
+    --gold: #d6b166;
+    --nav-bg: rgba(18, 18, 20, 0.88);
+    --nav-border: rgba(255, 255, 255, 0.09);
+    --nav-shadow: 0 2px 14px rgba(0, 0, 0, 0.48);
+    --nav-ink: #e2e2ea;
+    --nav-red: #f05e5e;
+    --nav-drawer-bg: #17171a;
+    --nav-sub-mobile-bg: #1f1f24;
+    --nav-blue: #6fb2f7;
+    --nav-blue-hover: #9bcaf9;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background-color: var(--paper) !important;
+    background-image: none !important;
+    color: var(--ink);
+}
+
+html[data-theme="dark"] ::selection {
+    background: rgba(232, 93, 93, 0.36);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] ::-moz-selection {
+    background: rgba(232, 93, 93, 0.36);
+    color: #ffffff;
+}
+
 /* 默认字体模式：全站统一切换为系统无衬线字体；衬线模式保持各页面原有字体。 */
 html[data-font="sans"] body,
 html[data-font="sans"] body *,
@@ -5,32 +85,6 @@ html[data-font="sans"] body *::before,
 html[data-font="sans"] body *::after {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
         'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif !important;
-}
-
-/* 全站背景：米白（默认）/ 纯白。覆盖各页面原有的渐变和底色。 */
-html[data-bg="cream"] {
-    --paper: #faf9f5;
-}
-
-html[data-bg="white"] {
-    --paper: #ffffff;
-}
-
-html[data-bg="cream"] body,
-html[data-bg="cream"],
-html[data-bg="white"] body,
-html[data-bg="white"] {
-    background-image: none !important;
-}
-
-html[data-bg="cream"] body,
-html[data-bg="cream"] {
-    background-color: #faf9f5 !important;
-}
-
-html[data-bg="white"] body,
-html[data-bg="white"] {
-    background-color: #ffffff !important;
 }
 
 /* 点击效果：单层五角星粒子，不拦截鼠标事件。 */
@@ -108,6 +162,10 @@ html[data-bg="white"] {
     transition: opacity 0.18s ease, transform 0.2s ease;
 }
 
+html[data-theme="dark"] .button-star {
+    background: rgba(232, 93, 93, 0.52);
+}
+
 @media (hover: hover) and (pointer: fine) {
     .has-button-star:hover .button-star,
     .has-button-star:focus-visible .button-star {
@@ -122,11 +180,113 @@ html[data-bg="white"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #click-effect-layer {
-        display: none !important;
-    }
-
+    #click-effect-layer,
     .button-star {
         display: none !important;
     }
+}
+
+/* =====================================================================
+   触屏模式动效禁用：触屏下关闭按钮色块扫过与文字下划线扫过动画
+   ===================================================================== */
+html[data-input="touch"] .button-star {
+    display: none !important;
+}
+
+html[data-input="touch"] .btn::before,
+html[data-input="touch"] .read-btn::before,
+html[data-input="touch"] .mobile-category-list a::before,
+html[data-input="touch"] .library-switch-btn::before,
+html[data-input="touch"] .book-btn::before,
+html[data-input="touch"] .book-btn-primary::before,
+html[data-input="touch"] .mao-story-cta::before,
+html[data-input="touch"] .mao-reset-btn::before,
+html[data-input="touch"] .mao-top-btn::before,
+html[data-input="touch"] .intl-toggle-btn::before,
+html[data-input="touch"] .intl-reset-btn::before,
+html[data-input="touch"] .intl-btn-primary::before,
+html[data-input="touch"] .intl-modal-step::before,
+html[data-input="touch"] .not-found-actions a::before,
+html[data-input="touch"] .card-link::after,
+html[data-input="touch"] .text-link::after,
+html[data-input="touch"] .back-link::after,
+html[data-input="touch"] .article-copy-link::after,
+html[data-input="touch"] .site-map-links a::after,
+html[data-input="touch"] a.resource-name::after,
+html[data-input="touch"] .thinker-item::after {
+    content: none !important;
+    display: none !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+    html:not([data-input="mouse"]) .btn::before,
+    html:not([data-input="mouse"]) .read-btn::before,
+    html:not([data-input="mouse"]) .mobile-category-list a::before,
+    html:not([data-input="mouse"]) .library-switch-btn::before,
+    html:not([data-input="mouse"]) .book-btn::before,
+    html:not([data-input="mouse"]) .book-btn-primary::before,
+    html:not([data-input="mouse"]) .mao-story-cta::before,
+    html:not([data-input="mouse"]) .mao-reset-btn::before,
+    html:not([data-input="mouse"]) .mao-top-btn::before,
+    html:not([data-input="mouse"]) .intl-toggle-btn::before,
+    html:not([data-input="mouse"]) .intl-reset-btn::before,
+    html:not([data-input="mouse"]) .intl-btn-primary::before,
+    html:not([data-input="mouse"]) .intl-modal-step::before,
+    html:not([data-input="mouse"]) .not-found-actions a::before,
+    html:not([data-input="mouse"]) .card-link::after,
+    html:not([data-input="mouse"]) .text-link::after,
+    html:not([data-input="mouse"]) .back-link::after,
+    html:not([data-input="mouse"]) .article-copy-link::after,
+    html:not([data-input="mouse"]) .site-map-links a::after,
+    html:not([data-input="mouse"]) a.resource-name::after,
+    html:not([data-input="mouse"]) .thinker-item::after {
+        content: none !important;
+        display: none !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* =====================================================================
+   深色模式下少量非变量特殊规则（图标反色、SVG混合、表单基础色）
+   ===================================================================== */
+html[data-theme="dark"] .nav-links a img,
+html[data-theme="dark"] .nav-more summary img,
+html[data-theme="dark"] .nav-sub .nav-sub-link img,
+html[data-theme="dark"] .nav-appearance-trigger img,
+html[data-theme="dark"] .download-option-icon {
+    filter: invert(0.9) brightness(1.04);
+}
+
+html[data-theme="dark"] .nav-links a:hover img,
+html[data-theme="dark"] .nav-more summary:hover img,
+html[data-theme="dark"] .nav-sub .nav-sub-link:hover img,
+html[data-theme="dark"] .nav-appearance-trigger:hover img,
+html[data-theme="dark"] .nav-appearance-trigger[aria-expanded="true"] img {
+    filter: invert(52%) sepia(60%) saturate(1800%) hue-rotate(330deg) brightness(106%) contrast(98%);
+}
+
+html[data-theme="dark"] .thinker-avatar {
+    mix-blend-mode: normal !important;
+    filter: brightness(1.22) saturate(0.86);
+}
+
+html[data-theme="dark"] .site-footer {
+    background: #0c0c0e;
+    border-top-color: #7a1c1c;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--paper-deep);
+    color: var(--ink);
+    border-color: var(--line);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: var(--muted);
 }

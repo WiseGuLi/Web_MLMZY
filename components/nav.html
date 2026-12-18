@@ -26,7 +26,7 @@
         top: 0;
         z-index: 1000;
         flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.65);
+        background: var(--nav-bg, rgba(255, 255, 255, 0.72));
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         padding: 0 2rem;
@@ -34,8 +34,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border-bottom: 1px solid var(--nav-border, rgba(0, 0, 0, 0.06));
+        box-shadow: var(--nav-shadow, 0 2px 12px rgba(0, 0, 0, 0.05));
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         -webkit-user-select: none;
         user-select: none;
@@ -47,9 +47,9 @@
         bottom: 0;
         left: 0;
         right: 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.3);
+        border-top: 1px solid var(--nav-border, rgba(0, 0, 0, 0.06));
         border-bottom: 0;
-        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+        box-shadow: var(--nav-shadow, 0 -2px 12px rgba(0, 0, 0, 0.06));
         animation: nav-rise 0.28s ease both;
     }
 
@@ -98,9 +98,10 @@
         font-weight: 700;
         letter-spacing: 0.5px;
         white-space: nowrap;
+        color: var(--ink, #1d1b19);
     }
     .title-text .li {
-        color: #cc0000;
+        color: var(--nav-red, #cc0000);
     }
 
     /* ===== 桌面端：横向导航 ===== */
@@ -120,7 +121,7 @@
         padding: 6px 10px;
         border-radius: 8px;
         text-decoration: none;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-size: 15px;
         font-weight: 500;
         line-height: 1.4;
@@ -129,8 +130,8 @@
     }
 
     .nav-links a:hover {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
     }
 
     .nav-links a:hover img {
@@ -153,8 +154,8 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/革命文艺.svg?v=2612181705') no-repeat center / contain;
         transition: background-color 0.15s;
     }
 
@@ -178,7 +179,7 @@
         gap: 5px;
         padding: 6px 10px;
         border-radius: 8px;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-size: 15px;
         font-weight: 500;
         line-height: 1.4;
@@ -212,8 +213,8 @@
 
     .nav-more summary:hover,
     .nav-more details[open] > summary {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
     }
 
     .nav-more .caret {
@@ -241,8 +242,8 @@
         margin: 0;
         padding: 6px;
         list-style: none;
-        background: #fffefb;
-        border: 1px solid #e2ddd2;
+        background: var(--card, #fffefb);
+        border: 1px solid var(--line, #e2ddd2);
         border-radius: 6px;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
         transform-origin: top right;
@@ -319,7 +320,7 @@
         min-height: 42px;
         padding: 10px 12px;
         border-radius: 4px;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-size: 14px;
         font-weight: 500;
         line-height: 1.4;
@@ -328,7 +329,7 @@
     }
 
     .nav-sub a.nav-sub-link {
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         cursor: pointer;
         text-decoration: none;
         transition: background 0.15s ease, color 0.15s ease;
@@ -336,14 +337,14 @@
 
     .nav-sub a.nav-sub-link:hover,
     .nav-sub a.nav-sub-link:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
     /* 革命文艺与其他顶栏入口保持同一套普通样式 */
     .nav-sub a.nav-art {
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
     }
 
     .nav-sub a.nav-art .nav-art-icon {
@@ -352,26 +353,26 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/革命文艺.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/革命文艺.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/革命文艺.svg?v=2612181705') no-repeat center / contain;
         transition: background-color 0.15s ease;
     }
 
     .nav-sub a.nav-art:hover,
     .nav-sub a.nav-art:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
     .nav-sub a.nav-art:hover .nav-art-icon,
     .nav-sub a.nav-art:focus-visible .nav-art-icon {
-        background-color: #cc0000;
+        background-color: var(--nav-red, #cc0000);
     }
 
     /* 视频入口与革命文艺保持同一套普通样式 */
     .nav-sub a.nav-video {
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
     }
 
     .nav-sub a.nav-video .nav-video-icon {
@@ -380,8 +381,8 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/资源/视频.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/视频.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/资源/视频.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/视频.svg?v=2612181705') no-repeat center / contain;
         transition: background-color 0.15s ease;
     }
 
@@ -397,30 +398,30 @@
     }
 
     .nav-sub a.nav-site .sub-icon {
-        -webkit-mask: url('/icons/顶栏/资源/网站.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/网站.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/资源/网站.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/网站.svg?v=2612181705') no-repeat center / contain;
     }
 
     .nav-sub a.nav-media .sub-icon {
-        -webkit-mask: url('/icons/顶栏/资源/媒体.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/媒体.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/资源/媒体.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/媒体.svg?v=2612181705') no-repeat center / contain;
     }
 
     .nav-sub a.nav-database .sub-icon {
-        -webkit-mask: url('/icons/顶栏/资源/资料库.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/资料库.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/资源/资料库.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/资料库.svg?v=2612181705') no-repeat center / contain;
     }
 
     .nav-sub a.nav-video:hover,
     .nav-sub a.nav-video:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
     .nav-sub a.nav-video:hover .nav-video-icon,
     .nav-sub a.nav-video:focus-visible .nav-video-icon {
-        background-color: #cc0000;
+        background-color: var(--nav-red, #cc0000);
     }
 
     .nav-sub .nav-sub-link img {
@@ -439,27 +440,27 @@
     }
 
     .nav-sub a.nav-install {
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         cursor: pointer;
     }
 
     .nav-sub a.nav-install:hover,
     .nav-sub a.nav-install:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
     .nav-sub .ext {
         margin-left: auto;
-        color: #9a9082;
+        color: var(--muted, #9a9082);
         font-size: 14px;
         font-weight: 600;
         line-height: 1;
     }
 
     .nav-sub a:hover .ext {
-        color: #cc0000;
+        color: var(--nav-red, #cc0000);
     }
 
     /* ===== 尚未开放的功能：灰色、不可点击 ===== */
@@ -518,7 +519,7 @@
         border: 0;
         border-radius: 4px;
         background: transparent;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
         font-size: 14px;
         font-weight: 500;
@@ -531,13 +532,13 @@
 
     .nav-sub .appearance-toggle:hover,
     .nav-sub .appearance-toggle:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
     .nav-sub .appearance-toggle:active {
-        background: rgba(255, 0, 0, 0.1);
+        background: var(--red-soft, rgba(255, 0, 0, 0.1));
     }
 
     /* 颜色模式仍锁定，只显示不可用状态 */
@@ -570,7 +571,7 @@
         margin-left: auto;
         flex-shrink: 0;
         border-radius: 999px;
-        background: #d8d0c4;
+        background: var(--line, #d8d0c4);
         transition: background 0.18s ease;
     }
 
@@ -587,7 +588,7 @@
     }
 
     [data-appearance-toggle="click"][data-value="stars"] .appearance-switch {
-        background: #9e1414;
+        background: var(--red-fill, #9e1414);
     }
 
     [data-appearance-toggle="click"][data-value="stars"] .appearance-switch > span {
@@ -600,7 +601,7 @@
 
     .appearance-hint {
         margin-left: auto;
-        color: #9a9082;
+        color: var(--muted, #9a9082);
         font-size: 14px;
         font-weight: 400;
         line-height: 1.4;
@@ -735,7 +736,7 @@
         height: 2px;
         flex: 0 0 2px;
         border-radius: 2px;
-        background: #222;
+        background: var(--nav-ink, #1f1f1f);
         transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
@@ -748,7 +749,7 @@
         border: 0;
         border-radius: 8px;
         background: transparent;
-        color: #3d3934;
+        color: var(--nav-ink, #1f1f1f);
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transition: background 0.15s ease, color 0.15s ease;
@@ -756,8 +757,8 @@
 
     .nav-quick-btn:hover,
     .nav-quick-btn:focus-visible {
-        background: rgba(255, 0, 0, 0.07);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.07));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
@@ -790,8 +791,8 @@
     }
 
     .nav-appearance-trigger[aria-expanded="true"] {
-        background: rgba(255, 0, 0, 0.07);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.07));
+        color: var(--nav-red, #cc0000);
     }
 
     /* ===== 手机端外观面板 ===== */
@@ -804,10 +805,10 @@
         width: 200px;
         max-width: calc(100vw - 20px);
         padding: 6px;
-        border: 1px solid #e2ddd2;
+        border: 1px solid var(--line, #e2ddd2);
         border-radius: 6px;
-        background: #fffefb;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+        background: var(--card, #fffefb);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
     }
 
     .mobile-appearance-menu[hidden] {
@@ -829,7 +830,7 @@
         border: 0;
         border-radius: 4px;
         background: transparent;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-family: var(--sans);
         font-size: 14px;
         font-weight: 500;
@@ -850,8 +851,8 @@
 
     .mobile-appearance-item:hover,
     .mobile-appearance-item:focus-visible {
-        background: rgba(255, 0, 0, 0.06);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.06));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
@@ -870,7 +871,7 @@
     /* 蓝色主题入口：学习法律、新时代学习 */
     .nav-sub a.nav-xi,
     .nav-sub a.nav-law {
-        color: #1a5fb4;
+        color: var(--nav-blue, #1a5fb4);
     }
 
     .nav-sub a.nav-xi .sub-icon {
@@ -879,8 +880,8 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/更多/新时代.svg?v=2') no-repeat center / contain;
-        mask: url('/icons/顶栏/更多/新时代.svg?v=2') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/更多/新时代.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/更多/新时代.svg?v=2612181705') no-repeat center / contain;
         transition: background-color 0.15s ease;
     }
 
@@ -890,13 +891,13 @@
         display: block;
         flex-shrink: 0;
         background-color: currentColor;
-        -webkit-mask: url('/icons/顶栏/资源/法律.svg?v=1') no-repeat center / contain;
-        mask: url('/icons/顶栏/资源/法律.svg?v=1') no-repeat center / contain;
+        -webkit-mask: url('/icons/顶栏/资源/法律.svg?v=2612181705') no-repeat center / contain;
+        mask: url('/icons/顶栏/资源/法律.svg?v=2612181705') no-repeat center / contain;
         transition: background-color 0.15s ease;
     }
 
     .nav-sub a.nav-xi .ext {
-        color: #1a5fb4;
+        color: var(--nav-blue, #1a5fb4);
         opacity: 0.75;
     }
 
@@ -904,8 +905,8 @@
     .nav-sub a.nav-xi:focus-visible,
     .nav-sub a.nav-law:hover,
     .nav-sub a.nav-law:focus-visible {
-        background: rgba(26, 95, 180, 0.1);
-        color: #0b4f9e;
+        background: rgba(75, 145, 226, 0.14);
+        color: var(--nav-blue-hover, #0b4f9e);
         outline: none;
     }
 
@@ -913,12 +914,12 @@
     .nav-sub a.nav-xi:focus-visible .sub-icon,
     .nav-sub a.nav-law:hover .sub-icon,
     .nav-sub a.nav-law:focus-visible .sub-icon {
-        background-color: #0b4f9e;
+        background-color: var(--nav-blue-hover, #0b4f9e);
     }
 
     .nav-sub a.nav-xi:hover .ext,
     .nav-sub a.nav-xi:focus-visible .ext {
-        color: #0b4f9e;
+        color: var(--nav-blue-hover, #0b4f9e);
         opacity: 1;
     }
 
@@ -948,10 +949,10 @@
         position: relative;
         width: min(520px, 100%);
         padding: 24px;
-        border: 1px solid #e2ddd2;
+        border: 1px solid var(--line, #e2ddd2);
         border-radius: 8px;
-        background: #fffefb;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+        background: var(--card, #fffefb);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
     }
 
@@ -963,7 +964,7 @@
     }
 
     .download-modal-kicker {
-        color: #9e1414;
+        color: var(--red, #9e1414);
         font-size: 14px;
         font-weight: 700;
         letter-spacing: 0.12em;
@@ -972,7 +973,7 @@
 
     .download-modal-title {
         margin-top: 3px;
-        color: #1d1b19;
+        color: var(--ink, #1d1b19);
         font-family: 'Noto Serif SC', 'Songti SC', serif;
         font-size: 1.65rem;
         line-height: 1.4;
@@ -988,7 +989,7 @@
         border: 0;
         border-radius: 50%;
         background: transparent;
-        color: #7c7368;
+        color: var(--muted, #7c7368);
         font-size: 24px;
         line-height: 1;
         cursor: pointer;
@@ -996,14 +997,14 @@
 
     .download-modal-close:hover,
     .download-modal-close:focus-visible {
-        background: rgba(0, 0, 0, 0.06);
-        color: #9e1414;
+        background: var(--surface-hover, rgba(0, 0, 0, 0.06));
+        color: var(--red, #9e1414);
         outline: none;
     }
 
     .download-modal-note {
         margin-top: 10px;
-        color: #68625b;
+        color: var(--muted, #68625b);
         font-size: 14px;
         line-height: 1.75;
     }
@@ -1020,10 +1021,10 @@
         gap: 12px;
         width: 100%;
         padding: 14px;
-        border: 1px solid #e2ddd2;
+        border: 1px solid var(--line, #e2ddd2);
         border-radius: 5px;
-        background: #fffefb;
-        color: #1d1b19;
+        background: var(--paper-deep, #fffefb);
+        color: var(--ink, #1d1b19);
         font-family: inherit;
         text-align: left;
         cursor: pointer;
@@ -1031,8 +1032,8 @@
 
     .download-option:hover,
     .download-option:focus-visible {
-        border-color: rgba(158, 20, 20, 0.45);
-        background: #fffaf5;
+        border-color: var(--red, rgba(158, 20, 20, 0.45));
+        background: var(--surface-hover, #fffaf5);
         outline: none;
     }
 
@@ -1054,7 +1055,7 @@
     .download-option small {
         display: block;
         margin-top: 2px;
-        color: #7c7368;
+        color: var(--muted, #7c7368);
         font-size: 14px;
         line-height: 1.6;
     }
@@ -1119,16 +1120,16 @@
         gap: 8px;
         min-height: 42px;
         padding: 0 16px;
-        border: 1px solid rgba(158, 20, 20, 0.2);
+        border: 1px solid var(--line, rgba(158, 20, 20, 0.2));
         border-radius: 999px;
-        background: rgba(255, 254, 251, 0.95);
-        color: #9e1414;
+        background: var(--card, rgba(255, 254, 251, 0.95));
+        color: var(--red, #9e1414);
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         font-size: 14px;
         font-weight: 600;
         line-height: 1.4;
         cursor: pointer;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -1152,9 +1153,9 @@
 
     @media (hover: hover) and (pointer: fine) {
         .site-back-to-top:hover {
-            background: #9e1414;
-            color: #fffaf2;
-            border-color: #9e1414;
+            background: var(--red-fill, #9e1414);
+            color: var(--on-red, #fffaf2);
+            border-color: var(--red-fill, #9e1414);
         }
     }
 
@@ -1219,7 +1220,7 @@
         width: 22px;
         height: 3px;
         flex: 0 0 3px;
-        background: #222;
+        background: var(--nav-ink, #1f1f1f);
         border-radius: 2px;
         transition: transform 0.25s ease, opacity 0.2s ease;
     }
@@ -1459,8 +1460,8 @@
             align-items: stretch;
             gap: 0;
             padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-            background: #fbfaf7;
-            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            background: var(--nav-drawer-bg, #fbfaf7);
+            border-top: 1px solid var(--line, rgba(0, 0, 0, 0.06));
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -1483,10 +1484,10 @@
             padding: 15px 1.5rem;
             gap: 14px;
             border-radius: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
             font-size: 17px;
             font-weight: 600;
-            color: #222;
+            color: var(--nav-ink, #1f1f1f);
         }
 
         .nav-links > li.nav-nav-entry > a {
@@ -1495,17 +1496,17 @@
 
         .nav-links > li > a:hover,
         .nav-more > details > summary:hover {
-            background: rgba(255, 0, 0, 0.06);
-            color: #cc0000;
+            background: var(--red-soft, rgba(255, 0, 0, 0.06));
+            color: var(--nav-red, #cc0000);
         }
 
         .nav-more details[open] > summary {
-            background: rgba(255, 0, 0, 0.06);
-            color: #222;
+            background: var(--red-soft, rgba(255, 0, 0, 0.06));
+            color: var(--ink, #222);
         }
 
         .nav-more details[open] > summary:hover {
-            color: #cc0000;
+            color: var(--nav-red, #cc0000);
         }
 
         .nav-links > li > a:active,
@@ -1558,7 +1559,7 @@
             min-width: 0;
             margin: 0;
             padding: 0;
-            background: #f4f1ea;
+            background: var(--nav-sub-mobile-bg, #f4f1ea);
             border: 0;
             border-radius: 0;
             box-shadow: none;
@@ -1569,10 +1570,10 @@
             padding: 14px 1.5rem 14px 3.4rem;
             gap: 12px;
             border-radius: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.05));
             font-size: 15px;
             font-weight: 500;
-            color: #222;
+            color: var(--nav-ink, #1f1f1f);
         }
 
         .nav-sub a img {
@@ -1585,17 +1586,17 @@
             padding: 14px 1.5rem 14px 3.4rem;
             gap: 12px;
             border-radius: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.05));
             font-size: 15px;
             font-weight: 500;
-            color: #222;
+            color: var(--nav-ink, #1f1f1f);
         }
 
         .nav-sub .appearance-toggle {
             min-height: 48px;
             padding: 14px 1.5rem 14px 3.4rem;
             border-radius: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.05));
             font-size: 15px;
         }
 
@@ -1606,41 +1607,41 @@
 
         .nav-sub a.nav-xi,
         .nav-sub a.nav-law {
-            color: #1a5fb4;
+            color: var(--nav-blue, #1a5fb4);
         }
 
         .nav-sub a.nav-sub-link:hover,
         .nav-sub a.nav-sub-link:focus-visible {
-            background: rgba(255, 0, 0, 0.06);
-            color: #cc0000;
+            background: var(--red-soft, rgba(255, 0, 0, 0.06));
+            color: var(--nav-red, #cc0000);
         }
 
         .nav-sub a.nav-xi:hover,
         .nav-sub a.nav-xi:active,
         .nav-sub a.nav-law:hover,
         .nav-sub a.nav-law:active {
-            background: rgba(26, 95, 180, 0.1);
-            color: #0b4f9e;
+            background: rgba(75, 145, 226, 0.14);
+            color: var(--nav-blue-hover, #0b4f9e);
         }
 
         .nav-sub a.nav-art {
-            color: #222;
+            color: var(--nav-ink, #1f1f1f);
         }
 
         .nav-sub a.nav-art:hover,
         .nav-sub a.nav-art:active {
-            background: rgba(255, 0, 0, 0.06);
-            color: #cc0000;
+            background: var(--red-soft, rgba(255, 0, 0, 0.06));
+            color: var(--nav-red, #cc0000);
         }
 
         .nav-sub a.nav-video {
-            color: #222;
+            color: var(--nav-ink, #1f1f1f);
         }
 
         .nav-sub a.nav-video:hover,
         .nav-sub a.nav-video:active {
-            background: rgba(255, 0, 0, 0.06);
-            color: #cc0000;
+            background: var(--red-soft, rgba(255, 0, 0, 0.06));
+            color: var(--nav-red, #cc0000);
         }
 
         /* 展开 / 收起 */
@@ -1695,7 +1696,7 @@
         padding: 0 2px;
         border: 0;
         background: transparent;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
         font-size: clamp(12px, 3.6vw, 15px);
         font-weight: 500;
@@ -1708,8 +1709,8 @@
 
     html[data-nav-position="bottom"] .bottom-text-nav a:hover,
     html[data-nav-position="bottom"] .bottom-text-nav a:focus-visible {
-        background: rgba(255, 0, 0, 0.08);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.08));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
@@ -1727,7 +1728,7 @@
 
     html[data-nav-position="bottom"] .bottom-menu-btn:hover,
     html[data-nav-position="bottom"] .bottom-menu-btn:focus-visible {
-        background: rgba(0, 0, 0, 0.05);
+        background: var(--surface-hover, rgba(0, 0, 0, 0.05));
         outline: none;
     }
 
@@ -1751,8 +1752,8 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        background: #fbfaf7;
-        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        background: var(--nav-drawer-bg, #fbfaf7);
+        border-top: 1px solid var(--line, rgba(0, 0, 0, 0.06));
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
         opacity: 0;
         visibility: hidden;
@@ -1806,10 +1807,10 @@
         padding: 15px 1.5rem;
         gap: 14px;
         border-radius: 0;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.06));
         font-size: 17px;
         font-weight: 600;
-        color: #222;
+        color: var(--nav-ink, #1f1f1f);
     }
 
     html[data-nav-position="bottom"] .nav-links > li.nav-nav-entry > a {
@@ -1826,8 +1827,8 @@
     html[data-nav-position="bottom"] .nav-links > li > a:focus-visible,
     html[data-nav-position="bottom"] .nav-more > details > summary:hover,
     html[data-nav-position="bottom"] .nav-more > details > summary:focus-visible {
-        background: rgba(255, 0, 0, 0.06);
-        color: #cc0000;
+        background: var(--red-soft, rgba(255, 0, 0, 0.06));
+        color: var(--nav-red, #cc0000);
         outline: none;
     }
 
@@ -1853,7 +1854,7 @@
         min-width: 0;
         margin: 0;
         padding: 0;
-        background: #f4f1ea;
+        background: var(--nav-sub-mobile-bg, #f4f1ea);
         border: 0;
         border-radius: 0;
         box-shadow: none;
@@ -1866,7 +1867,7 @@
         padding: 14px 1.5rem 14px 3.4rem;
         gap: 12px;
         border-radius: 0;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.05));
         font-size: 15px;
         font-weight: 500;
     }
@@ -1898,7 +1899,7 @@
 </style>
 
 <header class="top-bar">
-    <a href="https://www.mlmzy.org/" class="site-title" title="回到首页">
+    <a href="/" class="site-title" title="回到首页">
         <span class="star">★</span>
         <span class="title-text">
             <span class="li">马列毛主义学习站</span>
@@ -1907,7 +1908,7 @@
 
     <!-- 底栏模式：纯文字快捷导航，点击右侧三横线展开完整导航 -->
     <nav class="bottom-text-nav" id="bottomTextNav" aria-label="底栏快捷导航">
-        <a href="https://www.mlmzy.org/">首页</a>
+        <a href="/">首页</a>
         <a href="/article">文章</a>
         <a href="/library">文库</a>
         <a href="/revolutionary-art/">革命文艺</a>
@@ -1915,7 +1916,7 @@
 
     <div class="nav-quick-appearance" role="group" aria-label="外观">
         <button class="nav-quick-btn nav-appearance-trigger" type="button" aria-label="外观" aria-expanded="false" aria-controls="mobileAppearanceMenu">
-            <img src="/icons/顶栏/外观.svg?v=1" alt="" aria-hidden="true">
+            <img src="/icons/顶栏/外观.svg?v=2612181705" alt="" aria-hidden="true">
         </button>
     </div>
 
@@ -1934,40 +1935,40 @@
 
     <ul class="nav-links">
         <li>
-            <a href="https://www.mlmzy.org/">
-                <img src="/icons/顶栏/首页.svg?v=2" alt="首页图标">
+            <a href="/">
+                <img src="/icons/顶栏/首页.svg?v=2612181705" alt="首页图标">
                 <span class="label">首页</span>
             </a>
         </li>
         <li>
             <a href="/article">
-                <img src="/icons/顶栏/文章.svg?v=2" alt="文章图标">
+                <img src="/icons/顶栏/文章.svg?v=2612181705" alt="文章图标">
                 <span class="label">文章</span>
             </a>
         </li>
         <li>
             <a href="/library">
-                <img src="/icons/顶栏/文库.svg?v=2" alt="文库图标">
+                <img src="/icons/顶栏/文库.svg?v=2612181705" alt="文库图标">
                 <span class="label">文库</span>
             </a>
         </li>
         <li class="nav-more nav-more--icon">
             <details>
                 <summary>
-                    <img src="/icons/顶栏/专题/专题.svg?v=1" alt="专题图标">
+                    <img src="/icons/顶栏/专题/专题.svg?v=2612181705" alt="专题图标">
                     <span class="label">专题</span>
                     <span class="caret" aria-hidden="true"></span>
                 </summary>
                 <ul class="nav-sub">
                     <li>
                         <a class="nav-sub-link" href="/topics/international/">
-                            <img src="/icons/顶栏/专题/国际共运.svg?v=1" alt="国际共产主义运动图标">
+                            <img src="/icons/顶栏/专题/国际共运.svg?v=2612181705" alt="国际共产主义运动图标">
                             <span class="label">国际共产主义运动</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="/topics/mao-50/">
-                            <img src="/icons/顶栏/专题/纪念毛泽东.svg?v=1" alt="纪念毛泽东逝世50周年图标">
+                            <img src="/icons/顶栏/专题/纪念毛泽东.svg?v=2612181728" alt="纪念毛泽东逝世50周年图标">
                             <span class="label">纪念毛泽东逝世50周年</span>
                         </a>
                     </li>
@@ -1983,7 +1984,7 @@
         <li class="nav-more nav-more--icon">
             <details>
                 <summary>
-                    <img src="/icons/顶栏/资源/资源.svg?v=1" alt="资源图标">
+                    <img src="/icons/顶栏/资源/资源.svg?v=2612181705" alt="资源图标">
                     <span class="label">资源</span>
                     <span class="caret" aria-hidden="true"></span>
                 </summary>
@@ -2024,20 +2025,20 @@
         <li class="nav-more nav-more--icon">
             <details>
                 <summary>
-                    <img src="/icons/顶栏/教程/教程.svg?v=2" alt="教程图标">
+                    <img src="/icons/顶栏/教程/教程.svg?v=2612181705" alt="教程图标">
                     <span class="label">教程</span>
                     <span class="caret" aria-hidden="true"></span>
                 </summary>
                 <ul class="nav-sub">
                     <li>
                         <a class="nav-sub-link" href="/tutorial/from-zero/">
-                            <img src="/icons/顶栏/教程/从0学习.svg?v=3" alt="理论教程图标">
+                            <img src="/icons/顶栏/教程/从0学习.svg?v=2612181705" alt="理论教程图标">
                             <span class="label">理论：从“0”学习马列毛主义</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link nav-disabled" href="/tutorial/practice/" aria-disabled="true" title="功能暂未开放">
-                            <img src="/icons/顶栏/教程/实践.svg?v=2" alt="实践教程图标">
+                            <img src="/icons/顶栏/教程/实践.svg?v=2612181705" alt="实践教程图标">
                             <span class="label">实践：将马列毛主义与实践结合</span>
                         </a>
                     </li>
@@ -2046,20 +2047,20 @@
         </li>
         <li class="nav-nav-entry">
             <a href="/navigation/">
-                <img src="/icons/顶栏/导航检索.svg?v=1" alt="导航检索图标">
+                <img src="/icons/顶栏/导航检索.svg?v=2612181705" alt="导航检索图标">
                 <span class="label">导航检索</span>
             </a>
         </li>
         <li class="nav-more nav-more--icon nav-appearance">
             <details>
                 <summary>
-                    <img src="/icons/顶栏/外观.svg?v=1" alt="外观图标">
+                    <img src="/icons/顶栏/外观.svg?v=2612181705" alt="外观图标">
                     <span class="label">外观</span>
                     <span class="caret" aria-hidden="true"></span>
                 </summary>
                 <ul class="nav-sub nav-appearance-menu">
                     <li>
-                        <button class="appearance-toggle" type="button" data-appearance-toggle="theme" data-value="light" disabled aria-disabled="true" title="颜色模式暂未开放">
+                        <button class="appearance-toggle" type="button" data-appearance-toggle="theme" data-value="light">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <g class="appearance-theme-sun">
                                     <circle cx="12" cy="12" r="5.2"></circle>
@@ -2069,8 +2070,8 @@
                                     <path d="M20.6 14.6A8.9 8.9 0 0 1 9.4 3.4a8.9 8.9 0 1 0 11.2 11.2Z"></path>
                                 </g>
                             </svg>
-                            <span class="appearance-label" data-appearance-label>颜色模式</span>
-                            <span class="appearance-hint" aria-hidden="true">暂未开放</span>
+                            <span class="appearance-label" data-appearance-label>亮色模式</span>
+                            <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
                     <li>
@@ -2089,16 +2090,6 @@
                                 </g>
                             </svg>
                             <span class="appearance-label" data-appearance-label>衬线字体</span>
-                            <span class="appearance-hint" aria-hidden="true">单击切换</span>
-                        </button>
-                    </li>
-                    <li>
-                        <button class="appearance-toggle" type="button" data-appearance-toggle="background" data-value="cream">
-                            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="8.5"></circle>
-                                <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"></path>
-                            </svg>
-                            <span class="appearance-label" data-appearance-label>米白背景</span>
                             <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
@@ -2134,37 +2125,37 @@
                 <ul class="nav-sub">
                     <li>
                         <a class="nav-sub-link" href="/announcement/">
-                            <img src="/icons/顶栏/更多/公告.svg?v=1" alt="公告图标">
+                            <img src="/icons/顶栏/更多/公告.svg?v=2612181705" alt="公告图标">
                             <span class="label">公告</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="#" data-download-menu>
-                            <img src="/icons/顶栏/下载/下载.svg?v=2" alt="下载图标">
+                            <img src="/icons/顶栏/下载/下载.svg?v=2612181705" alt="下载图标">
                             <span class="label">下载</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="/contribute">
-                            <img src="/icons/顶栏/更多/投稿.svg?v=1" alt="投稿图标">
+                            <img src="/icons/顶栏/更多/投稿.svg?v=2612181705" alt="投稿图标">
                             <span class="label">投稿</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="/about">
-                            <img src="/icons/顶栏/更多/关于.svg?v=1" alt="关于本站图标">
+                            <img src="/icons/顶栏/更多/关于.svg?v=2612181705" alt="关于本站图标">
                             <span class="label">关于本站</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="/investment">
-                            <img src="/icons/顶栏/更多/投入.svg?v=1" alt="网站投入图标">
+                            <img src="/icons/顶栏/更多/投入.svg?v=2612181705" alt="网站投入图标">
                             <span class="label">网站投入</span>
                         </a>
                     </li>
                     <li>
                         <a class="nav-sub-link" href="/stats/">
-                            <img src="/icons/顶栏/更多/数据.svg?v=2" alt="网站数据图标">
+                            <img src="/icons/顶栏/更多/数据.svg?v=2612181705" alt="网站数据图标">
                             <span class="label">网站数据</span>
                         </a>
                     </li>
@@ -2181,7 +2172,7 @@
     </ul>
 
     <div class="mobile-appearance-menu" id="mobileAppearanceMenu" role="group" aria-label="外观设置" hidden>
-        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="theme" data-value="light" disabled aria-disabled="true" title="颜色模式暂未开放">
+        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="theme" data-value="light">
             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <g class="appearance-theme-sun">
                     <circle cx="12" cy="12" r="5.2"></circle>
@@ -2191,8 +2182,8 @@
                     <path d="M20.6 14.6A8.9 8.9 0 0 1 9.4 3.4a8.9 8.9 0 1 0 11.2 11.2Z"></path>
                 </g>
             </svg>
-            <span class="appearance-label" data-appearance-label>颜色模式</span>
-            <span class="appearance-hint" aria-hidden="true">暂未开放</span>
+            <span class="appearance-label" data-appearance-label>亮色模式</span>
+            <span class="appearance-hint" aria-hidden="true">单击切换</span>
         </button>
         <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="font" data-value="serif">
             <svg class="appearance-icon appearance-font-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2209,14 +2200,6 @@
                 </g>
             </svg>
             <span class="appearance-label" data-appearance-label>衬线字体</span>
-            <span class="appearance-hint" aria-hidden="true">单击切换</span>
-        </button>
-        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="background" data-value="cream">
-            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5"></circle>
-                <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"></path>
-            </svg>
-            <span class="appearance-label" data-appearance-label>米白背景</span>
             <span class="appearance-hint" aria-hidden="true">单击切换</span>
         </button>
         <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="nav" data-value="top">
@@ -2251,14 +2234,14 @@
         <p class="download-modal-note">你可以把本站安装到桌面，或下载安卓版安装包。</p>
         <div class="download-options">
             <button class="download-option" type="button" data-install-app>
-                <img class="download-option-icon" src="/icons/顶栏/下载/电脑.svg?v=2" alt="" aria-hidden="true">
+                <img class="download-option-icon" src="/icons/顶栏/下载/电脑.svg?v=2612181705" alt="" aria-hidden="true">
                 <span>
                     <strong>安装到桌面</strong>
                     <small>像普通应用一样从桌面打开本站</small>
                 </span>
             </button>
             <button class="download-option" type="button" data-download-android>
-                <img class="download-option-icon" src="/icons/顶栏/下载/手机.svg?v=2" alt="" aria-hidden="true">
+                <img class="download-option-icon" src="/icons/顶栏/下载/手机.svg?v=2612181705" alt="" aria-hidden="true">
                 <span>
                     <strong>下载安卓版</strong>
                     <small>安卓安装包整理中，暂未提供下载</small>

@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>公告 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=2" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
@@ -110,7 +110,7 @@
         }
 
         .notice-section-count {
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             white-space: nowrap;
         }
@@ -129,7 +129,7 @@
             display: inline-block;
             padding: 2px 8px;
             border-radius: 2px;
-            background: rgba(158, 20, 20, 0.08);
+            background: var(--red-soft);
             color: var(--red);
             font-size: 14px;
             font-weight: 600;
@@ -138,14 +138,14 @@
 
         .notice-latest-date {
             margin-left: 9px;
-            color: #8a8278;
+            color: var(--muted);
             font-size: 14px;
             font-variant-numeric: tabular-nums;
         }
 
         .notice-latest-content {
             margin-top: 12px;
-            color: #3d3934;
+            color: var(--ink-soft);
             font-family: var(--serif);
             font-size: 17px;
             line-height: 2;
@@ -194,7 +194,7 @@
 
         .notice-item-content {
             margin-top: 6px;
-            color: #47423b;
+            color: var(--ink-soft);
             font-size: 16px;
             line-height: 1.95;
             white-space: pre-line;
@@ -229,9 +229,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=4" />
-    <script src="/components/site-font.js?v=22"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=22" />
+    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -270,12 +270,12 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=82')
+        fetch('/components/nav.html?v=2612181705')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=11')
+        fetch('/components/footer.html?v=2612181705')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -450,6 +450,6 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=51"></script>
+    <script src="/components/nav.js?v=2612181705"></script>
 </body>
 </html>

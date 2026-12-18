@@ -481,6 +481,9 @@
             breaks: true,
             typographer: false
         });
+        if (window.markdownItCjkFriendly) {
+            markdownRenderer.use(window.markdownItCjkFriendly);
+        }
         markdownRenderer.use(window.texmath, {
             engine: window.katex,
             delimiters: ['dollars', 'brackets'],
