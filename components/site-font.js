@@ -5,7 +5,10 @@
     var THEME_KEY = 'mlmzy-appearance-theme';
     var KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
-    var DEFAULT_THEME = 'light';
+    var DEFAULT_THEME = 'system';
+    var darkSchemeQuery = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
     var DEFAULT_FONT = 'serif';
     var DEFAULT_NAV_POSITION = 'top';
     var LOADING_MASKS = [
@@ -46,33 +49,63 @@
 
 
 
+    function normalizeThemePref(value) {
+        return value === 'dark' || value === 'light' || value === 'system' ? value : DEFAULT_THEME;
+    }
+
     function readTheme() {
         try {
-            var value = window.localStorage.getItem(THEME_KEY);
-            return value === 'dark' || value === 'light' ? value : DEFAULT_THEME;
+            return normalizeThemePref(window.localStorage.getItem(THEME_KEY));
         } catch (error) {
             return DEFAULT_THEME;
         }
     }
 
-    function syncThemeColor(theme) {
+    function resolveTheme(pref) {
+        var mode = normalizeThemePref(pref);
+        if (mode === 'dark' || mode === 'light') return mode;
+        return darkSchemeQuery && darkSchemeQuery.matches ? 'dark' : 'light';
+    }
+
+    function syncThemeColor(resolved) {
         var meta = document.querySelector('meta[name="theme-color"]');
         if (!meta) return;
-        if (theme === 'dark') {
+        if (resolved === 'dark') {
             if (!meta.hasAttribute('data-light-color')) {
                 meta.setAttribute('data-light-color', meta.getAttribute('content') || '#9e1414');
             }
-            meta.setAttribute('content', '#171614');
+            meta.setAttribute('content', '#121214');
         } else if (meta.hasAttribute('data-light-color')) {
             meta.setAttribute('content', meta.getAttribute('data-light-color'));
         }
     }
 
     function applyTheme(value) {
-        var theme = value === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-        syncThemeColor(theme);
-        return theme;
+        var pref = normalizeThemePref(value);
+        var resolved = resolveTheme(pref);
+        var root = document.documentElement;
+        root.setAttribute('data-theme-pref', pref);
+        root.setAttribute('data-theme', resolved);
+        if (resolved === 'dark') {
+            root.style.backgroundColor = '#121214';
+            root.style.colorScheme = 'dark';
+        } else {
+            root.style.backgroundColor = '';
+            root.style.colorScheme = 'light';
+        }
+        syncThemeColor(resolved);
+        return pref;
+    }
+
+    if (darkSchemeQuery) {
+        var onSchemeChange = function () {
+            if (readTheme() === 'system') applyTheme('system');
+        };
+        if (typeof darkSchemeQuery.addEventListener === 'function') {
+            darkSchemeQuery.addEventListener('change', onSchemeChange);
+        } else if (typeof darkSchemeQuery.addListener === 'function') {
+            darkSchemeQuery.addListener(onSchemeChange);
+        }
     }
 
     /* 触屏/键鼠输入模式混合判定：先用媒体查询初始化，再随 pointerType 动态切换。 */
@@ -210,7 +243,7 @@
 
     window.addEventListener('storage', function (event) {
         if (event.key === THEME_KEY) {
-            applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
+            applyTheme(normalizeThemePref(event.newValue));
         } else if (event.key === KEY) {
             applyFont(event.newValue === 'sans' ? 'sans' : 'serif');
         } else if (event.key === NAV_KEY) {
@@ -224,6 +257,7 @@
         key: KEY,
         navKey: NAV_KEY,
         readTheme: readTheme,
+        resolveTheme: resolveTheme,
         applyTheme: applyTheme,
         read: readFont,
         apply: applyFont,

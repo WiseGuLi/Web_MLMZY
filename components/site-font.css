@@ -20,12 +20,12 @@
     --quote-bg: #7c0d0d;
     --quote-bg-hover: #8a1212;
     --gold: #9a6d28;
-    --nav-bg: rgba(255, 255, 255, 0.88);
+    --nav-bg: rgba(255, 255, 255, 0.65);
     --nav-border: rgba(0, 0, 0, 0.1);
     --nav-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
     --nav-ink: #1f1f1f;
     --nav-red: #cc0000;
-    --nav-drawer-bg: #fbfaf7;
+    --nav-drawer-bg: #faf9f5;
     --nav-sub-mobile-bg: #f4f1ea;
     --nav-blue: #1659b5;
     --nav-blue-hover: #094696;

@@ -219,7 +219,7 @@ var navCloseSuppressUntil = 0;
     var FONT_KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
     var CLICK_KEY = 'mlmzy-appearance-click-effect';
-    var THEME_TEXT = { light: '亮色模式', dark: '暗色模式' };
+    var THEME_TEXT = { system: '跟随系统', light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
     var CLICK_TEXT = { off: '关闭', stars: '五角星' };
@@ -247,7 +247,7 @@ var navCloseSuppressUntil = 0;
 
     function ensureState() {
         if (theme === null) {
-            theme = readValue(THEME_KEY, ['light', 'dark'], 'light');
+            theme = readValue(THEME_KEY, ['system', 'light', 'dark'], 'system');
         }
         if (font === null) {
             font = readValue(FONT_KEY, ['serif', 'sans'], 'serif');
@@ -301,7 +301,11 @@ var navCloseSuppressUntil = 0;
         if (window.SiteFont && typeof window.SiteFont.applyTheme === 'function') {
             window.SiteFont.applyTheme(theme);
         } else {
-            document.documentElement.setAttribute('data-theme', theme);
+            var resolved = theme === 'system'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : theme;
+            document.documentElement.setAttribute('data-theme-pref', theme);
+            document.documentElement.setAttribute('data-theme', resolved);
         }
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
@@ -347,7 +351,7 @@ var navCloseSuppressUntil = 0;
         ensureState();
         var type = trigger.getAttribute('data-appearance-toggle');
         if (type === 'theme') {
-            theme = theme === 'light' ? 'dark' : 'light';
+            theme = theme === 'system' ? 'light' : (theme === 'light' ? 'dark' : 'system');
             saveValue(THEME_KEY, theme);
         } else if (type === 'font') {
             navCloseSuppressUntil = Date.now() + 1200;
@@ -374,7 +378,7 @@ var navCloseSuppressUntil = 0;
 
     window.addEventListener('storage', function (event) {
         if (event.key === THEME_KEY) {
-            theme = event.newValue === 'dark' ? 'dark' : 'light';
+            theme = readValue(THEME_KEY, ['system', 'light', 'dark'], 'system');
             syncAll();
         } else if (event.key === CLICK_KEY) {
             clickEffect = event.newValue === 'stars' ? 'stars' : 'off';

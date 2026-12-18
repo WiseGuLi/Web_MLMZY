@@ -983,10 +983,6 @@ body {
         padding: 26px 1.15rem 64px;
     }
 
-    .pbr-ignite-controls {
-        margin-top: clamp(190px, 28vh, 240px);
-    }
-
     .pbr-ignite-btn {
         padding: 12px 26px;
         font-size: 15px;

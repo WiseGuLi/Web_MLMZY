@@ -73,7 +73,47 @@ export async function onRequest(context) {
     }
 
     const contentType = response.headers.get('Content-Type') || '';
+    const isSharedComponent =
+        url.pathname === '/components/site-font.css' ||
+        url.pathname === '/components/site-font.js' ||
+        url.pathname === '/components/nav.html' ||
+        url.pathname === '/components/nav.js';
+
     if (contentType.includes('text/html')) {
+        const headers = new Headers(response.headers);
+        headers.set('Cache-Control', 'no-cache');
+        headers.delete('Content-Length');
+        const htmlResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers
+        });
+
+        if (typeof HTMLRewriter === 'function' && !url.pathname.startsWith('/components/')) {
+            const antiFlashSnippet =
+                '<meta name="color-scheme" content="light dark">' +
+                '<script>(function(){try{' +
+                'var t=localStorage.getItem("mlmzy-appearance-theme")||"system";' +
+                'var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
+                'var r=document.documentElement;' +
+                'r.setAttribute("data-theme-pref",t);' +
+                'r.setAttribute("data-theme",d?"dark":"light");' +
+                'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";}' +
+                '}catch(e){}})();</script>';
+
+            return new HTMLRewriter()
+                .on('head', {
+                    element(el) {
+                        el.prepend(antiFlashSnippet, { html: true });
+                    }
+                })
+                .transform(htmlResponse);
+        }
+
+        return htmlResponse;
+    }
+
+    if (isSharedComponent) {
         const headers = new Headers(response.headers);
         headers.set('Cache-Control', 'no-cache');
         return new Response(response.body, {
