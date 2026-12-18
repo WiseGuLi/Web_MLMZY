@@ -130,6 +130,11 @@
         setInputMode('touch');
     }, { passive: true, capture: true });
 
+    try {
+        window.localStorage.removeItem('mlmzy-appearance-background');
+    } catch (error) {}
+    document.documentElement.removeAttribute('data-bg');
+
     applyTheme(readTheme());
     applyFont(readFont());
     applyNavPosition(readNavPosition());
@@ -165,11 +170,31 @@
         syncLoadingNodes(false);
         if (typeof window.MutationObserver !== 'function') return;
 
-        var observer = new window.MutationObserver(function () {
-            syncLoadingNodes(true);
+        var loadingTimer = 0;
+        var observer = new window.MutationObserver(function (mutations) {
+            var relevant = false;
+            for (var i = 0; i < mutations.length; i++) {
+                var m = mutations[i];
+                if (m.type === 'attributes') {
+                    var t = m.target;
+                    if (t && t.classList && t.classList.contains('is-loading')) {
+                        relevant = true;
+                        break;
+                    }
+                } else if (m.addedNodes && m.addedNodes.length) {
+                    relevant = true;
+                    break;
+                }
+            }
+            if (!relevant) return;
+            if (loadingTimer) return;
+            loadingTimer = window.requestAnimationFrame(function () {
+                loadingTimer = 0;
+                syncLoadingNodes(true);
+            });
         });
 
-        observer.observe(document.documentElement, {
+        observer.observe(document.body || document.documentElement, {
             childList: true,
             subtree: true,
             attributes: true,
@@ -257,6 +282,8 @@
     }
 
     function addStar(element) {
+        if (element.dataset.buttonStarChecked === '1') return;
+        element.dataset.buttonStarChecked = '1';
         if (!isBorderedButton(element)) return;
         element.classList.add(STAR_CLASS);
         element.style.setProperty('--button-star-size', starSizeFor(element) + 'px');
@@ -271,28 +298,39 @@
 
     function scan(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var candidates = scope.querySelectorAll('main button, main a, main [role="button"], main summary.book-btn');
+        var candidates = scope.querySelectorAll('main button:not([data-button-star-checked]), main a:not([data-button-star-checked]), main [role="button"]:not([data-button-star-checked]), main summary.book-btn:not([data-button-star-checked])');
         for (var i = 0; i < candidates.length; i++) addStar(candidates[i]);
     }
 
     function scheduleScan() {
-        window.cancelAnimationFrame(scanFrame);
+        if (scanFrame) return;
         scanFrame = window.requestAnimationFrame(function () {
+            scanFrame = 0;
             scan(document);
         });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', scheduleScan);
-    } else {
+    function initStarObserver() {
         scheduleScan();
-    }
-
-    if (typeof window.MutationObserver === 'function') {
-        new window.MutationObserver(scheduleScan).observe(document.documentElement, {
+        var mainEl = document.querySelector('main');
+        if (!mainEl || typeof window.MutationObserver !== 'function') return;
+        new window.MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+                if (mutations[i].addedNodes && mutations[i].addedNodes.length) {
+                    scheduleScan();
+                    return;
+                }
+            }
+        }).observe(mainEl, {
             childList: true,
             subtree: true
         });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStarObserver);
+    } else {
+        initStarObserver();
     }
 
     window.addEventListener('resize', refreshStarSizes);

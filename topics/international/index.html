@@ -658,8 +658,8 @@
             .intl-card::before { left: -26px; }
         }
     </style>
-    <script src="/components/site-font.js?v=2612181705"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612182152"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612182152" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -793,12 +793,12 @@
                     })
                     .catch(function () {});
             }
-            loadFragment('/components/nav.html', 'nav-placeholder', function () {
+            loadFragment('/components/nav.html?v=2612182152', 'nav-placeholder', function () {
                 var s = document.createElement('script');
-                s.src = '/components/nav.js';
+                s.src = '/components/nav.js?v=2612181705';
                 document.body.appendChild(s);
             });
-            loadFragment('/components/footer.html', 'footer-placeholder');
+            loadFragment('/components/footer.html?v=2612181705', 'footer-placeholder');
         })();
     </script>
     <script>

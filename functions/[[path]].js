@@ -71,5 +71,17 @@ export async function onRequest(context) {
     if (response.status === 404) {
         return notFoundResponse(context, url);
     }
+
+    const contentType = response.headers.get('Content-Type') || '';
+    if (contentType.includes('text/html')) {
+        const headers = new Headers(response.headers);
+        headers.set('Cache-Control', 'no-cache');
+        return new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers
+        });
+    }
+
     return response;
 }
