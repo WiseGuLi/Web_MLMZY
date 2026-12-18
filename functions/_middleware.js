@@ -1,11 +1,31 @@
 // Cloudflare Pages Global Middleware:
 // Runs on EVERY route (including /library/*, /article/*, and all static pages).
-// 1. Injects dark-mode anti-flash CSS + script at byte 1 of <head>.
-// 2. Unifies cache-busting version (?v=SHARED_VER) across all /components/* assets
-//    including nav.html and footer.html fetched via JS.
-// 3. Sets Cache-Control: no-cache on HTML and /components/* so browsers always stay in sync.
+// 1. Injects full dark-mode tokens + anti-flash CSS + @view-transition + preload at byte 1 of <head>.
+// 2. Unifies cache-busting version (?v=SHARED_VER) across all /components/* assets.
+// 3. Gives versioned /components/* immutable long-term browser caching (0ms repeat loads),
+//    while HTML stays no-cache so version bumps propagate immediately.
+// 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
+//    never lose the top bar or footer.
 
-const SHARED_VER = '101';
+const SHARED_VER = '102';
+
+const DARK_TOKENS_CSS =
+    '@view-transition{navigation:auto}' +
+    'html[data-theme="dark"]{' +
+    'color-scheme:dark;' +
+    '--paper:#121214;--paper-deep:#1a1a1e;--card:#1e1e23;--surface-hover:#28282f;' +
+    '--ink:#f1f1f4;--ink-soft:#d4d4dc;--muted:#a1a1ad;--line:#2f2f37;' +
+    '--red:#e85d5d;--red-dark:#f47a7a;--red-fill:#b32626;--red-fill-hover:#33333c;' +
+    '--red-soft:rgba(232,93,93,0.14);--on-red:#ffffff;' +
+    '--quote-bg:#6b1616;--quote-bg-hover:#7d1c1c;--gold:#d6b166;' +
+    '--nav-bg:rgba(18,18,20,0.88);--nav-border:rgba(255,255,255,0.09);' +
+    '--nav-shadow:0 2px 14px rgba(0,0,0,0.48);--nav-ink:#e2e2ea;--nav-red:#f05e5e;' +
+    '--nav-drawer-bg:#17171a;--nav-sub-mobile-bg:#1f1f24;' +
+    '--nav-blue:#6fb2f7;--nav-blue-hover:#9bcaf9' +
+    '}' +
+    'html[data-theme="dark"],html[data-theme="dark"] body{' +
+    'background-color:#121214!important;background-image:none!important;color:#f1f1f4!important' +
+    '}';
 
 export async function onRequest(context) {
     const response = await context.next();
@@ -13,10 +33,13 @@ export async function onRequest(context) {
     const contentType = response.headers.get('Content-Type') || '';
     const isComponent = url.pathname.startsWith('/components/');
 
-    // Ensure all shared components use revalidation cache headers
     if (isComponent) {
         const headers = new Headers(response.headers);
-        headers.set('Cache-Control', 'no-cache');
+        if (url.searchParams.has('v')) {
+            headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+            headers.set('Cache-Control', 'no-cache');
+        }
         return new Response(response.body, {
             status: response.status,
             statusText: response.statusText,
@@ -39,11 +62,11 @@ export async function onRequest(context) {
         if (typeof HTMLRewriter === 'function') {
             const antiFlashSnippet =
                 '<meta name="color-scheme" content="light dark">' +
-                '<style id="anti-flash-dark">' +
-                '@view-transition{navigation:auto}' +
-                'html[data-theme="dark"],html[data-theme="dark"] body{background:#121214!important;color:#f1f1f4!important;color-scheme:dark!important}' +
-                '</style>' +
+                '<link rel="preload" as="fetch" crossorigin href="/components/nav.html?v=' + SHARED_VER + '">' +
+                '<link rel="preload" as="fetch" crossorigin href="/components/footer.html?v=' + SHARED_VER + '">' +
+                '<style id="anti-flash-dark">' + DARK_TOKENS_CSS + '</style>' +
                 '<script>(function(){try{' +
+                'var V="' + SHARED_VER + '";' +
                 'var t=localStorage.getItem("mlmzy-appearance-theme")||"system";' +
                 'var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
                 'var r=document.documentElement;' +
@@ -51,10 +74,28 @@ export async function onRequest(context) {
                 'r.setAttribute("data-theme",d?"dark":"light");' +
                 'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";}' +
                 'var f=window.fetch;' +
-                'if(f&&!f.__mlmzyVer){var w=function(u,o){' +
+                'if(f&&!f.__mlmzyVer){' +
+                'var P="mlmzy-frag:";' +
+                'try{if(localStorage.getItem("mlmzy-frag-ver")!==V){' +
+                'for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(P)===0)localStorage.removeItem(k);}' +
+                'localStorage.setItem("mlmzy-frag-ver",V);}}catch(e){}' +
+                'var fetchRetry=function(u,o,n){return f.call(window,u,o).then(function(res){' +
+                'if(!res.ok&&n>0)throw new Error(res.status);return res;' +
+                '}).catch(function(err){if(n<=0)throw err;' +
+                'return new Promise(function(ok){setTimeout(ok,(4-n)*450);}).then(function(){return fetchRetry(u,o,n-1);});});};' +
+                'var w=function(u,o){' +
                 'if(typeof u==="string"&&u.indexOf("/components/")===0){' +
-                'u=u.split("?")[0]+"?v=' + SHARED_VER + '";}' +
-                'return f.call(this,u,o);};w.__mlmzyVer=1;window.fetch=w;}' +
+                'var base=u.split("?")[0];var verUrl=base+"?v="+V;' +
+                'if(base==="/components/nav.html"||base==="/components/footer.html"){' +
+                'try{var cached=localStorage.getItem(P+verUrl);if(cached){' +
+                'return Promise.resolve(new Response(cached,{status:200,headers:{"Content-Type":"text/html; charset=utf-8"}}));' +
+                '}}catch(e){}' +
+                'return fetchRetry(verUrl,o,3).then(function(res){' +
+                'if(res.ok){res.clone().text().then(function(txt){if(txt&&txt.length>80){try{localStorage.setItem(P+verUrl,txt);}catch(e){}}});}' +
+                'return res;});}' +
+                'return f.call(this,verUrl,o);}' +
+                'return f.call(this,u,o);};' +
+                'w.__mlmzyVer=1;window.fetch=w;}' +
                 '}catch(e){}})();</script>';
 
             return new HTMLRewriter()
