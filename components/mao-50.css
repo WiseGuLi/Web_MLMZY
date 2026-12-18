@@ -28,6 +28,13 @@ body.pbr-scroll-locked {
     touch-action: none;
 }
 
+html.pbr-scroll-locked .nav-links,
+body.pbr-scroll-locked .nav-links,
+html.pbr-scroll-locked .mobile-appearance-menu,
+body.pbr-scroll-locked .mobile-appearance-menu {
+    touch-action: pan-y;
+}
+
 body {
     min-height: 100vh;
     display: flex;

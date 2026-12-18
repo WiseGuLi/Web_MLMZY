@@ -13,8 +13,8 @@
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <link rel="stylesheet" href="/components/navigation.css?v=2612181705" />
     <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
-    <script src="/components/site-font.js?v=2612181705"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
+    <script src="/components/site-font.js?v=2612182220"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612182220" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -151,7 +151,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=2612181705')
+        fetch('/components/nav.html?v=2612182220')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -167,7 +167,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/navigation.js?v=2612181705"></script>
-    <script src="/components/nav.js?v=2612181705"></script>
+    <script src="/components/navigation.js?v=2612182220"></script>
+    <script src="/components/nav.js?v=2612182220"></script>
 </body>
 </html>

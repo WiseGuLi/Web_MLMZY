@@ -541,8 +541,18 @@
 
         note.textContent = '正在检查 ' + targets.length + ' 个链接…';
 
-        Promise.all(targets.map(function (link) {
-            return fetch(link.href, { method: 'GET', cache: 'no-store', redirect: 'follow' })
+        var cursor = 0;
+        var broken = 0;
+        var concurrency = 3;
+
+        function checkOne(link) {
+            return fetch(link.href, { method: 'HEAD', cache: 'no-store', redirect: 'follow' })
+                .then(function (response) {
+                    if (response.status === 405) {
+                        return fetch(link.href, { method: 'GET', cache: 'no-store', redirect: 'follow' });
+                    }
+                    return response;
+                })
                 .then(function (response) {
                     if (!response.ok) throw new Error('HTTP ' + response.status);
                     link.classList.remove('is-broken');
@@ -550,12 +560,25 @@
                     return true;
                 })
                 .catch(function () {
+                    broken++;
                     link.classList.add('is-broken');
                     link.title = '链接检查失败';
                     return false;
                 });
-        })).then(function (results) {
-            var broken = results.filter(function (ok) { return !ok; }).length;
+        }
+
+        function worker() {
+            if (cursor >= targets.length) return Promise.resolve();
+            var link = targets[cursor++];
+            return checkOne(link).then(worker);
+        }
+
+        var workers = [];
+        for (var i = 0; i < Math.min(concurrency, targets.length); i++) {
+            workers.push(worker());
+        }
+
+        Promise.all(workers).then(function () {
             note.textContent = broken
                 ? '导航检查：' + broken + ' 个链接异常'
                 : '导航链接正常（' + targets.length + ' 个）';
@@ -563,5 +586,13 @@
         });
     }
 
-    checkNavigationLinks();
+    function scheduleLinkCheck() {
+        window.setTimeout(checkNavigationLinks, 300);
+    }
+
+    if (document.readyState === 'complete') {
+        scheduleLinkCheck();
+    } else {
+        window.addEventListener('load', scheduleLinkCheck, { once: true });
+    }
 })();

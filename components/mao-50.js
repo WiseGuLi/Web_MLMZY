@@ -328,13 +328,19 @@
             this._onIgniteClick = () => this.ignite();
             this._onSkipClick = () => this.skip();
             this._onResetClick = () => this.reset();
+            this._isInNavOverlay = (target) => {
+                if (!target || typeof target.closest !== 'function') return false;
+                return Boolean(target.closest('.top-bar, .nav-links, .nav-sub, #mobileAppearanceMenu, .download-modal'));
+            };
             this._onPreventScroll = (e) => {
                 if (this.state.phase === 'locked' || this.state.phase === 'igniting') {
+                    if (this._isInNavOverlay(e.target)) return;
                     e.preventDefault();
                 }
             };
             this._onPreventKeyScroll = (e) => {
                 if (this.state.phase === 'locked' || this.state.phase === 'igniting') {
+                    if (this._isInNavOverlay(e.target)) return;
                     const keys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' ', 'Home', 'End'];
                     if (keys.includes(e.key) || keys.includes(e.code)) {
                         e.preventDefault();

@@ -90,8 +90,10 @@ export async function onRequest(context) {
         });
 
         if (typeof HTMLRewriter === 'function' && !url.pathname.startsWith('/components/')) {
+            const SHARED_VER = '2612182220';
             const antiFlashSnippet =
                 '<meta name="color-scheme" content="light dark">' +
+                '<style id="anti-flash-dark">html[data-theme="dark"],html[data-theme="dark"] body{background:#121214!important;color:#f1f1f4!important;color-scheme:dark!important}</style>' +
                 '<script>(function(){try{' +
                 'var t=localStorage.getItem("mlmzy-appearance-theme")||"system";' +
                 'var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
@@ -105,6 +107,21 @@ export async function onRequest(context) {
                 .on('head', {
                     element(el) {
                         el.prepend(antiFlashSnippet, { html: true });
+                    }
+                })
+                .on('link[href^="/components/site-font.css"]', {
+                    element(el) {
+                        el.setAttribute('href', `/components/site-font.css?v=${SHARED_VER}`);
+                    }
+                })
+                .on('script[src^="/components/site-font.js"]', {
+                    element(el) {
+                        el.setAttribute('src', `/components/site-font.js?v=${SHARED_VER}`);
+                    }
+                })
+                .on('script[src^="/components/nav.js"]', {
+                    element(el) {
+                        el.setAttribute('src', `/components/nav.js?v=${SHARED_VER}`);
                     }
                 })
                 .transform(htmlResponse);
