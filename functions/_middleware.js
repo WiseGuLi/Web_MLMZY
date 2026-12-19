@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '102';
+const SHARED_VER = '106';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +
@@ -25,7 +25,8 @@ const DARK_TOKENS_CSS =
     '}' +
     'html[data-theme="dark"],html[data-theme="dark"] body{' +
     'background-color:#121214!important;background-image:none!important;color:#f1f1f4!important' +
-    '}';
+    '}' +
+    'html[data-theme="dark"]::view-transition{background-color:#121214}';
 
 export async function onRequest(context) {
     const response = await context.next();
@@ -72,7 +73,8 @@ export async function onRequest(context) {
                 'var r=document.documentElement;' +
                 'r.setAttribute("data-theme-pref",t);' +
                 'r.setAttribute("data-theme",d?"dark":"light");' +
-                'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";}' +
+                'r.setAttribute("data-motion","on");try{localStorage.setItem("mlmzy-appearance-motion","on");}catch(e){}' +
+                'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";var m=document.querySelector("meta[name=color-scheme]");if(m)m.setAttribute("content","dark");}' +
                 'var f=window.fetch;' +
                 'if(f&&!f.__mlmzyVer){' +
                 'var P="mlmzy-frag:";' +

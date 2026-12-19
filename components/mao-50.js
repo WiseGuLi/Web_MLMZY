@@ -1319,8 +1319,7 @@
     window.ParchmentBurnReveal = ParchmentBurnReveal;
 
     function initMao50Page() {
-        const prefersReducedMotion =
-            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const motionOff = document.documentElement.getAttribute('data-motion') === 'off';
         const hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
 
         window.parchmentBurnInstance = new ParchmentBurnReveal({
@@ -1332,7 +1331,7 @@
             contourRoughness: 1.0,
             igniteSpeed: 540,
             maxBurnSpeed: 420,
-            startSkipped: prefersReducedMotion || hasHash,
+            startSkipped: motionOff || hasHash,
             cover: {
                 eyebrow: '1976 — 2026 · 纪念专题',
                 title: '纪念毛泽东逝世50周年',
@@ -1345,7 +1344,8 @@
         const topBtn = document.getElementById('mao-top-btn');
         if (topBtn) {
             topBtn.addEventListener('click', function () {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                var off = document.documentElement.getAttribute('data-motion') === 'off';
+                window.scrollTo({ top: 0, behavior: off ? 'auto' : 'smooth' });
             });
         }
     }

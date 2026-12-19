@@ -1530,7 +1530,7 @@
 
     <script>
         (function () {
-            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var reduce = document.documentElement.getAttribute('data-motion') === 'off';
             if (reduce) return;
             var targets = document.querySelectorAll('.hero-main, .thinkers, .section, .closing');
             var quote = document.querySelector('.hero-quote');
@@ -1818,7 +1818,7 @@
             var quotes = [];
             var currentQuote = null;
             var flipping = false;
-            var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            var reducedMotion = { get matches() { return document.documentElement.getAttribute('data-motion') === 'off'; } };
             var flipTimer = 0;
             var doneTimer = 0;
             var fitFrame = 0;

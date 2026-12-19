@@ -177,7 +177,9 @@ var navCloseSuppressUntil = 0;
 (function () {
     'use strict';
 
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function isMotionOff() {
+        return document.documentElement.getAttribute('data-motion') === 'off';
+    }
 
     function updateBackToTop() {
         var button = document.querySelector('.site-back-to-top');
@@ -193,7 +195,7 @@ var navCloseSuppressUntil = 0;
 
         window.scrollTo({
             top: 0,
-            behavior: reducedMotion.matches ? 'auto' : 'smooth'
+            behavior: isMotionOff() ? 'auto' : 'smooth'
         });
     });
 
@@ -219,14 +221,17 @@ var navCloseSuppressUntil = 0;
     var FONT_KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
     var CLICK_KEY = 'mlmzy-appearance-click-effect';
+    var MOTION_KEY = 'mlmzy-appearance-motion';
     var THEME_TEXT = { system: '跟随系统', light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
     var CLICK_TEXT = { off: '关闭', stars: '五角星' };
+    var MOTION_TEXT = { on: '开启', off: '关闭' };
     var theme = null;
     var font = null;
     var navPosition = null;
     var clickEffect = null;
+    var motion = null;
 
     function readValue(key, allowed, fallback) {
         try {
@@ -258,12 +263,15 @@ var navCloseSuppressUntil = 0;
         if (clickEffect === null) {
             clickEffect = readValue(CLICK_KEY, ['off', 'stars'], 'off');
         }
+        motion = 'on';
+        saveValue(MOTION_KEY, 'on');
     }
 
     function getText(type) {
         if (type === 'theme') return THEME_TEXT[theme];
         if (type === 'nav') return NAV_TEXT[navPosition];
         if (type === 'click') return CLICK_TEXT[clickEffect];
+        if (type === 'motion') return MOTION_TEXT[motion];
         return FONT_TEXT[font];
     }
 
@@ -272,19 +280,21 @@ var navCloseSuppressUntil = 0;
 
         var type = button.getAttribute('data-appearance-toggle');
         if (type !== 'theme' && type !== 'font' && type !== 'nav' &&
-            type !== 'click') return;
+            type !== 'click' && type !== 'motion') return;
 
         var text = getText(type);
-        var displayText = type === 'click' ? '点击效果' : text;
+        var displayText = type === 'click' ? '点击效果' : (type === 'motion' ? '动画效果' : text);
         var value = type === 'theme'
             ? theme
             : (type === 'nav'
                 ? navPosition
-                : (type === 'click' ? clickEffect : font));
+                : (type === 'click' ? clickEffect : (type === 'motion' ? motion : font)));
         button.setAttribute('data-value', value);
 
         if (type === 'click') {
             button.setAttribute('aria-checked', clickEffect === 'stars' ? 'true' : 'false');
+        } else if (type === 'motion') {
+            button.setAttribute('aria-checked', motion === 'on' ? 'true' : 'false');
         }
 
         var label = button.querySelector('[data-appearance-label]');
@@ -292,7 +302,9 @@ var navCloseSuppressUntil = 0;
 
         var hint = type === 'click'
             ? '点击效果，当前' + text + '，点击切换'
-            : text + '，单击切换';
+            : (type === 'motion'
+                ? '动画效果，当前' + text + '，点击切换'
+                : text + '，单击切换');
         button.setAttribute('aria-label', hint);
         button.setAttribute('title', hint);
     }
@@ -310,6 +322,11 @@ var navCloseSuppressUntil = 0;
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
         document.documentElement.setAttribute('data-click-effect', clickEffect);
+        if (window.SiteFont && typeof window.SiteFont.applyMotion === 'function') {
+            window.SiteFont.applyMotion(motion);
+        } else {
+            document.documentElement.setAttribute('data-motion', motion);
+        }
     }
 
     function syncAll() {
@@ -364,6 +381,8 @@ var navCloseSuppressUntil = 0;
         } else if (type === 'click') {
             clickEffect = clickEffect === 'stars' ? 'off' : 'stars';
             saveValue(CLICK_KEY, clickEffect);
+        } else if (type === 'motion') {
+            return;
         } else {
             return;
         }
@@ -382,6 +401,9 @@ var navCloseSuppressUntil = 0;
             syncAll();
         } else if (event.key === CLICK_KEY) {
             clickEffect = event.newValue === 'stars' ? 'stars' : 'off';
+            syncAll();
+        } else if (event.key === MOTION_KEY) {
+            motion = 'on';
             syncAll();
         }
     });
@@ -556,7 +578,10 @@ var navCloseSuppressUntil = 0;
     var KEY = 'mlmzy-appearance-click-effect';
     var MAX_STARS = 60;
     var layer = null;
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function isMotionOff() {
+        return document.documentElement.getAttribute('data-motion') === 'off';
+    }
 
     function enabled() {
         try {
@@ -576,7 +601,7 @@ var navCloseSuppressUntil = 0;
     }
 
     function spawn(x, y) {
-        if (!enabled() || (reducedMotion && reducedMotion.matches)) return;
+        if (!enabled() || isMotionOff()) return;
 
         var host = getLayer();
         var colors = ['#ffd86b', '#ffb020', '#ff6b5a', '#fff3b0'];
@@ -649,8 +674,6 @@ var navCloseSuppressUntil = 0;
 (function () {
     'use strict';
 
-    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-
     function animateDetails(details) {
         var sub = details.querySelector(':scope > .nav-sub');
         if (!sub) return;
@@ -662,7 +685,7 @@ var navCloseSuppressUntil = 0;
         }
         details.navAnimations = [];
 
-        if (!details.open || (reducedMotion && reducedMotion.matches)) return;
+        if (!details.open || document.documentElement.getAttribute('data-motion') === 'off') return;
         if (typeof sub.animate !== 'function') {
             details.classList.remove('nav-anim-ready');
             return;

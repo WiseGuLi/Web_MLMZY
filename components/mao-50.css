@@ -350,8 +350,8 @@ body {
     height: 1.5px;
     background: var(--red);
     transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.2s ease;
+    transform-origin: right center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mao-toc a:hover,
@@ -363,6 +363,7 @@ body {
 .mao-toc a:hover::after,
 .mao-toc a:focus-visible::after {
     transform: scaleX(1);
+    transform-origin: left center;
 }
 
 /* ===== 卷首铭文（伟人赞语） ===== */

@@ -13,9 +13,12 @@
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <script>
         (function () {
-            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var motionOff = false;
+            try {
+                motionOff = window.localStorage.getItem('mlmzy-appearance-motion') === 'off';
+            } catch (e) {}
             var hasHash = Boolean(window.location.hash && window.location.hash.length > 1);
-            if (!reduce && !hasHash) {
+            if (!motionOff && !hasHash) {
                 document.documentElement.classList.add('pbr-pending');
             }
         })();

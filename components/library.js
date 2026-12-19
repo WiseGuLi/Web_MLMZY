@@ -776,7 +776,7 @@
                     menu.style.opacity = '0';
                     void menu.offsetWidth;
 
-                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    if (document.documentElement.getAttribute('data-motion') === 'off') {
                         menu.style.opacity = '1';
                         return;
                     }

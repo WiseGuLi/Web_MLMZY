@@ -72,6 +72,10 @@ html[data-theme="dark"] body {
     color: var(--ink);
 }
 
+html[data-theme="dark"]::view-transition {
+    background-color: #121214;
+}
+
 html[data-theme="dark"] ::selection {
     background: rgba(232, 93, 93, 0.36);
     color: #ffffff;
@@ -183,11 +187,35 @@ html[data-theme="dark"] .button-star {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #click-effect-layer,
-    .button-star {
-        display: none !important;
-    }
+/* =====================================================================
+   全站动画开关（外观菜单控制，不再依赖系统 prefers-reduced-motion）
+   ===================================================================== */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+html[data-motion="off"]::view-transition-old(root),
+html[data-motion="off"]::view-transition-new(root) {
+    animation: none !important;
+}
+
+html[data-motion="off"] #click-effect-layer,
+html[data-motion="off"] .button-star {
+    display: none !important;
+}
+
+html[data-motion="off"] .site-nav,
+html[data-motion="off"] .nav-backdrop,
+html[data-motion="off"] .music-player,
+html[data-motion="off"] .intl-modal-backdrop,
+html[data-motion="off"] .media-modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 /* =====================================================================
@@ -217,7 +245,11 @@ html[data-input="touch"] .back-link::after,
 html[data-input="touch"] .article-copy-link::after,
 html[data-input="touch"] .site-map-links a::after,
 html[data-input="touch"] a.resource-name::after,
-html[data-input="touch"] .thinker-item::after {
+html[data-input="touch"] .thinker-item::after,
+html[data-input="touch"] .mao-toc a::after,
+html[data-input="touch"] .article-search-back::after,
+html[data-input="touch"] .media-back::after,
+html[data-input="touch"] .art-back::after {
     content: none !important;
     display: none !important;
     transform: none !important;
@@ -245,12 +277,65 @@ html[data-input="touch"] .thinker-item::after {
     html:not([data-input="mouse"]) .article-copy-link::after,
     html:not([data-input="mouse"]) .site-map-links a::after,
     html:not([data-input="mouse"]) a.resource-name::after,
-    html:not([data-input="mouse"]) .thinker-item::after {
+    html:not([data-input="mouse"]) .thinker-item::after,
+    html:not([data-input="mouse"]) .mao-toc a::after,
+    html:not([data-input="mouse"]) .article-search-back::after,
+    html:not([data-input="mouse"]) .media-back::after,
+    html:not([data-input="mouse"]) .art-back::after {
         content: none !important;
         display: none !important;
         transform: none !important;
         transition: none !important;
     }
+}
+
+/* =====================================================================
+   全站统一返回图标（自定义SVG箭头）与文字按钮左进右出下划线动画
+   ===================================================================== */
+.back-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
+.article-search-back,
+.media-back,
+.art-back,
+.text-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-bottom: 2px;
+}
+
+.article-search-back::after,
+.media-back::after,
+.art-back::after,
+.text-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.article-search-back:hover::after,
+.article-search-back:focus-visible::after,
+.media-back:hover::after,
+.media-back:focus-visible::after,
+.art-back:hover::after,
+.art-back:focus-visible::after,
+.text-link:hover::after,
+.text-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
 /* =====================================================================

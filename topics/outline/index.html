@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="马列毛主义基本纲要：系统梳理辩证唯物主义、历史唯物主义、剩余价值学说、资本主义基本矛盾、阶级斗争与无产阶级专政六大基本理论板块。" />
+    <title>马列毛主义基本纲要 | 马列毛主义学习站</title>
+    <link rel="manifest" href="/manifest.json?v=103" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
+    <script src="/components/site-font.js?v=103"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=103" />
+    <style>
+        :root {
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.85;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #nav-placeholder,
+        #footer-placeholder {
+            flex-shrink: 0;
+        }
+
+        .outline-page {
+            flex: 1;
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: clamp(38px, 5vw, 64px) 1.5rem 88px;
+        }
+
+        .outline-hero {
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .outline-kicker {
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            line-height: 1.5;
+        }
+
+        .outline-title {
+            margin-top: 8px;
+            font-family: var(--serif);
+            font-size: clamp(2.1rem, 5vw, 3.1rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            line-height: 1.3;
+        }
+
+        .outline-intro {
+            max-width: 780px;
+            margin-top: 14px;
+            color: var(--ink-soft);
+            font-size: 16px;
+            line-height: 1.95;
+        }
+
+        .outline-toc {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .outline-toc a {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .outline-toc a:hover,
+        .outline-toc a:focus-visible {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .outline-toc-num {
+            color: var(--red);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .outline-section {
+            margin-top: 46px;
+            scroll-margin-top: 88px;
+        }
+
+        .outline-section-head {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding-bottom: 11px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .outline-section-index {
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .outline-section-title {
+            font-family: var(--serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            line-height: 1.45;
+        }
+
+        .outline-lead {
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-left: 3px solid var(--red);
+            background: var(--paper-deep);
+            color: var(--ink-soft);
+            font-size: 15.5px;
+            line-height: 1.9;
+        }
+
+        .outline-points {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .outline-card {
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+        }
+
+        .outline-card h3 {
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        .outline-card p {
+            margin-top: 8px;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+            line-height: 1.85;
+        }
+
+        .outline-reading {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .outline-reading strong {
+            color: var(--ink-soft);
+            font-weight: 600;
+        }
+
+        .outline-foot-nav {
+            margin-top: 52px;
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .outline-foot-nav p {
+            color: var(--ink-soft);
+            font-size: 15px;
+        }
+
+        .outline-foot-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .outline-foot-links a {
+            color: var(--red);
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px solid var(--red);
+            padding-bottom: 2px;
+        }
+
+        .outline-foot-links a:hover,
+        .outline-foot-links a:focus-visible {
+            color: var(--red-dark);
+            border-bottom-color: var(--red-dark);
+        }
+
+        @media (max-width: 760px) {
+            .outline-toc {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .outline-points {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .outline-toc {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="outline-page">
+        <header class="outline-hero">
+            <p class="outline-kicker">专题 · 基本理论纲要</p>
+            <h1 class="outline-title">马列毛主义基本纲要</h1>
+            <p class="outline-intro">
+                本页梳理马克思列宁主义、毛泽东思想最核心的六项基本原理，作为阅读经典原著与开展系统学习的理论骨架。
+                先把握世界观与方法论，再理解资本主义经济规律，进而认识阶级斗争与无产阶级革命的根本问题。
+            </p>
+
+            <nav class="outline-toc" aria-label="纲要目录">
+                <a href="#dialectical-materialism"><span class="outline-toc-num">01</span><span>辩证唯物主义</span></a>
+                <a href="#historical-materialism"><span class="outline-toc-num">02</span><span>历史唯物主义</span></a>
+                <a href="#surplus-value"><span class="outline-toc-num">03</span><span>剩余价值学说</span></a>
+                <a href="#capitalist-contradiction"><span class="outline-toc-num">04</span><span>资本主义基本矛盾</span></a>
+                <a href="#class-struggle"><span class="outline-toc-num">05</span><span>阶级斗争</span></a>
+                <a href="#proletarian-dictatorship"><span class="outline-toc-num">06</span><span>无产阶级专政</span></a>
+            </nav>
+        </header>
+
+        <section class="outline-section" id="dialectical-materialism" aria-labelledby="sec1Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">01</span>
+                <h2 class="outline-section-title" id="sec1Title">辩证唯物主义</h2>
+            </div>
+            <p class="outline-lead">
+                辩证唯物主义是无产阶级的科学世界观和方法论：它既坚持世界统一于客观物质，又坚持一切事物都在普遍联系、永恒运动和内部矛盾中不断发展变化。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>物质第一性，意识第二性</h3>
+                    <p>客观世界不以人的意志为转移；意识是高度发展的物质——人脑的机能，是对客观存在的能动反映。认识世界必须从客观实际出发，而不是从主观观念或教条出发。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>对立统一规律是核心</h3>
+                    <p>任何事物内部都包含相互排斥又相互依存的矛盾双方。矛盾的同一性与斗争性推动事物发展，区分主要矛盾和矛盾的主要方面，是分析复杂局势的关键方法。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>量变质变与否定之否定</h3>
+                    <p>事物的发展由量变积累到一定程度引起根本性的质变；新事物在克服旧事物腐朽因素、保留合理因素的辩证否定中前进，呈现出螺旋式上升的曲折过程。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>实践是认识的基础与标准</h3>
+                    <p>人的正确思想只能从社会实践中来。认识沿着“实践—认识—再实践—再认识”的规律循环往复，社会实践是检验真理的唯一客观标准。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>恩格斯《反杜林论》《路德维希·费尔巴哈和德国古典哲学的终结》、列宁《唯物主义和经验批判主义》、毛泽东《实践论》《矛盾论》。</p>
+        </section>
+
+        <section class="outline-section" id="historical-materialism" aria-labelledby="sec2Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">02</span>
+                <h2 class="outline-section-title" id="sec2Title">历史唯物主义</h2>
+            </div>
+            <p class="outline-lead">
+                历史唯物主义把辩证唯物主义贯彻到人类社会历史领域，揭示了社会发展不是英雄人物的主观意志或某种抽象理念的产物，而是受客观物质生产规律支配的自然历史过程。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>社会存在决定社会意识</h3>
+                    <p>物质资料的生产方式是人类社会存在和发展的基础。政治制度、法律、哲学、宗教与艺术等观念形态，归根到底由一定历史阶段的物质生活条件决定，并对社会存在产生反作用。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>生产力与生产关系的矛盾</h3>
+                    <p>生产力是最活跃、最革命的因素。当既有生产关系不再适应生产力发展并成为其桎梏时，就会引发社会革命，推动旧的社会形态向新的社会形态更替。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>经济基础与上层建筑</h3>
+                    <p>占统治地位的生产关系总和构成社会的经济基础；建立在其上的国家政权、法律制度和意识形态构成上层建筑。上层建筑为巩固和发展特定经济基础服务。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>人民群众是历史的创造者</h3>
+                    <p>物质财富和精神财富的真正创造者、社会变革的决定性力量是广大劳动群众。杰出人物只有顺应历史规律、依靠群众，才能发挥推动历史的作用。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>马克思、恩格斯《德意志意识形态》《共产党宣言》、马克思《〈政治经济学批判〉序言》、恩格斯《家庭、私有制和国家的起源》。</p>
+        </section>
+
+        <section class="outline-section" id="surplus-value" aria-labelledby="sec3Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">03</span>
+                <h2 class="outline-section-title" id="sec3Title">剩余价值学说</h2>
+            </div>
+            <p class="outline-lead">
+                剩余价值学说揭开了资本主义生产方式的秘密：在形式上“等价交换”的雇佣劳动背后，资本家正是通过无偿占有工人创造的剩余劳动，实现资本的不断增殖。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>劳动价值论与劳动力商品</h3>
+                    <p>商品的价值由社会必要劳动时间决定。在资本主义条件下，劳动者丧失生产资料，被迫把自己的劳动力作为商品出卖；劳动力商品的特殊之处在于它在使用过程中能创造出大于自身价值的新价值。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>剩余价值的来源</h3>
+                    <p>工人的工作日分为必要劳动时间和剩余劳动时间。前者再生产出劳动力自身的价值（表现为工资），后者创造的超过工资的价值即为剩余价值，被资本家无偿占有。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>绝对与相对剩余价值</h3>
+                    <p>资本既通过延长工作日、提高劳动强度榨取绝对剩余价值，又通过技术革新、缩短必要劳动时间榨取相对剩余价值，使剥削在现代生产条件下愈发隐蔽而高效。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>资本积累与两极分化</h3>
+                    <p>剩余价值不断转化为新资本，扩大生产规模的同时导致资本有机构成提高和相对过剩人口（产业后备军）形成，造成一极是财富的积累，另一极是贫困与不安全的积累。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>马克思《雇佣劳动与资本》《工资、价格和利润》《资本论》（第一卷）。</p>
+        </section>
+
+        <section class="outline-section" id="capitalist-contradiction" aria-labelledby="sec4Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">04</span>
+                <h2 class="outline-section-title" id="sec4Title">资本主义基本矛盾</h2>
+            </div>
+            <p class="outline-lead">
+                资本主义的基本矛盾，是<strong>生产社会化与生产资料资本主义私人占有之间的矛盾</strong>。这一矛盾贯穿资本主义发展始终，无法在资本主义制度内部得到根本消除。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>企业有组织与社会无政府状态</h3>
+                    <p>单个工厂或跨国企业内部高度分工、精密计划，但整个社会的生产却在追逐利润的盲目竞争中处于无政府状态，导致各部门比例失调与资源巨大浪费。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>生产无限扩大与有支付能力需求相对缩小</h3>
+                    <p>资本本能地推动生产规模不断扩张，同时又极力压低劳动者收入以维持利润率，最终造成商品相对过剩、企业倒闭、工人失业的周期性经济危机。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>垄断与帝国主义阶段</h3>
+                    <p>自由竞争必然走向生产集中与垄断。列宁指出，帝国主义是垄断的、寄生的、垂死的资本主义，金融资本统治全球、瓜分市场与原料产地，使资本主义矛盾扩展为世界性危机与战争根源。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>历史过渡性</h3>
+                    <p>高度社会化的大生产本身已经为计划经济和公有制准备了物质前提；只有消灭生产资料私人占有，使生产真正服从全体社会成员的需要，才能从根本上解决这一基本矛盾。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>恩格斯《社会主义从空想到科学的发展》、列宁《帝国主义是资本主义的最高阶段》。</p>
+        </section>
+
+        <section class="outline-section" id="class-struggle" aria-labelledby="sec5Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">05</span>
+                <h2 class="outline-section-title" id="sec5Title">阶级斗争</h2>
+            </div>
+            <p class="outline-lead">
+                自原始社会解体以来，一切阶级社会的历史都是阶级斗争的历史。阶级不是按照收入高低随意划分的标签，而是由人们在特定生产关系中对生产资料的占有地位所决定的社会集团。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>阶级的经济根源</h3>
+                    <p>由于生产资料占有关系的不同，一个集团能够占有另一个集团的劳动。在资本主义社会中，最基本的对立阶级是占有生产资料的资产阶级与靠出卖劳动力为生的无产阶级。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>阶级斗争的三种基本形式</h3>
+                    <p>无产阶级反对资产阶级的斗争表现为经济斗争、政治斗争和理论（思想）斗争。经济斗争只能改善局部处境，只有上升到夺取政权的政治斗争，才能彻底推翻剥削制度。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>无产阶级先锋队与群众路线</h3>
+                    <p>自发的经济反抗不会自动产生科学社会主义意识。需要以马列毛主义武装起来的无产阶级先锋队，深入群众、组织群众，把分散的斗争引向自觉的革命道路。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>阶级斗争推动历史前进</h3>
+                    <p>阶级斗争是阶级社会发展的直接动力。它不仅是资本主义社会的基本现实，而且在社会主义过渡时期依然以复杂形式长期存在。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>马克思、恩格斯《共产党宣言》、列宁《怎么办？》、毛泽东《中国社会各阶级的分析》《湖南农民运动考察报告》。</p>
+        </section>
+
+        <section class="outline-section" id="proletarian-dictatorship" aria-labelledby="sec6Title">
+            <div class="outline-section-head">
+                <span class="outline-section-index">06</span>
+                <h2 class="outline-section-title" id="sec6Title">无产阶级专政</h2>
+            </div>
+            <p class="outline-lead">
+                国家从来不是超阶级的调和机关，而是阶级统治的暴力工具。马克思主义最本质的结论之一，就是阶级斗争必然导致无产阶级专政，而这个专政本身是通向消灭一切阶级和进入无阶级社会的必经过渡。
+            </p>
+            <div class="outline-points">
+                <article class="outline-card">
+                    <h3>打碎旧的国家机器</h3>
+                    <p>巴黎公社的经验表明，工人阶级不能简单地掌握现成的资产阶级国家机器并运用它来达到自己的目的，必须打碎旧的官僚军事机构，建立代表绝大多数劳动人民利益的新型政权。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>对人民民主，对反动派专政</h3>
+                    <p>无产阶级专政实质上是历史上最广泛的劳动人民民主：在广大工农群众内部实行民主集中制，保障人民当家作主；同时镇压被推翻的剥削阶级的反抗与复辟企图，防御外部帝国主义侵略。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>改造经济基础与上层建筑</h3>
+                    <p>无产阶级掌握政权后，通过建立和发展社会主义公有制与计划经济，逐步消灭人剥削人的经济基础，并在政治、文化、教育等领域持续清除旧社会的习惯势力与资产阶级法权影响。</p>
+                </article>
+                <article class="outline-card">
+                    <h3>继续革命与国家的最终消亡</h3>
+                    <p>毛泽东结合国际共运正反两方面历史经验指出，在社会主义历史阶段仍存在复辟资本主义的危险，必须依靠群众不断反对官僚主义与修正主义。只有当阶级差别彻底消灭、生产力高度发展时，国家才会自行消亡，进入共产主义社会。</p>
+                </article>
+            </div>
+            <p class="outline-reading"><strong>延伸原著：</strong>马克思《法兰西内战》《哥达纲领批判》、列宁《国家与革命》《无产阶级革命和叛徒考茨基》、毛泽东《论人民民主专政》《关于正确处理人民内部矛盾的问题》。</p>
+        </section>
+
+        <aside class="outline-foot-nav" aria-label="延伸学习入口">
+            <p>掌握六大基本纲要后，可按阅读路线系统学习经典原著，或在文库中直接查阅文本。</p>
+            <div class="outline-foot-links">
+                <a href="/tutorial/from-zero/">从“0”学习马列毛主义</a>
+                <a href="/library/">马列毛经典文库</a>
+                <a href="/article/">文章专栏</a>
+            </div>
+        </aside>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=103')
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=103')
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
+    </script>
+    <script src="/components/nav.js?v=103"></script>
+</body>
+</html>

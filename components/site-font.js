@@ -5,12 +5,14 @@
     var THEME_KEY = 'mlmzy-appearance-theme';
     var KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
+    var MOTION_KEY = 'mlmzy-appearance-motion';
     var DEFAULT_THEME = 'system';
     var darkSchemeQuery = typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null;
     var DEFAULT_FONT = 'serif';
     var DEFAULT_NAV_POSITION = 'top';
+    var DEFAULT_MOTION = 'on';
     var LOADING_MASKS = [
         '/icons/加载动画/加载1.svg',
         '/icons/加载动画/加载2.svg',
@@ -45,6 +47,20 @@
         var position = value === 'bottom' ? 'bottom' : 'top';
         document.documentElement.setAttribute('data-nav-position', position);
         return position;
+    }
+
+    function readMotion() {
+        try {
+            if (window.localStorage.getItem(MOTION_KEY) === 'off') {
+                window.localStorage.setItem(MOTION_KEY, DEFAULT_MOTION);
+            }
+        } catch (error) {}
+        return DEFAULT_MOTION;
+    }
+
+    function applyMotion() {
+        document.documentElement.setAttribute('data-motion', DEFAULT_MOTION);
+        return DEFAULT_MOTION;
     }
 
 
@@ -171,6 +187,7 @@
     applyTheme(readTheme());
     applyFont(readFont());
     applyNavPosition(readNavPosition());
+    applyMotion(readMotion());
 
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
@@ -248,6 +265,8 @@
             applyFont(event.newValue === 'sans' ? 'sans' : 'serif');
         } else if (event.key === NAV_KEY) {
             applyNavPosition(event.newValue === 'bottom' ? 'bottom' : 'top');
+        } else if (event.key === MOTION_KEY) {
+            applyMotion(event.newValue === 'off' ? 'off' : 'on');
         }
     });
 
@@ -256,6 +275,7 @@
         themeKey: THEME_KEY,
         key: KEY,
         navKey: NAV_KEY,
+        motionKey: MOTION_KEY,
         readTheme: readTheme,
         resolveTheme: resolveTheme,
         applyTheme: applyTheme,
@@ -263,6 +283,11 @@
         apply: applyFont,
         readNavPosition: readNavPosition,
         applyNavPosition: applyNavPosition,
+        readMotion: readMotion,
+        applyMotion: applyMotion,
+        isMotionOff: function () {
+            return document.documentElement.getAttribute('data-motion') === 'off';
+        },
         isTouch: function () {
             return document.documentElement.getAttribute('data-input') === 'touch';
         },
