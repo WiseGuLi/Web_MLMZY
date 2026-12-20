@@ -437,11 +437,13 @@ body {
 }
 
 .navigation-result-main {
+    flex: 1 1 auto;
     min-width: 0;
 }
 
 .navigation-result-title {
     display: inline-block;
+    max-width: 100%;
     color: var(--red);
     font-family: var(--serif);
     font-size: 1.14rem;
@@ -470,7 +472,9 @@ body {
 }
 
 .navigation-result-meta span {
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .navigation-result-desc {
@@ -478,6 +482,7 @@ body {
     color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.7;
+    overflow-wrap: anywhere;
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;

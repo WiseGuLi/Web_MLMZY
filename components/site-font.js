@@ -191,6 +191,10 @@
     } catch (error) {}
     document.documentElement.removeAttribute('data-bg');
 
+    if (typeof navigator !== 'undefined' && navigator.userAgent && navigator.userAgent.indexOf('MLMZYApp/') !== -1) {
+        document.documentElement.setAttribute('data-app', 'android');
+    }
+
     applyTheme(readTheme());
     applyFont(readFont());
     applyNavPosition(readNavPosition());

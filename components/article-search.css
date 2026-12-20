@@ -274,7 +274,9 @@ body {
 }
 
 .article-search-result-meta span {
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .article-search-empty {

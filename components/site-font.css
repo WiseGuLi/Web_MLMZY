@@ -379,3 +379,22 @@ html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
     color: var(--muted);
 }
+
+/* =====================================================================
+   全站防窄屏横向滚动（使用 clip 以保留顶栏 position: sticky）
+   ===================================================================== */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* =====================================================================
+   安卓官方客户端（MLMZYApp）轻量缩放微调
+   仅对安卓 APK WebView 生效，不影响普通浏览器与 Chrome PWA
+   ===================================================================== */
+html[data-app="android"] {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    zoom: 0.94;
+}

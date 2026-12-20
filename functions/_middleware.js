@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '115';
+const SHARED_VER = '116';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +
@@ -54,10 +54,12 @@ export async function onRequest(context) {
         const cookieHeader = context.request.headers.get('Cookie') || '';
         const themeMatch = cookieHeader.match(/(?:^|;\s*)mlmzy_theme=(dark|light)(?:;|$)/);
         const isCookieDark = Boolean(themeMatch && themeMatch[1] === 'dark');
+        const userAgent = context.request.headers.get('User-Agent') || '';
+        const isAndroidApp = userAgent.includes('MLMZYApp/');
 
         const headers = new Headers(response.headers);
         headers.set('Cache-Control', 'private, no-cache');
-        headers.set('Vary', 'Cookie');
+        headers.set('Vary', 'Cookie, User-Agent');
         headers.delete('Content-Length');
 
         const htmlResponse = new Response(response.body, {
@@ -81,6 +83,7 @@ export async function onRequest(context) {
                 'var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
                 'var resolved=d?"dark":"light";' +
                 'var r=document.documentElement;' +
+                'if(navigator.userAgent&&navigator.userAgent.indexOf("MLMZYApp/")!==-1){r.setAttribute("data-app","android");}' +
                 'r.setAttribute("data-theme-pref",t);' +
                 'r.setAttribute("data-theme",resolved);' +
                 'r.setAttribute("data-motion","on");try{localStorage.setItem("mlmzy-appearance-motion","on");}catch(e){}' +
@@ -136,24 +139,31 @@ export async function onRequest(context) {
                     }
                 });
 
-            if (isCookieDark) {
-                rewriter = rewriter
-                    .on('html', {
-                        element(el) {
+            if (isCookieDark || isAndroidApp) {
+                rewriter = rewriter.on('html', {
+                    element(el) {
+                        if (isAndroidApp) {
+                            el.setAttribute('data-app', 'android');
+                        }
+                        if (isCookieDark) {
                             el.setAttribute('data-theme', 'dark');
                             const prevStyle = el.getAttribute('style') || '';
                             el.setAttribute('style', 'background-color:#121214;color-scheme:dark;' + prevStyle);
                         }
-                    })
-                    .on('meta[name="theme-color"]', {
-                        element(el) {
-                            const orig = el.getAttribute('content') || '#9e1414';
-                            if (!el.hasAttribute('data-light-color')) {
-                                el.setAttribute('data-light-color', orig);
-                            }
-                            el.setAttribute('content', '#121214');
+                    }
+                });
+            }
+
+            if (isCookieDark) {
+                rewriter = rewriter.on('meta[name="theme-color"]', {
+                    element(el) {
+                        const orig = el.getAttribute('content') || '#9e1414';
+                        if (!el.hasAttribute('data-light-color')) {
+                            el.setAttribute('data-light-color', orig);
                         }
-                    });
+                        el.setAttribute('content', '#121214');
+                    }
+                });
             }
 
             return rewriter.transform(htmlResponse);
