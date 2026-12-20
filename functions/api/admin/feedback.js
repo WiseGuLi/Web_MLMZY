@@ -53,9 +53,13 @@ function authorize(context) {
 async function purgePublicFeedbackCache(context) {
     try {
         if (typeof caches === 'undefined' || !caches.default) return;
-        const publicUrl = new URL('/api/feedback?v=1', context.request.url);
-        const cacheKey = new Request(publicUrl.toString(), { method: 'GET' });
-        await caches.default.delete(cacheKey);
+        const currentOrigin = new URL(context.request.url).origin;
+        const origins = Array.from(new Set([currentOrigin, 'https://mlmzy.org', 'https://www.mlmzy.org']));
+        await Promise.all(
+            origins.map((origin) =>
+                caches.default.delete(new Request(origin + '/api/feedback?v=1', { method: 'GET' }))
+            )
+        );
     } catch (err) {}
 }
 

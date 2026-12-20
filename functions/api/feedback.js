@@ -48,7 +48,13 @@ export async function onRequestGet(context) {
     if (cache) {
         const cached = await cache.match(cacheKey);
         if (cached) {
-            return cached;
+            return new Response(cached.body, {
+                status: cached.status,
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Cache-Control': 'no-cache'
+                }
+            });
         }
     }
 
@@ -61,18 +67,20 @@ export async function onRequestGet(context) {
             .all();
 
         const items = Array.isArray(result && result.results) ? result.results : [];
-        const response = jsonResponse(
-            { ok: true, items, fetchedAt: Date.now() },
-            200,
-            {
-                'Cache-Control': 'public, max-age=' + CACHE_TTL_SECONDS + ', s-maxage=' + CACHE_TTL_SECONDS
-            }
-        );
+        const payload = { ok: true, items, fetchedAt: Date.now() };
 
         if (cache) {
-            context.waitUntil(cache.put(cacheKey, response.clone()));
+            const edgeResponse = jsonResponse(payload, 200, {
+                'Cache-Control': 'public, max-age=' + CACHE_TTL_SECONDS
+            });
+            context.waitUntil(cache.put(cacheKey, edgeResponse));
         }
-        return response;
+
+        // 浏览器端已通过 localStorage 强制缓存 10 分钟（刷新不清空）；
+        // HTTP 层返回 no-cache，确保管理员审核或清除站点数据后能立刻拉到最新结果
+        return jsonResponse(payload, 200, {
+            'Cache-Control': 'no-cache'
+        });
     } catch (err) {
         return jsonResponse({ ok: false, error: '读取反馈列表失败，请稍后再试。' }, 500, {
             'Cache-Control': 'no-store'
