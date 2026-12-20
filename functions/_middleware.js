@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '107';
+const SHARED_VER = '109';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +
@@ -51,8 +51,13 @@ export async function onRequest(context) {
 
     // Only transform 200 / 404 HTML pages (never 301/302 redirects or API JSON)
     if ((response.status === 200 || response.status === 404) && contentType.includes('text/html')) {
+        const cookieHeader = context.request.headers.get('Cookie') || '';
+        const themeMatch = cookieHeader.match(/(?:^|;\s*)mlmzy_theme=(dark|light)(?:;|$)/);
+        const isCookieDark = Boolean(themeMatch && themeMatch[1] === 'dark');
+
         const headers = new Headers(response.headers);
-        headers.set('Cache-Control', 'no-cache');
+        headers.set('Cache-Control', 'private, no-cache');
+        headers.set('Vary', 'Cookie');
         headers.delete('Content-Length');
 
         const htmlResponse = new Response(response.body, {
@@ -62,20 +67,27 @@ export async function onRequest(context) {
         });
 
         if (typeof HTMLRewriter === 'function') {
+            const extraDarkCss = isCookieDark
+                ? 'html:not([data-theme="light"]),html:not([data-theme="light"]) body{background-color:#121214!important;background-image:none!important;color:#f1f1f4!important}'
+                : '';
             const antiFlashSnippet =
-                '<meta name="color-scheme" content="light dark">' +
+                '<meta name="color-scheme" content="' + (isCookieDark ? 'dark' : 'light dark') + '">' +
                 '<link rel="preload" as="fetch" crossorigin href="/components/nav.html?v=' + SHARED_VER + '">' +
                 '<link rel="preload" as="fetch" crossorigin href="/components/footer.html?v=' + SHARED_VER + '">' +
-                '<style id="anti-flash-dark">' + DARK_TOKENS_CSS + '</style>' +
+                '<style id="anti-flash-dark">' + DARK_TOKENS_CSS + extraDarkCss + '</style>' +
                 '<script>(function(){try{' +
                 'var V="' + SHARED_VER + '";' +
                 'var t=localStorage.getItem("mlmzy-appearance-theme")||"system";' +
                 'var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);' +
+                'var resolved=d?"dark":"light";' +
                 'var r=document.documentElement;' +
                 'r.setAttribute("data-theme-pref",t);' +
-                'r.setAttribute("data-theme",d?"dark":"light");' +
+                'r.setAttribute("data-theme",resolved);' +
                 'r.setAttribute("data-motion","on");try{localStorage.setItem("mlmzy-appearance-motion","on");}catch(e){}' +
-                'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";var m=document.querySelector("meta[name=color-scheme]");if(m)m.setAttribute("content","dark");}' +
+                'try{document.cookie="mlmzy_theme="+resolved+"; path=/; max-age=31536000; SameSite=Lax";}catch(e){}' +
+                'var m=document.querySelector("meta[name=color-scheme]");' +
+                'if(d){r.style.backgroundColor="#121214";r.style.colorScheme="dark";if(m)m.setAttribute("content","dark");}' +
+                'else{r.style.backgroundColor="";r.style.colorScheme="light";if(m)m.setAttribute("content","light");}' +
                 'var f=window.fetch;' +
                 'if(f&&!f.__mlmzyVer){' +
                 'var P="mlmzy-frag:";' +
@@ -101,7 +113,7 @@ export async function onRequest(context) {
                 'w.__mlmzyVer=1;window.fetch=w;}' +
                 '}catch(e){}})();</script>';
 
-            return new HTMLRewriter()
+            let rewriter = new HTMLRewriter()
                 .on('head', {
                     element(el) {
                         el.prepend(antiFlashSnippet, { html: true });
@@ -122,8 +134,29 @@ export async function onRequest(context) {
                             el.setAttribute('src', src.split('?')[0] + '?v=' + SHARED_VER);
                         }
                     }
-                })
-                .transform(htmlResponse);
+                });
+
+            if (isCookieDark) {
+                rewriter = rewriter
+                    .on('html', {
+                        element(el) {
+                            el.setAttribute('data-theme', 'dark');
+                            const prevStyle = el.getAttribute('style') || '';
+                            el.setAttribute('style', 'background-color:#121214;color-scheme:dark;' + prevStyle);
+                        }
+                    })
+                    .on('meta[name="theme-color"]', {
+                        element(el) {
+                            const orig = el.getAttribute('content') || '#9e1414';
+                            if (!el.hasAttribute('data-light-color')) {
+                                el.setAttribute('data-light-color', orig);
+                            }
+                            el.setAttribute('content', '#121214');
+                        }
+                    });
+            }
+
+            return rewriter.transform(htmlResponse);
         }
 
         return htmlResponse;

@@ -96,6 +96,12 @@
         }
     }
 
+    function writeThemeCookie(resolved) {
+        try {
+            document.cookie = 'mlmzy_theme=' + resolved + '; path=/; max-age=31536000; SameSite=Lax';
+        } catch (error) {}
+    }
+
     function applyTheme(value) {
         var pref = normalizeThemePref(value);
         var resolved = resolveTheme(pref);
@@ -109,6 +115,7 @@
             root.style.backgroundColor = '';
             root.style.colorScheme = 'light';
         }
+        writeThemeCookie(resolved);
         syncThemeColor(resolved);
         return pref;
     }

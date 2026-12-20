@@ -1,13 +1,22 @@
 /* 顶栏“更多”下拉：点击外部或页面滚动时关闭。 */
 var navCloseSuppressUntil = 0;
+var closeNavDetailsAnimated = null;
 
 (function () {
     'use strict';
 
+    function closeDetails(details) {
+        if (typeof closeNavDetailsAnimated === 'function') {
+            closeNavDetailsAnimated(details);
+        } else {
+            details.open = false;
+        }
+    }
+
     function closeMore() {
         var openMenus = document.querySelectorAll('.nav-more details[open]');
         for (var i = 0; i < openMenus.length; i++) {
-            openMenus[i].open = false;
+            closeDetails(openMenus[i]);
         }
     }
 
@@ -55,7 +64,7 @@ var navCloseSuppressUntil = 0;
         var openMenus = document.querySelectorAll('.nav-more details[open]');
         for (var i = 0; i < openMenus.length; i++) {
             if (!openMenus[i].contains(event.target)) {
-                openMenus[i].open = false;
+                closeDetails(openMenus[i]);
             }
         }
     });
@@ -318,6 +327,9 @@ var navCloseSuppressUntil = 0;
                 : theme;
             document.documentElement.setAttribute('data-theme-pref', theme);
             document.documentElement.setAttribute('data-theme', resolved);
+            try {
+                document.cookie = 'mlmzy_theme=' + resolved + '; path=/; max-age=31536000; SameSite=Lax';
+            } catch (error) {}
         }
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
@@ -429,13 +441,73 @@ var navCloseSuppressUntil = 0;
         return document.querySelector('.nav-appearance-trigger');
     }
 
-    function closePanel() {
+    function cancelPanelAnim(menu) {
+        if (menu && menu.navPanelAnim) {
+            menu.navPanelAnim.cancel();
+            menu.navPanelAnim = null;
+        }
+    }
+
+    function openPanel() {
         var menu = panel();
         var button = trigger();
         if (!menu) return;
-        menu.hidden = true;
-        menu.classList.remove('is-open');
+        cancelPanelAnim(menu);
+        menu.dataset.navPanelClosing = '';
+        menu.hidden = false;
+        menu.classList.add('is-open');
+        if (button) button.setAttribute('aria-expanded', 'true');
+        if (document.documentElement.getAttribute('data-motion') === 'off' || typeof menu.animate !== 'function') return;
+        var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+        var fromY = isBottom ? 'translateY(6px)' : 'translateY(-6px)';
+        menu.navPanelAnim = menu.animate(
+            [
+                { opacity: 0, transform: fromY + ' scale(0.98)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)' }
+            ],
+            { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+        );
+    }
+
+    function closePanel(immediate) {
+        var menu = panel();
+        var button = trigger();
+        if (!menu) return;
         if (button) button.setAttribute('aria-expanded', 'false');
+        if (menu.hidden || menu.dataset.navPanelClosing === '1') {
+            if (immediate) {
+                cancelPanelAnim(menu);
+                menu.dataset.navPanelClosing = '';
+                menu.hidden = true;
+                menu.classList.remove('is-open');
+            }
+            return;
+        }
+        cancelPanelAnim(menu);
+        if (immediate || document.documentElement.getAttribute('data-motion') === 'off' || typeof menu.animate !== 'function') {
+            menu.dataset.navPanelClosing = '';
+            menu.hidden = true;
+            menu.classList.remove('is-open');
+            return;
+        }
+        menu.dataset.navPanelClosing = '1';
+        var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+        var toY = isBottom ? 'translateY(6px)' : 'translateY(-6px)';
+        var anim = menu.animate(
+            [
+                { opacity: 1, transform: 'translateY(0) scale(1)' },
+                { opacity: 0, transform: toY + ' scale(0.98)' }
+            ],
+            { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+        );
+        menu.navPanelAnim = anim;
+        anim.onfinish = function () {
+            if (menu.navPanelAnim !== anim) return;
+            menu.navPanelAnim = null;
+            menu.dataset.navPanelClosing = '';
+            menu.hidden = true;
+            menu.classList.remove('is-open');
+        };
     }
 
     document.addEventListener('click', function (event) {
@@ -443,10 +515,8 @@ var navCloseSuppressUntil = 0;
         if (button) {
             var menu = panel();
             if (!menu) return;
-            if (menu.hidden) {
-                menu.hidden = false;
-                menu.classList.add('is-open');
-                button.setAttribute('aria-expanded', 'true');
+            if (menu.hidden || menu.dataset.navPanelClosing === '1') {
+                openPanel();
             } else {
                 closePanel();
             }
@@ -670,20 +740,25 @@ var navCloseSuppressUntil = 0;
     }, true);
 })();
 
-/* 下拉展开动画：每个 details 只在真正打开时播放一次，面板和列表项统一由 WAAPI 控制。 */
+/* 下拉展开与折叠动画：每个 details 展开与收起统一由轻量 WAAPI 控制。 */
 (function () {
     'use strict';
 
-    function animateDetails(details) {
-        var sub = details.querySelector(':scope > .nav-sub');
-        if (!sub) return;
-
+    function cancelDetailsAnimations(details) {
         if (details.navAnimations) {
             details.navAnimations.forEach(function (animation) {
                 animation.cancel();
             });
         }
         details.navAnimations = [];
+        details.dataset.navClosing = '';
+    }
+
+    function animateDetails(details) {
+        var sub = details.querySelector(':scope > .nav-sub');
+        if (!sub) return;
+
+        cancelDetailsAnimations(details);
 
         if (!details.open || document.documentElement.getAttribute('data-motion') === 'off') return;
         if (typeof sub.animate !== 'function') {
@@ -723,6 +798,45 @@ var navCloseSuppressUntil = 0;
         });
     }
 
+    function closeDetailsAnimated(details) {
+        if (!details || !details.open) return;
+        var sub = details.querySelector(':scope > .nav-sub');
+        if (!sub || document.documentElement.getAttribute('data-motion') === 'off' || typeof sub.animate !== 'function') {
+            cancelDetailsAnimations(details);
+            details.open = false;
+            return;
+        }
+        if (details.dataset.navClosing === '1') return;
+        cancelDetailsAnimations(details);
+        details.dataset.navClosing = '1';
+
+        var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+        var isStaticSub = window.getComputedStyle(sub).position === 'static';
+        var toTransform = isStaticSub
+            ? 'translateY(-4px)'
+            : ((isBottom ? 'translateY(6px)' : 'translateY(-6px)') + ' scale(0.98)');
+        var anim = sub.animate(
+            [
+                { opacity: 1, transform: 'translateY(0) scale(1)' },
+                { opacity: 0, transform: toTransform }
+            ],
+            {
+                duration: 140,
+                easing: 'cubic-bezier(0.4, 0, 1, 1)',
+                fill: 'forwards'
+            }
+        );
+        details.navAnimations = [anim];
+        anim.onfinish = function () {
+            if (details.dataset.navClosing !== '1') return;
+            details.dataset.navClosing = '';
+            details.open = false;
+            cancelDetailsAnimations(details);
+        };
+    }
+
+    closeNavDetailsAnimated = closeDetailsAnimated;
+
     function bindDropdownAnimations() {
         var menus = document.querySelectorAll('.nav-more details');
         for (var i = 0; i < menus.length; i++) {
@@ -733,6 +847,17 @@ var navCloseSuppressUntil = 0;
             details.addEventListener('toggle', function () {
                 animateDetails(this);
             });
+            var summary = details.querySelector(':scope > summary');
+            if (summary) {
+                summary.addEventListener('click', function (event) {
+                    var parent = this.parentNode;
+                    if (!parent || !parent.open) return;
+                    if (parent.classList.contains('nav-disabled') || this.classList.contains('nav-disabled')) return;
+                    if (document.documentElement.getAttribute('data-motion') === 'off') return;
+                    event.preventDefault();
+                    closeDetailsAnimated(parent);
+                });
+            }
         }
     }
 
