@@ -7,7 +7,8 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '119';
+const SHARED_VER = '120';
+const ANDROID_VIEWPORT_SCALE = '0.95';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +
@@ -154,6 +155,14 @@ export async function onRequest(context) {
                 });
             }
 
+
+            if (isAndroidApp) {
+                rewriter = rewriter.on('meta[name="viewport"]', {
+                    element(el) {
+                        el.setAttribute('content', 'width=device-width, initial-scale=' + ANDROID_VIEWPORT_SCALE + ', minimum-scale=' + ANDROID_VIEWPORT_SCALE);
+                    }
+                });
+            }
 
             if (isCookieDark) {
                 rewriter = rewriter.on('meta[name="theme-color"]', {

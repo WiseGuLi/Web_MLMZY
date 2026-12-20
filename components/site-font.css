@@ -398,3 +398,12 @@ html[data-app="android"] {
     text-size-adjust: 100%;
     touch-action: manipulation;
 }
+
+html[data-app="android"] a,
+html[data-app="android"] button,
+html[data-app="android"] summary,
+html[data-app="android"] [role="button"],
+html[data-app="android"] input,
+html[data-app="android"] textarea {
+    touch-action: manipulation;
+}

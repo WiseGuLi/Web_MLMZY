@@ -583,7 +583,7 @@
                 <h2 id="credits">制作信息</h2>
                 <dl class="info-grid">
                     <dt>网站制作者</dt>
-                    <dd>GuLi</dd>
+                    <dd id="aboutAuthorTrigger">GuLi</dd>
                     <dt>代码编写</dt>
                     <dd class="about-ai-list">
                         <span class="about-ai-item"><img class="about-ai-icon" src="/icons/关于/DeepSeek.svg?v=2612181705" alt="" aria-hidden="true">DeepSeek Harness (DeepSeek V4.1 flash)</span>
@@ -697,7 +697,24 @@
                 console.warn('页脚加载失败:', err);
             });
     </script>
-
+    <script>
+        (function () {
+            var el = document.getElementById('aboutAuthorTrigger');
+            if (!el) return;
+            var count = 0;
+            var timer = 0;
+            el.addEventListener('click', function () {
+                count += 1;
+                if (timer) clearTimeout(timer);
+                if (count >= 3) {
+                    count = 0;
+                    window.location.href = '/admin/';
+                    return;
+                }
+                timer = setTimeout(function () { count = 0; }, 1800);
+            });
+        })();
+    </script>
 
     <script src="/components/nav.js?v=2612181705"></script>
 </body>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#9e1414" />
+    <title>站长管理后台 | 马列毛主义学习站</title>
+    <style>
+        :root {
+            --paper: #faf9f5;
+            --paper-deep: #f1efe9;
+            --card: #fffefb;
+            --ink: #1d1b19;
+            --ink-soft: #302d2a;
+            --muted: #68625b;
+            --red: #9e1414;
+            --red-fill: #9e1414;
+            --red-fill-hover: #1d1b19;
+            --on-red: #fffaf2;
+            --line: #e2ddd2;
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .admin-page {
+            flex: 1;
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 32px 1.25rem 72px;
+        }
+
+        .admin-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .admin-title {
+            font-family: var(--serif);
+            font-size: clamp(24px, 4vw, 30px);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .admin-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-link-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .admin-link-btn:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* ===== 登录框 ===== */
+        .login-card {
+            max-width: 420px;
+            margin: 64px auto 0;
+            padding: 26px 24px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+
+        .login-card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .login-tip {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .login-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 15px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 44px;
+            margin-top: 14px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            margin-top: 12px;
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        .login-error[hidden],
+        .admin-panel[hidden] {
+            display: none;
+        }
+
+        /* ===== 模块导航（方便以后扩展其他数据库） ===== */
+        .module-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .module-tab {
+            padding: 8px 16px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .module-tab[aria-selected="true"] {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .module-tab:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* ===== 状态筛选栏 ===== */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .status-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .status-tab[aria-pressed="true"] {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .admin-toast {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .admin-toast[hidden] {
+            display: none;
+        }
+
+        .admin-toast.is-ok {
+            background: rgba(46, 157, 91, 0.14);
+            color: #1f7a44;
+        }
+
+        html[data-theme="dark"] .admin-toast.is-ok {
+            color: #7ee2a8;
+        }
+
+        .admin-toast.is-err {
+            background: rgba(158, 20, 20, 0.12);
+            color: var(--red);
+        }
+
+        /* ===== 反馈审核卡片 ===== */
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 16px;
+            list-style: none;
+        }
+
+        .admin-card {
+            padding: 18px 20px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--card);
+        }
+
+        .admin-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .admin-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .admin-badge.is-pending {
+            background: rgba(158, 20, 20, 0.12);
+            color: var(--red);
+        }
+
+        .admin-badge.is-considering {
+            background: rgba(180, 122, 24, 0.14);
+            color: #9a6208;
+        }
+
+        html[data-theme="dark"] .admin-badge.is-considering {
+            color: #e4c17a;
+        }
+
+        .admin-badge.is-done {
+            background: rgba(46, 157, 91, 0.14);
+            color: #1e7a43;
+        }
+
+        html[data-theme="dark"] .admin-badge.is-done {
+            color: #7ee2a8;
+        }
+
+        .admin-badge.is-rejected {
+            background: var(--paper-deep);
+            color: var(--muted);
+        }
+
+        .admin-card-content {
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-reply-row {
+            margin-top: 12px;
+        }
+
+        .admin-reply-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .admin-reply-input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .admin-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .act-btn {
+            padding: 6px 13px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .act-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .act-btn.is-consider {
+            border-color: rgba(180, 122, 24, 0.45);
+            color: #9a6208;
+        }
+
+        html[data-theme="dark"] .act-btn.is-consider {
+            color: #e4c17a;
+        }
+
+        .act-btn.is-done {
+            border-color: rgba(46, 157, 91, 0.45);
+            color: #1e7a43;
+        }
+
+        html[data-theme="dark"] .act-btn.is-done {
+            color: #7ee2a8;
+        }
+
+        .act-btn.is-reject {
+            color: var(--muted);
+        }
+
+        .act-btn.is-delete {
+            margin-left: auto;
+            border-color: rgba(158, 20, 20, 0.35);
+            color: var(--red);
+        }
+
+        .admin-empty {
+            margin-top: 18px;
+            padding: 28px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .admin-empty[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .admin-page {
+                padding: 22px 1rem 56px;
+            }
+
+            .admin-card {
+                padding: 14px;
+            }
+
+            .act-btn.is-delete {
+                margin-left: 0;
+            }
+        }
+    </style>
+    <script src="/components/site-font.js?v=100"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=100" />
+</head>
+<body>
+    <main class="admin-page">
+        <header class="admin-top">
+            <h1 class="admin-title">站长审核后台</h1>
+            <div class="admin-top-actions">
+                <a class="admin-link-btn" href="/feedback/">查看公开反馈页</a>
+                <a class="admin-link-btn" href="/">返回首页</a>
+                <button class="admin-link-btn" id="logoutBtn" type="button" hidden>退出登录</button>
+            </div>
+        </header>
+
+        <section class="login-card" id="loginCard">
+            <h2>身份验证</h2>
+            <p class="login-tip">请输入在 Cloudflare Pages 环境变量中设置的管理密码（关闭页面后自动失效）。</p>
+            <form id="loginForm">
+                <input
+                    class="login-input"
+                    id="passwordInput"
+                    type="password"
+                    placeholder="请输入管理密码"
+                    autocomplete="current-password"
+                    required
+                />
+                <button class="login-btn" id="loginBtn" type="submit">进入后台</button>
+                <p class="login-error" id="loginError" hidden></p>
+            </form>
+        </section>
+
+        <section class="admin-panel" id="adminPanel" hidden>
+            <div class="module-tabs" role="tablist" aria-label="数据模块">
+                <button class="module-tab" type="button" role="tab" aria-selected="true">反馈与建议（web_mlm_feedback）</button>
+                <button class="module-tab" type="button" role="tab" aria-selected="false" disabled title="后续接入第二个数据库后开放">其他数据库（预留）</button>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-tabs" role="group" aria-label="按状态筛选">
+                    <button class="status-tab" type="button" data-status="pending" aria-pressed="true">待审核 <span id="cntPending">0</span></button>
+                    <button class="status-tab" type="button" data-status="considering" aria-pressed="false">将会考虑 <span id="cntConsidering">0</span></button>
+                    <button class="status-tab" type="button" data-status="done" aria-pressed="false">已完成 <span id="cntDone">0</span></button>
+                    <button class="status-tab" type="button" data-status="rejected" aria-pressed="false">不采纳 <span id="cntRejected">0</span></button>
+                    <button class="status-tab" type="button" data-status="all" aria-pressed="false">全部 <span id="cntAll">0</span></button>
+                </div>
+                <button class="admin-link-btn" id="refreshBtn" type="button">实时刷新</button>
+            </div>
+
+            <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden></div>
+            <p class="admin-empty" id="adminEmpty" hidden>当前分类下暂无记录。</p>
+            <ul class="admin-list" id="adminList"></ul>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var SESSION_KEY = 'mlmzy_admin_pass_v1';
+            var PUBLIC_CACHE_KEY = 'mlmzy_feedback_list_cache_v1';
+
+            var loginCard = document.getElementById('loginCard');
+            var loginForm = document.getElementById('loginForm');
+            var passwordInput = document.getElementById('passwordInput');
+            var loginBtn = document.getElementById('loginBtn');
+            var loginError = document.getElementById('loginError');
+            var adminPanel = document.getElementById('adminPanel');
+            var logoutBtn = document.getElementById('logoutBtn');
+            var refreshBtn = document.getElementById('refreshBtn');
+            var adminToast = document.getElementById('adminToast');
+            var adminEmpty = document.getElementById('adminEmpty');
+            var adminList = document.getElementById('adminList');
+            var statusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab'));
+
+            var cntPending = document.getElementById('cntPending');
+            var cntConsidering = document.getElementById('cntConsidering');
+            var cntDone = document.getElementById('cntDone');
+            var cntRejected = document.getElementById('cntRejected');
+            var cntAll = document.getElementById('cntAll');
+
+            var currentStatus = 'pending';
+            var toastTimer = 0;
+
+            var STATUS_LABELS = {
+                pending: '待审核',
+                considering: '将会考虑',
+                done: '已完成 / 已修复',
+                rejected: '不采纳'
+            };
+
+            function getPass() {
+                try { return window.sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
+            }
+
+            function setPass(val) {
+                try {
+                    if (val) window.sessionStorage.setItem(SESSION_KEY, val);
+                    else window.sessionStorage.removeItem(SESSION_KEY);
+                } catch (e) {}
+            }
+
+            function clearLocalPublicCache() {
+                try { window.localStorage.removeItem(PUBLIC_CACHE_KEY); } catch (e) {}
+            }
+
+            function showToast(ok, text) {
+                if (toastTimer) clearTimeout(toastTimer);
+                adminToast.hidden = false;
+                adminToast.className = 'admin-toast ' + (ok ? 'is-ok' : 'is-err');
+                adminToast.textContent = text;
+                toastTimer = setTimeout(function () {
+                    adminToast.hidden = true;
+                }, 3200);
+            }
+
+            function showLoggedOut(errText) {
+                setPass('');
+                adminPanel.hidden = true;
+                logoutBtn.hidden = true;
+                loginCard.hidden = false;
+                if (errText) {
+                    loginError.hidden = false;
+                    loginError.textContent = errText;
+                } else {
+                    loginError.hidden = true;
+                }
+            }
+
+            function showLoggedIn() {
+                loginCard.hidden = true;
+                loginError.hidden = true;
+                adminPanel.hidden = false;
+                logoutBtn.hidden = false;
+            }
+
+            function apiFetch(method, url, body) {
+                var opts = {
+                    method: method,
+                    cache: 'no-store',
+                    headers: {
+                        'X-Admin-Password': getPass()
+                    }
+                };
+                if (body !== undefined) {
+                    opts.headers['Content-Type'] = 'application/json';
+                    opts.body = JSON.stringify(body);
+                }
+                return fetch(url, opts).then(function (res) {
+                    return res.json().then(function (data) {
+                        return { status: res.status, ok: res.ok, data: data };
+                    });
+                });
+            }
+
+            function renderItems(items) {
+                adminList.innerHTML = '';
+                if (!items.length) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '当前分类下暂无记录。';
+                    return;
+                }
+                adminEmpty.hidden = true;
+                var frag = document.createDocumentFragment();
+
+                items.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.className = 'admin-card';
+
+                    var head = document.createElement('div');
+                    head.className = 'admin-card-head';
+
+                    var meta = document.createElement('div');
+                    meta.className = 'admin-card-meta';
+
+                    var badge = document.createElement('span');
+                    badge.className = 'admin-badge is-' + (item.status || 'pending');
+                    badge.textContent = STATUS_LABELS[item.status] || item.status;
+
+                    var idText = document.createElement('span');
+                    idText.textContent = '#' + item.id;
+
+                    var timeText = document.createElement('span');
+                    timeText.textContent = String(item.created_at || '').slice(0, 16);
+
+                    meta.appendChild(badge);
+                    meta.appendChild(idText);
+                    meta.appendChild(timeText);
+                    head.appendChild(meta);
+                    li.appendChild(head);
+
+                    var content = document.createElement('p');
+                    content.className = 'admin-card-content';
+                    content.textContent = item.content || '';
+                    li.appendChild(content);
+
+                    var replyRow = document.createElement('div');
+                    replyRow.className = 'admin-reply-row';
+                    var replyInput = document.createElement('input');
+                    replyInput.className = 'admin-reply-input';
+                    replyInput.type = 'text';
+                    replyInput.maxLength = 500;
+                    replyInput.placeholder = '可选：填写站长回复（点任意状态按钮或“保存回复”时一并保存）';
+                    replyInput.value = item.reply || '';
+                    replyRow.appendChild(replyInput);
+                    li.appendChild(replyRow);
+
+                    var actions = document.createElement('div');
+                    actions.className = 'admin-card-actions';
+
+                    function makeActionBtn(label, cls, handler) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'act-btn ' + cls;
+                        btn.textContent = label;
+                        btn.addEventListener('click', function () {
+                            btn.disabled = true;
+                            handler().finally(function () { btn.disabled = false; });
+                        });
+                        return btn;
+                    }
+
+                    actions.appendChild(makeActionBtn('将会考虑', 'is-consider', function () {
+                        return updateItem(item.id, 'considering', replyInput.value);
+                    }));
+                    actions.appendChild(makeActionBtn('已完成 / 已修复', 'is-done', function () {
+                        return updateItem(item.id, 'done', replyInput.value);
+                    }));
+                    actions.appendChild(makeActionBtn('不采纳', 'is-reject', function () {
+                        return updateItem(item.id, 'rejected', replyInput.value);
+                    }));
+                    actions.appendChild(makeActionBtn('仅保存回复', '', function () {
+                        return updateItem(item.id, '', replyInput.value);
+                    }));
+                    actions.appendChild(makeActionBtn('删除', 'is-delete', function () {
+                        if (!window.confirm('确定要永久删除 #' + item.id + ' 这条反馈吗？')) {
+                            return Promise.resolve();
+                        }
+                        return deleteItem(item.id);
+                    }));
+
+                    li.appendChild(actions);
+                    frag.appendChild(li);
+                });
+
+                adminList.appendChild(frag);
+            }
+
+            function loadList(silent) {
+                if (!silent) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '正在实时读取…';
+                }
+                return apiFetch('GET', '/api/admin/feedback?status=' + encodeURIComponent(currentStatus))
+                    .then(function (res) {
+                        if (res.status === 401) {
+                            showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
+                            return false;
+                        }
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            showToast(false, (res.data && res.data.error) || '读取失败。');
+                            return false;
+                        }
+                        showLoggedIn();
+                        var c = res.data.counts || {};
+                        cntPending.textContent = String(c.pending || 0);
+                        cntConsidering.textContent = String(c.considering || 0);
+                        cntDone.textContent = String(c.done || 0);
+                        cntRejected.textContent = String(c.rejected || 0);
+                        cntAll.textContent = String(c.all || 0);
+                        renderItems(Array.isArray(res.data.items) ? res.data.items : []);
+                        return true;
+                    })
+                    .catch(function () {
+                        showToast(false, '网络异常，无法连接后台接口。');
+                        return false;
+                    });
+            }
+
+            function updateItem(id, status, reply) {
+                var payload = { id: id, reply: reply };
+                if (status) payload.status = status;
+                return apiFetch('PATCH', '/api/admin/feedback', payload).then(function (res) {
+                    if (res.status === 401) {
+                        showLoggedOut('登录已失效，请重新输入密码。');
+                        return;
+                    }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        showToast(false, (res.data && res.data.error) || '操作失败。');
+                        return;
+                    }
+                    clearLocalPublicCache();
+                    showToast(true, '已更新 #' + id + '，并已自动刷新公开页缓存。');
+                    return loadList(true);
+                });
+            }
+
+            function deleteItem(id) {
+                return apiFetch('DELETE', '/api/admin/feedback', { id: id }).then(function (res) {
+                    if (res.status === 401) {
+                        showLoggedOut('登录已失效，请重新输入密码。');
+                        return;
+                    }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        showToast(false, (res.data && res.data.error) || '删除失败。');
+                        return;
+                    }
+                    clearLocalPublicCache();
+                    showToast(true, '已删除 #' + id + '，并已自动刷新公开页缓存。');
+                    return loadList(true);
+                });
+            }
+
+            statusTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    currentStatus = tab.getAttribute('data-status') || 'pending';
+                    statusTabs.forEach(function (other) {
+                        other.setAttribute('aria-pressed', String(other === tab));
+                    });
+                    loadList(false);
+                });
+            });
+
+            refreshBtn.addEventListener('click', function () {
+                loadList(false);
+            });
+
+            logoutBtn.addEventListener('click', function () {
+                passwordInput.value = '';
+                showLoggedOut('');
+            });
+
+            loginForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var pass = passwordInput.value;
+                if (!pass) return;
+                loginBtn.disabled = true;
+                loginBtn.textContent = '验证中…';
+                loginError.hidden = true;
+                setPass(pass);
+                loadList(false).finally(function () {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = '进入后台';
+                });
+            });
+
+            if (getPass()) {
+                loadList(false);
+            }
+        })();
+    </script>
+</body>
+</html>
