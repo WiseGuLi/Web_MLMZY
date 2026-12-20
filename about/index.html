@@ -595,7 +595,7 @@
                 <h2 id="credits">制作信息</h2>
                 <dl class="info-grid">
                     <dt>网站制作者</dt>
-                    <dd><a class="about-author-egg" href="/admin/" data-no-button-star>GuLi</a></dd>
+                    <dd><a class="about-author-egg" id="aboutAuthorEgg" href="/admin/" data-no-button-star>GuLi</a></dd>
                     <dt>代码编写</dt>
                     <dd class="about-ai-list">
                         <span class="about-ai-item"><img class="about-ai-icon" src="/icons/关于/DeepSeek.svg?v=2612181705" alt="" aria-hidden="true">DeepSeek Harness (DeepSeek V4.1 flash)</span>
@@ -643,14 +643,14 @@
 
             <section class="about-section" aria-labelledby="apology">
                 <h2 id="apology">致歉</h2>
-                <p>由于本站创办人水平有限，内容可能会有所谬误，欢迎读者同志们指正错误。</p>
+                <p>由于本站创办人水平有限，内容可能会有所谬误，欢迎读者同志们前往<a href="/feedback/">反馈与建议</a>页面指正错误。</p>
                 <p>由于环境的复杂性和斗争的艰巨性，本站没有进行 ICP 备案，可能导致访问速度较慢，请谅解。</p>
                 <p>为了网站的安全性，我们不得已使用 Cloudflare 的验证码服务，可能会有些烦人，希望谅解。</p>
             </section>
 
             <section class="about-section" aria-labelledby="contact">
                 <h2 id="contact">联系本站</h2>
-                <p>如需联系网站制作者，可通过以下方式：</p>
+                <p>如需报告网站故障或提交改进建议，请优先前往<a href="/feedback/">反馈与建议</a>页面（无需登录）；如需直接联系网站制作者，可通过以下方式：</p>
                 <div class="contact-card">
                     <div class="contact-method">
                         <p class="contact-label"><img class="contact-label-icon" src="/icons/关于/邮箱.svg?v=2612181705" alt="" aria-hidden="true">联系邮箱</p>
@@ -708,6 +708,25 @@
             .catch(err => {
                 console.warn('页脚加载失败:', err);
             });
+    </script>
+    <script>
+        (function () {
+            var egg = document.getElementById('aboutAuthorEgg');
+            if (!egg) return;
+            var count = 0;
+            var timer = 0;
+            egg.addEventListener('click', function (e) {
+                count += 1;
+                if (count < 2) {
+                    e.preventDefault();
+                    if (timer) clearTimeout(timer);
+                    timer = setTimeout(function () { count = 0; }, 1500);
+                    return;
+                }
+                count = 0;
+                if (timer) clearTimeout(timer);
+            });
+        })();
     </script>
 
     <script src="/components/nav.js?v=2612181705"></script>
