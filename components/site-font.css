@@ -391,10 +391,10 @@ body {
 
 /* =====================================================================
    安卓官方客户端（MLMZYApp）适配
-   页面整体缩放改由服务端 <meta name="viewport"> 原生控制，
-   避免 CSS zoom 导致底栏/顶栏 100vh 没铺满或错位滑动。
+   关闭 WebView 异常字体放大与 300ms 双击延迟，保持原生点击响应速度。
    ===================================================================== */
 html[data-app="android"] {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    touch-action: manipulation;
 }

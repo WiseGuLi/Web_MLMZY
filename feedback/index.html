@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="application-name" content="马列毛主义学习站" />
+    <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.json?v=100" crossorigin="use-credentials" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
+    <title>调查&amp;问卷&amp;反馈 | 马列毛主义学习站</title>
+    <meta name="description" content="向马列毛主义学习站提交网站故障反馈与改进建议，查看已采纳与已修复的处理进度。" />
+    <style>
+        :root {
+            --paper: #faf9f5;
+            --paper-deep: #f1efe9;
+            --card: #fffefb;
+            --ink: #1d1b19;
+            --ink-soft: #302d2a;
+            --muted: #68625b;
+            --red: #9e1414;
+            --red-dark: #7c0d0d;
+            --red-fill: #9e1414;
+            --red-fill-hover: #1d1b19;
+            --on-red: #fffaf2;
+            --line: #e2ddd2;
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        #nav-placeholder,
+        #footer-placeholder {
+            flex-shrink: 0;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: clamp(44px, 6.5vw, 72px) 1.5rem clamp(56px, 8vw, 88px);
+        }
+
+        .feedback-wrap {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .page-head {
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .page-kicker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            line-height: 1.5;
+        }
+
+        .page-kicker::before {
+            content: "";
+            width: 26px;
+            height: 2px;
+            flex-shrink: 0;
+            background: var(--red);
+        }
+
+        h1 {
+            margin-top: 10px;
+            font-family: var(--serif);
+            font-size: clamp(28px, 4.2vw, 38px);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            line-height: 1.35;
+        }
+
+        .lead {
+            max-width: 720px;
+            margin-top: 12px;
+            color: var(--ink-soft);
+            font-size: 16px;
+            line-height: 1.85;
+        }
+
+        .section {
+            margin-top: 36px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        h2::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            flex-shrink: 0;
+            background: var(--red);
+        }
+
+        .section-note {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ===== 反馈表单 ===== */
+        .feedback-card {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--card);
+        }
+
+        .feedback-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--ink-soft);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .feedback-textarea {
+            width: 100%;
+            min-height: 132px;
+            padding: 13px 15px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 15px;
+            line-height: 1.75;
+            resize: vertical;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .feedback-textarea:focus {
+            outline: none;
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px var(--red-soft, rgba(158, 20, 20, 0.1));
+        }
+
+        .feedback-form-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .feedback-meta-tip {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .feedback-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 124px;
+            padding: 9px 22px;
+            border: 1px solid var(--red-fill);
+            border-radius: 5px;
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .feedback-submit:hover:not(:disabled),
+        .feedback-submit:focus-visible:not(:disabled) {
+            background: var(--red-fill-hover);
+            border-color: var(--red-fill-hover);
+            outline: none;
+        }
+
+        .feedback-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .feedback-alert {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .feedback-alert[hidden] {
+            display: none;
+        }
+
+        .feedback-alert.is-success {
+            background: rgba(46, 157, 91, 0.12);
+            border: 1px solid rgba(46, 157, 91, 0.32);
+            color: #1f7a44;
+        }
+
+        html[data-theme="dark"] .feedback-alert.is-success {
+            color: #7ee2a8;
+        }
+
+        .feedback-alert.is-error {
+            background: rgba(158, 20, 20, 0.1);
+            border: 1px solid rgba(158, 20, 20, 0.3);
+            color: var(--red);
+        }
+
+        /* ===== 筛选与展示列表 ===== */
+        .feedback-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .feedback-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .feedback-filter-btn:hover,
+        .feedback-filter-btn:focus-visible {
+            border-color: var(--red);
+            color: var(--red);
+            outline: none;
+        }
+
+        .feedback-filter-btn[aria-pressed="true"] {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            list-style: none;
+        }
+
+        .feedback-item {
+            padding: 18px 20px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--card);
+        }
+
+        .feedback-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .feedback-badge.is-considering {
+            background: rgba(180, 122, 24, 0.14);
+            color: #9a6208;
+        }
+
+        html[data-theme="dark"] .feedback-badge.is-considering {
+            background: rgba(214, 177, 102, 0.16);
+            color: #e4c17a;
+        }
+
+        .feedback-badge.is-done {
+            background: rgba(46, 157, 91, 0.14);
+            color: #1e7a43;
+        }
+
+        html[data-theme="dark"] .feedback-badge.is-done {
+            background: rgba(94, 212, 143, 0.16);
+            color: #7ee2a8;
+        }
+
+        .feedback-date {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .feedback-content {
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.85;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-reply {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-left: 3px solid var(--red);
+            border-radius: 0 4px 4px 0;
+            background: var(--paper-deep);
+            color: var(--ink-soft);
+            font-size: 14px;
+            line-height: 1.75;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-reply-label {
+            color: var(--red);
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .feedback-state {
+            padding: 26px 18px;
+            border: 1px dashed var(--line);
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .feedback-state[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                padding: 32px 1.15rem 64px;
+            }
+
+            .feedback-card {
+                padding: 16px;
+            }
+
+            .feedback-item {
+                padding: 15px 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/components/loading.css?v=100" />
+    <script src="/components/site-font.js?v=100"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=100" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="main-content">
+        <div class="feedback-wrap">
+            <header class="page-head">
+                <p class="page-kicker">调查 · 问卷 · 反馈</p>
+                <h1>反馈与建议</h1>
+                <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交。无需登录，也无需填写任何个人信息。</p>
+            </header>
+
+            <section class="section" aria-labelledby="submitHeading">
+                <div class="section-head">
+                    <h2 id="submitHeading">提交反馈</h2>
+                    <span class="section-note">提交后需经站长审核，每 10 分钟限提交 1 条</span>
+                </div>
+
+                <form class="feedback-card" id="feedbackForm" novalidate>
+                    <label class="feedback-label" for="feedbackInput">反馈内容（网站问题、功能建议等）</label>
+                    <textarea
+                        class="feedback-textarea"
+                        id="feedbackInput"
+                        name="content"
+                        maxlength="800"
+                        placeholder="请尽量描述具体页面、设备或遇到的问题，例如：手机端检索页……"
+                        required
+                    ></textarea>
+
+                    <div class="feedback-form-bar">
+                        <span class="feedback-meta-tip" id="feedbackCharCount">0 / 800 字</span>
+                        <button class="feedback-submit" id="feedbackSubmitBtn" type="submit">提交反馈</button>
+                    </div>
+
+                    <div class="feedback-alert" id="feedbackAlert" role="status" aria-live="polite" hidden></div>
+                </form>
+            </section>
+
+            <section class="section" aria-labelledby="listHeading">
+                <div class="section-head">
+                    <h2 id="listHeading">公开反馈与处理进度</h2>
+                    <span class="section-note" id="feedbackCacheNote">展示“将会考虑”与“已完成/已修复”两类反馈</span>
+                </div>
+
+                <div class="feedback-filters" role="group" aria-label="按处理状态筛选">
+                    <button class="feedback-filter-btn" type="button" data-filter="all" aria-pressed="true">
+                        全部 <span id="countAll">0</span>
+                    </button>
+                    <button class="feedback-filter-btn" type="button" data-filter="considering" aria-pressed="false">
+                        将会考虑 <span id="countConsidering">0</span>
+                    </button>
+                    <button class="feedback-filter-btn" type="button" data-filter="done" aria-pressed="false">
+                        已完成 / 已修复 <span id="countDone">0</span>
+                    </button>
+                </div>
+
+                <p class="feedback-state is-loading" id="feedbackStatus">正在加载反馈列表…</p>
+                <ul class="feedback-list" id="feedbackList" aria-live="polite"></ul>
+            </section>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=100')
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('顶栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=100')
+            .then(function (res) {
+                if (!res.ok) throw new Error('网络响应失败');
+                return res.text();
+            })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.warn('页脚加载失败:', err); });
+    </script>
+    <script>
+        (function () {
+            'use strict';
+
+            var LIST_CACHE_KEY = 'mlmzy_feedback_list_cache_v1';
+            var LIST_CACHE_TTL = 10 * 60 * 1000; // 强制浏览器本地缓存 10 分钟（刷新不清空）
+            var SUBMIT_COOLDOWN_KEY = 'mlmzy_feedback_last_submit_v1';
+            var SUBMIT_COOLDOWN_MS = 10 * 60 * 1000; // 前端同步 10 分钟限流，减少无效请求
+
+            var form = document.getElementById('feedbackForm');
+            var input = document.getElementById('feedbackInput');
+            var charCount = document.getElementById('feedbackCharCount');
+            var submitBtn = document.getElementById('feedbackSubmitBtn');
+            var alertBox = document.getElementById('feedbackAlert');
+            var listEl = document.getElementById('feedbackList');
+            var statusEl = document.getElementById('feedbackStatus');
+            var cacheNote = document.getElementById('feedbackCacheNote');
+            var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.feedback-filter-btn'));
+            var countAllEl = document.getElementById('countAll');
+            var countConsideringEl = document.getElementById('countConsidering');
+            var countDoneEl = document.getElementById('countDone');
+
+            var allItems = [];
+            var activeFilter = 'all';
+
+            function showAlert(type, text) {
+                alertBox.hidden = false;
+                alertBox.className = 'feedback-alert ' + (type === 'success' ? 'is-success' : 'is-error');
+                alertBox.textContent = text;
+            }
+
+            function hideAlert() {
+                alertBox.hidden = true;
+                alertBox.textContent = '';
+            }
+
+            function readListCache() {
+                try {
+                    var raw = window.localStorage.getItem(LIST_CACHE_KEY);
+                    if (!raw) return null;
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || !Array.isArray(parsed.items) || typeof parsed.ts !== 'number') return null;
+                    if (Date.now() - parsed.ts >= LIST_CACHE_TTL) return null;
+                    return parsed;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function writeListCache(items) {
+                try {
+                    window.localStorage.setItem(
+                        LIST_CACHE_KEY,
+                        JSON.stringify({ ts: Date.now(), items: items })
+                    );
+                } catch (e) {}
+            }
+
+            function getRemainingSubmitSeconds() {
+                try {
+                    var last = Number(window.localStorage.getItem(SUBMIT_COOLDOWN_KEY) || 0);
+                    if (!last) return 0;
+                    var diff = SUBMIT_COOLDOWN_MS - (Date.now() - last);
+                    return diff > 0 ? Math.ceil(diff / 1000) : 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            function markSubmittedNow() {
+                try {
+                    window.localStorage.setItem(SUBMIT_COOLDOWN_KEY, String(Date.now()));
+                } catch (e) {}
+            }
+
+            function formatDate(raw) {
+                if (!raw) return '';
+                return String(raw).slice(0, 16);
+            }
+
+            function renderList() {
+                var consideringCount = 0;
+                var doneCount = 0;
+                allItems.forEach(function (item) {
+                    if (item.status === 'considering') consideringCount++;
+                    else if (item.status === 'done') doneCount++;
+                });
+
+                countAllEl.textContent = String(allItems.length);
+                countConsideringEl.textContent = String(consideringCount);
+                countDoneEl.textContent = String(doneCount);
+
+                var filtered = activeFilter === 'all'
+                    ? allItems
+                    : allItems.filter(function (item) { return item.status === activeFilter; });
+
+                listEl.innerHTML = '';
+                statusEl.classList.remove('is-loading');
+
+                if (!filtered.length) {
+                    statusEl.hidden = false;
+                    statusEl.textContent = activeFilter === 'all'
+                        ? '目前暂无已公开的反馈记录。'
+                        : '该状态下暂无反馈记录。';
+                    return;
+                }
+
+                statusEl.hidden = true;
+                var frag = document.createDocumentFragment();
+
+                filtered.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.className = 'feedback-item';
+
+                    var top = document.createElement('div');
+                    top.className = 'feedback-item-top';
+
+                    var badge = document.createElement('span');
+                    var isDone = item.status === 'done';
+                    badge.className = 'feedback-badge ' + (isDone ? 'is-done' : 'is-considering');
+                    badge.textContent = isDone ? '已完成 / 已修复' : '将会考虑';
+
+                    var dateEl = document.createElement('span');
+                    dateEl.className = 'feedback-date';
+                    dateEl.textContent = formatDate(item.created_at);
+
+                    top.appendChild(badge);
+                    top.appendChild(dateEl);
+                    li.appendChild(top);
+
+                    var body = document.createElement('p');
+                    body.className = 'feedback-content';
+                    body.textContent = item.content || '';
+                    li.appendChild(body);
+
+                    if (item.reply && String(item.reply).trim()) {
+                        var replyEl = document.createElement('div');
+                        replyEl.className = 'feedback-reply';
+                        var replyLabel = document.createElement('span');
+                        replyLabel.className = 'feedback-reply-label';
+                        replyLabel.textContent = '站长回复：';
+                        replyEl.appendChild(replyLabel);
+                        replyEl.appendChild(document.createTextNode(String(item.reply).trim()));
+                        li.appendChild(replyEl);
+                    }
+
+                    frag.appendChild(li);
+                });
+
+                listEl.appendChild(frag);
+            }
+
+            function loadFeedbackList() {
+                var cached = readListCache();
+                if (cached) {
+                    allItems = cached.items;
+                    var remainMin = Math.max(1, Math.ceil((LIST_CACHE_TTL - (Date.now() - cached.ts)) / 60000));
+                    cacheNote.textContent = '每 10 分钟自动更新一次（本地缓存中，约 ' + remainMin + ' 分钟后刷新）';
+                    renderList();
+                    return;
+                }
+
+                fetch('/api/feedback')
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (!data || !data.ok) {
+                            throw new Error((data && data.error) || '加载失败');
+                        }
+                        allItems = Array.isArray(data.items) ? data.items : [];
+                        writeListCache(allItems);
+                        cacheNote.textContent = '每 10 分钟自动更新一次（已缓存至本地）';
+                        renderList();
+                    })
+                    .catch(function (err) {
+                        statusEl.classList.remove('is-loading');
+                        statusEl.hidden = false;
+                        statusEl.textContent = (err && err.message) ? err.message : '反馈列表暂时无法加载，请稍后再试。';
+                    });
+            }
+
+            input.addEventListener('input', function () {
+                charCount.textContent = input.value.length + ' / 800 字';
+                if (!alertBox.hidden) hideAlert();
+            });
+
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    activeFilter = btn.getAttribute('data-filter') || 'all';
+                    filterBtns.forEach(function (other) {
+                        other.setAttribute('aria-pressed', String(other === btn));
+                    });
+                    renderList();
+                });
+            });
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                hideAlert();
+
+                var text = input.value.trim();
+                if (text.length < 4) {
+                    showAlert('error', '请至少输入 4 个字，以便我们了解具体问题或建议。');
+                    input.focus();
+                    return;
+                }
+
+                var remainSec = getRemainingSubmitSeconds();
+                if (remainSec > 0) {
+                    var mins = Math.ceil(remainSec / 60);
+                    showAlert('error', '您刚刚已经提交过反馈了，每 10 分钟最多提交 1 条，请约 ' + mins + ' 分钟后再试。');
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = '提交中…';
+
+                fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: text })
+                })
+                    .then(function (res) {
+                        return res.json().then(function (data) {
+                            return { ok: res.ok, status: res.status, data: data };
+                        });
+                    })
+                    .then(function (result) {
+                        if (!result.ok || !result.data || !result.data.ok) {
+                            if (result.status === 429) markSubmittedNow();
+                            showAlert('error', (result.data && result.data.error) || '提交失败，请稍后重试。');
+                            return;
+                        }
+                        markSubmittedNow();
+                        input.value = '';
+                        charCount.textContent = '0 / 800 字';
+                        showAlert('success', result.data.message || '提交成功！感谢你的反馈。');
+                    })
+                    .catch(function () {
+                        showAlert('error', '网络异常，提交失败，请稍后再试。');
+                    })
+                    .finally(function () {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '提交反馈';
+                    });
+            });
+
+            loadFeedbackList();
+        })();
+    </script>
+    <script src="/components/nav.js?v=100"></script>
+</body>
+</html>
