@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-// ../.wrangler/tmp/bundle-PY4SJt/strip-cf-connecting-ip-header.js
+// ../.wrangler/tmp/bundle-uTIsSV/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
@@ -295,7 +295,7 @@ async function onRequest(context) {
 __name(onRequest, "onRequest");
 
 // _middleware.js
-var SHARED_VER = "109";
+var SHARED_VER = "113";
 var DARK_TOKENS_CSS = '@view-transition{navigation:auto}html[data-theme="dark"]{color-scheme:dark;--paper:#121214;--paper-deep:#1a1a1e;--card:#1e1e23;--surface-hover:#28282f;--ink:#f1f1f4;--ink-soft:#d4d4dc;--muted:#a1a1ad;--line:#2f2f37;--red:#e85d5d;--red-dark:#f47a7a;--red-fill:#b32626;--red-fill-hover:#33333c;--red-soft:rgba(232,93,93,0.14);--on-red:#ffffff;--quote-bg:#6b1616;--quote-bg-hover:#7d1c1c;--gold:#d6b166;--nav-bg:rgba(18,18,20,0.88);--nav-border:rgba(255,255,255,0.09);--nav-shadow:0 2px 14px rgba(0,0,0,0.48);--nav-ink:#e2e2ea;--nav-red:#f05e5e;--nav-drawer-bg:#17171a;--nav-sub-mobile-bg:#1f1f24;--nav-blue:#6fb2f7;--nav-blue-hover:#9bcaf9}@media(prefers-color-scheme:dark){html:not([data-theme="light"]),html:not([data-theme="light"]) body{background-color:#121214!important;color:#f1f1f4!important}}html[data-theme="dark"],html[data-theme="dark"] body{background-color:#121214!important;background-image:none!important;color:#f1f1f4!important}html[data-theme="dark"]::view-transition,html[data-theme="dark"]::view-transition-group(root),html[data-theme="dark"]::view-transition-image-pair(root){background-color:#121214}';
 async function onRequest2(context) {
   const response = await context.next();
@@ -375,7 +375,7 @@ async function onRequest2(context) {
 }
 __name(onRequest2, "onRequest");
 
-// ../.wrangler/tmp/pages-ywGTYS/functionsRoutes-0.9243164558764198.mjs
+// ../.wrangler/tmp/pages-7cz89P/functionsRoutes-0.8210324793629465.mjs
 var routes = [
   {
     routePath: "/api/art-images",
@@ -915,7 +915,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-PY4SJt/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-uTIsSV/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -947,7 +947,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-PY4SJt/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-uTIsSV/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
@@ -1045,4 +1045,4 @@ export {
   __INTERNAL_WRANGLER_MIDDLEWARE__,
   middleware_loader_entry_default as default
 };
-//# sourceMappingURL=functionsWorker-0.46112973730106477.mjs.map
+//# sourceMappingURL=functionsWorker-0.07723146227412259.mjs.map

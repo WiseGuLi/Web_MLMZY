@@ -82,6 +82,71 @@
         outline: none;
     }
 
+    .footer-controls {
+        position: absolute;
+        left: 2rem;
+        bottom: 14px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .footer-text-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 2px;
+        border: 0;
+        background: transparent;
+        color: #bfb5a8;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+
+    .footer-text-btn .appearance-icon {
+        display: block;
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
+    .footer-text-btn .appearance-theme-sun,
+    .footer-text-btn .appearance-theme-moon,
+    .footer-text-btn .appearance-theme-system {
+        display: none;
+    }
+
+    .footer-text-btn .appearance-theme-moon path,
+    .footer-text-btn .appearance-theme-system path {
+        fill: currentColor;
+        stroke: none;
+    }
+
+    .footer-text-btn[data-value="system"] .appearance-theme-system,
+    .footer-text-btn[data-value="light"] .appearance-theme-sun,
+    .footer-text-btn[data-value="dark"] .appearance-theme-moon {
+        display: block;
+    }
+
+    .footer-text-btn:hover:not(:disabled),
+    .footer-text-btn:focus-visible:not(:disabled) {
+        color: #f6efe4;
+        outline: none;
+    }
+
+    .footer-text-btn:disabled {
+        color: #7d756d;
+        opacity: 0.72;
+        cursor: not-allowed;
+    }
+
     /* 统计图片保持加载，但不参与布局、不占高度 */
     .librecounter {
         position: absolute;
@@ -93,6 +158,18 @@
         pointer-events: none;
     }
 
+    @media (max-width: 960px) {
+        .footer-controls {
+            position: static;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            padding: 0 1.25rem 14px;
+        }
+    }
+
     @media (max-width: 900px) {
         .footer-portrait {
             display: none;
@@ -101,7 +178,7 @@
 
     @media (max-width: 640px) {
         .footer-inner {
-            padding: 12px 1.25rem;
+            padding: 12px 1.25rem 8px;
         }
 
         .footer-star {
@@ -124,7 +201,34 @@
     <div class="footer-inner">
         <span class="footer-star" aria-hidden="true">★</span>
         <p class="footer-slogan">全世界无产者，联合起来！</p>
-        <p class="footer-copy">本站为公益学习网站，内容仅供学习研究使用<br>© 2026 马列毛主义学习站 · <a href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer">版权与许可</a></p>
+        <p class="footer-copy">本站为公益学习网站，内容仅供学习研究使用<br>© 2026 - 2027 马列毛主义学习站 · <a href="https://github.com/WiseGuLi/Web_MLMZY" target="_blank" rel="noopener noreferrer">版权与许可</a></p>
+    </div>
+
+    <div class="footer-controls" aria-label="显示与语言设置">
+        <button class="footer-text-btn" type="button" data-appearance-toggle="theme" data-value="system">
+            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="appearance-theme-system">
+                    <circle cx="12" cy="12" r="8.5"></circle>
+                    <path d="M12 3.5a8.5 8.5 0 0 0 0 17Z"></path>
+                </g>
+                <g class="appearance-theme-sun">
+                    <circle cx="12" cy="12" r="5.2"></circle>
+                    <path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M19.4 4.6l-1.9 1.9M6.5 17.5l-1.9 1.9"></path>
+                </g>
+                <g class="appearance-theme-moon">
+                    <path d="M20.6 14.6A8.9 8.9 0 0 1 9.4 3.4a8.9 8.9 0 1 0 11.2 11.2Z"></path>
+                </g>
+            </svg>
+            <span data-appearance-label>跟随系统</span>
+        </button>
+        <button class="footer-text-btn" type="button" disabled aria-disabled="true" title="语言切换暂未开放">
+            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <path d="M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3Z"></path>
+            </svg>
+            <span>语言：简体中文</span>
+        </button>
     </div>
 
     <img

@@ -341,6 +341,16 @@ var closeNavDetailsAnimated = null;
         }
     }
 
+    function syncFooterThemeButtons() {
+        var footerButtons = document.querySelectorAll('[data-footer-theme]');
+        for (var i = 0; i < footerButtons.length; i++) {
+            var value = footerButtons[i].getAttribute('data-footer-theme');
+            var active = value === theme;
+            footerButtons[i].classList.toggle('is-active', active);
+            footerButtons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+    }
+
     function syncAll() {
         ensureState();
         applyAppearance();
@@ -348,6 +358,7 @@ var closeNavDetailsAnimated = null;
         for (var i = 0; i < buttons.length; i++) {
             syncButton(buttons[i]);
         }
+        syncFooterThemeButtons();
     }
 
     function flashButtons(type) {
@@ -367,11 +378,26 @@ var closeNavDetailsAnimated = null;
     }
 
     function initAppearance() {
-        if (!document.querySelector('[data-appearance-toggle]')) return;
+        if (!document.querySelector('[data-appearance-toggle]') && !document.querySelector('[data-footer-theme]')) return;
         syncAll();
     }
 
     document.addEventListener('click', function (event) {
+        var footerTrigger = event.target && event.target.closest
+            ? event.target.closest('[data-footer-theme]')
+            : null;
+        if (footerTrigger) {
+            var nextTheme = footerTrigger.getAttribute('data-footer-theme');
+            if (nextTheme === 'light' || nextTheme === 'dark' || nextTheme === 'system') {
+                ensureState();
+                theme = nextTheme;
+                saveValue(THEME_KEY, theme);
+                syncAll();
+                flashButtons('theme');
+            }
+            return;
+        }
+
         var trigger = event.target && event.target.closest
             ? event.target.closest('[data-appearance-toggle]')
             : null;
@@ -420,12 +446,21 @@ var closeNavDetailsAnimated = null;
         }
     });
 
-    var navPlaceholder = document.getElementById('nav-placeholder');
-    if (navPlaceholder && typeof window.MutationObserver === 'function') {
-        new window.MutationObserver(initAppearance).observe(navPlaceholder, {
-            childList: true,
-            subtree: true
-        });
+    if (typeof window.MutationObserver === 'function') {
+        var navPlaceholder = document.getElementById('nav-placeholder');
+        if (navPlaceholder) {
+            new window.MutationObserver(initAppearance).observe(navPlaceholder, {
+                childList: true,
+                subtree: true
+            });
+        }
+        var footerPlaceholder = document.getElementById('footer-placeholder');
+        if (footerPlaceholder) {
+            new window.MutationObserver(initAppearance).observe(footerPlaceholder, {
+                childList: true,
+                subtree: true
+            });
+        }
     }
 })();
 
