@@ -6,7 +6,8 @@
 const CACHE_TTL_SECONDS = 600; // 10 分钟
 const RATE_LIMIT_MINUTES = 10;
 const MIN_CONTENT_LEN = 4;
-const MAX_CONTENT_LEN = 800;
+const MAX_CONTENT_LEN = 500;
+const MAX_PUBLIC_ITEMS = 20;
 
 function jsonResponse(payload, status, extraHeaders) {
     const headers = new Headers({
@@ -54,7 +55,8 @@ export async function onRequestGet(context) {
     try {
         const result = await db
             .prepare(
-                "SELECT id, content, status, reply, created_at FROM feedback WHERE status IN ('considering', 'done') ORDER BY id DESC LIMIT 100"
+                "SELECT id, content, status, reply, created_at FROM feedback WHERE status IN ('considering', 'done') ORDER BY id DESC LIMIT " +
+                    MAX_PUBLIC_ITEMS
             )
             .all();
 

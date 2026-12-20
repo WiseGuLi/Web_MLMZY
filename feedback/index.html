@@ -430,13 +430,13 @@
                         class="feedback-textarea"
                         id="feedbackInput"
                         name="content"
-                        maxlength="800"
+                        maxlength="500"
                         placeholder="请尽量描述具体页面、设备或遇到的问题，例如：手机端检索页……"
                         required
                     ></textarea>
 
                     <div class="feedback-form-bar">
-                        <span class="feedback-meta-tip" id="feedbackCharCount">0 / 800 字</span>
+                        <span class="feedback-meta-tip" id="feedbackCharCount">0 / 500 字</span>
                         <button class="feedback-submit" id="feedbackSubmitBtn" type="submit">提交反馈</button>
                     </div>
 
@@ -668,7 +668,7 @@
             }
 
             input.addEventListener('input', function () {
-                charCount.textContent = input.value.length + ' / 800 字';
+                charCount.textContent = input.value.length + ' / 500 字';
                 if (!alertBox.hidden) hideAlert();
             });
 
@@ -721,7 +721,7 @@
                         }
                         markSubmittedNow();
                         input.value = '';
-                        charCount.textContent = '0 / 800 字';
+                        charCount.textContent = '0 / 500 字';
                         showAlert('success', result.data.message || '提交成功！感谢你的反馈。');
                     })
                     .catch(function () {
