@@ -91,8 +91,71 @@ body {
     text-underline-offset: 3px;
 }
 
-.resource-status {
+.resource-search-form {
+    position: relative;
     margin-top: 20px;
+}
+
+.resource-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.resource-search-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 42px 0 42px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.resource-search-input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-soft);
+}
+
+.resource-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.resource-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.resource-search-clear:hover,
+.resource-search-clear:focus-visible {
+    background: var(--surface-hover);
+    color: var(--red);
+    outline: none;
+}
+
+.resource-status {
+    margin-top: 14px;
     color: var(--muted);
     font-size: 14px;
     line-height: 1.7;

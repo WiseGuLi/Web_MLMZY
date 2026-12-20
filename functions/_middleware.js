@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '106';
+const SHARED_VER = '107';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +
@@ -23,10 +23,11 @@ const DARK_TOKENS_CSS =
     '--nav-drawer-bg:#17171a;--nav-sub-mobile-bg:#1f1f24;' +
     '--nav-blue:#6fb2f7;--nav-blue-hover:#9bcaf9' +
     '}' +
+    '@media(prefers-color-scheme:dark){html:not([data-theme="light"]),html:not([data-theme="light"]) body{background-color:#121214!important;color:#f1f1f4!important}}' +
     'html[data-theme="dark"],html[data-theme="dark"] body{' +
     'background-color:#121214!important;background-image:none!important;color:#f1f1f4!important' +
     '}' +
-    'html[data-theme="dark"]::view-transition{background-color:#121214}';
+    'html[data-theme="dark"]::view-transition,html[data-theme="dark"]::view-transition-group(root),html[data-theme="dark"]::view-transition-image-pair(root){background-color:#121214}';
 
 export async function onRequest(context) {
     const response = await context.next();

@@ -136,8 +136,71 @@
             transition: left 0.25s ease, width 0.25s ease;
         }
 
+        .video-search-form {
+            position: relative;
+            margin-top: 18px;
+        }
+
+        .video-search-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .video-search-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 42px 0 42px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 15px;
+            line-height: 1.5;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .video-search-input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px var(--red-soft);
+        }
+
+        .video-search-input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .video-search-clear {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        .video-search-clear:hover,
+        .video-search-clear:focus-visible {
+            background: var(--surface-hover);
+            color: var(--red);
+            outline: none;
+        }
+
         .video-status {
-            padding: 34px 0;
+            padding: 26px 0;
             color: var(--muted);
             font-size: 15px;
             line-height: 1.8;
@@ -597,6 +660,15 @@
             <label for="video-knowledge">知识科普</label>
         </nav>
 
+        <div class="video-search-form">
+            <svg class="video-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input class="video-search-input" id="videoSearchInput" type="search" placeholder="搜索视频标题或分类（可用空格分隔关键词）" aria-label="搜索视频标题或分类，可用空格分隔关键词" autocomplete="off" spellcheck="false" />
+            <button class="video-search-clear" id="videoSearchClear" type="button" aria-label="清除搜索" hidden>×</button>
+        </div>
+
         <p class="video-status is-loading" id="videoStatus" role="status">正在加载视频…</p>
 
         <section class="video-list-card" id="videoListCard" hidden>
@@ -676,6 +748,8 @@
 
             var filter = document.getElementById('videoFilter');
             var slider = document.getElementById('videoFilterSlider');
+            var searchInput = document.getElementById('videoSearchInput');
+            var searchClear = document.getElementById('videoSearchClear');
             var status = document.getElementById('videoStatus');
             var listCard = document.getElementById('videoListCard');
             var list = document.getElementById('videoList');
@@ -898,20 +972,28 @@
             }
 
             function renderList() {
+                var raw = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                var terms = raw ? raw.split(/[\s\u3000]+/).filter(Boolean) : [];
+                var isSearching = terms.length > 0;
+
                 var filtered = videos.filter(function (video) {
+                    if (isSearching) {
+                        var haystack = [video.title, video.category, sourceLabel(video.url)].join(' ').toLowerCase();
+                        return terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+                    }
                     return video.category === currentCategory;
                 });
 
                 list.innerHTML = '';
-                listTitle.textContent = currentCategory;
+                listTitle.textContent = isSearching ? '搜索结果' : currentCategory;
                 listCount.textContent = filtered.length ? '共 ' + filtered.length + ' 个视频' : '';
                 listCard.hidden = false;
                 list.hidden = !filtered.length;
                 empty.hidden = Boolean(filtered.length);
 
                 if (!filtered.length) {
-                    emptyTitle.textContent = currentCategory;
-                    emptyNote.textContent = '该分类的视频正在整理中，敬请期待。';
+                    emptyTitle.textContent = isSearching ? '没有找到匹配的视频' : currentCategory;
+                    emptyNote.textContent = isSearching ? '换个关键词试试，或清空搜索查看全部分类。' : '该分类的视频正在整理中，敬请期待。';
                     return;
                 }
 
@@ -981,6 +1063,39 @@
                         }
 
                         status.hidden = true;
+                        if (searchInput) {
+                            var params = new URLSearchParams(window.location.search);
+                            var initQ = params.get('') || params.get('q') || params.get('search') || '';
+                            if (!initQ) {
+                                var rawQ = window.location.search.replace(/^\?/, '');
+                                if (rawQ.charAt(0) === '=') {
+                                    initQ = decodeURIComponent(rawQ.slice(1).split('&')[0].replace(/\+/g, ' '));
+                                }
+                            }
+                            if (initQ) {
+                                searchInput.value = initQ;
+                                if (searchClear) searchClear.hidden = false;
+                            }
+                            searchInput.addEventListener('input', function () {
+                                if (searchClear) searchClear.hidden = !searchInput.value;
+                                renderList();
+                            });
+                            searchInput.addEventListener('keydown', function (event) {
+                                if (event.key === 'Escape' && searchInput.value) {
+                                    searchInput.value = '';
+                                    if (searchClear) searchClear.hidden = true;
+                                    renderList();
+                                }
+                            });
+                            if (searchClear) {
+                                searchClear.addEventListener('click', function () {
+                                    searchInput.value = '';
+                                    searchClear.hidden = true;
+                                    searchInput.focus();
+                                    renderList();
+                                });
+                            }
+                        }
                         renderList();
                     })
                     .catch(function (error) {

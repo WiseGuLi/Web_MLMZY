@@ -110,7 +110,7 @@
             <div class="navigation-section">
                 <div class="navigation-section-head">
                     <h2 class="navigation-section-title" id="siteSearchTitle">全站检索</h2>
-                    <span class="navigation-section-note" id="navigationDataNote">文库、文章与箴言</span>
+                    <span class="navigation-section-note" id="navigationDataNote">文库、文章、箴言与资源</span>
                 </div>
 
                 <div class="navigation-search-form">
@@ -122,8 +122,8 @@
                         class="navigation-search-input"
                         id="siteSearchInput"
                         type="search"
-                        placeholder="搜索全部文库、文章与箴言，可用空格分隔关键词"
-                        aria-label="搜索全部文库、文章与箴言，可用空格分隔关键词"
+                        placeholder="搜索全站文库、文章、箴言、网站、视频、新闻媒体与资料库，可用空格分隔关键词"
+                        aria-label="搜索全站文库、文章、箴言与资源，可用空格分隔关键词"
                         autocomplete="off"
                         spellcheck="false"
                     />
@@ -140,9 +140,21 @@
                     <button class="navigation-type" type="button" data-type="quote" aria-pressed="false">
                         箴言 <span class="navigation-type-count" id="quoteTypeCount">0</span>
                     </button>
+                    <button class="navigation-type" type="button" data-type="website" aria-pressed="false">
+                        网站 <span class="navigation-type-count" id="websiteTypeCount">0</span>
+                    </button>
+                    <button class="navigation-type" type="button" data-type="video" aria-pressed="false">
+                        视频 <span class="navigation-type-count" id="videoTypeCount">0</span>
+                    </button>
+                    <button class="navigation-type" type="button" data-type="media" aria-pressed="false">
+                        新闻媒体 <span class="navigation-type-count" id="mediaTypeCount">0</span>
+                    </button>
+                    <button class="navigation-type" type="button" data-type="database" aria-pressed="false">
+                        资料库 <span class="navigation-type-count" id="databaseTypeCount">0</span>
+                    </button>
                 </div>
 
-                <p class="navigation-search-status is-loading" id="siteSearchStatus">正在加载全站文库、文章与箴言…</p>
+                <p class="navigation-search-status is-loading" id="siteSearchStatus">正在加载全站文库、文章、箴言与资源…</p>
                 <ul class="navigation-results" id="siteSearchResults" aria-live="polite"></ul>
                 <p class="navigation-search-empty" id="siteSearchEmpty" hidden>没有找到匹配的内容，换个关键词试试。</p>
             </div>

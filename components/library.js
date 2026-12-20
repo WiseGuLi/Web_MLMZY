@@ -103,6 +103,41 @@
             var viewSwitch = document.getElementById('viewSwitch');
             var viewButtons = Array.prototype.slice.call(viewSwitch.querySelectorAll('.view-btn'));
             var libraryContainer = document.querySelector('.library-container');
+
+            /* 搜索框下方快捷栏：去搜索全文库 + 窄屏隐藏/显示详细信息 */
+            var libraryTools = document.querySelector('.library-tools');
+            if (libraryTools && libraryTools.parentNode) {
+                var subtools = document.createElement('div');
+                subtools.className = 'library-subtools';
+
+                var allLibLink = document.createElement('a');
+                allLibLink.className = 'library-subtool-btn library-subtool-link';
+                allLibLink.href = '/navigation/?=';
+                allLibLink.textContent = '去搜索全文库 →';
+                var syncAllLibHref = function () {
+                    var q = searchInput ? searchInput.value.trim() : '';
+                    allLibLink.href = '/navigation/?=' + (q ? encodeURIComponent(q) : '');
+                };
+                if (searchInput) {
+                    searchInput.addEventListener('input', syncAllLibHref);
+                    syncAllLibHref();
+                }
+
+                var detailToggle = document.createElement('button');
+                detailToggle.type = 'button';
+                detailToggle.className = 'library-subtool-btn library-detail-toggle';
+                detailToggle.setAttribute('aria-pressed', 'false');
+                detailToggle.textContent = '隐藏详细信息';
+                detailToggle.addEventListener('click', function () {
+                    var hidden = document.body.classList.toggle('library-hide-details');
+                    detailToggle.setAttribute('aria-pressed', String(hidden));
+                    detailToggle.textContent = hidden ? '显示详细信息' : '隐藏详细信息';
+                });
+
+                subtools.appendChild(allLibLink);
+                subtools.appendChild(detailToggle);
+                libraryTools.parentNode.insertBefore(subtools, libraryTools.nextSibling);
+            }
             var narrowMedia = window.matchMedia('(max-width: 700px)');
             var threeColMedia = window.matchMedia('(min-width: 1100px)');
             var desiredView = 'single';

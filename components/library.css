@@ -1189,10 +1189,64 @@
             flex-shrink: 0;
         }
 
+        /* 搜索框下方快捷操作行：去搜索全文库 + 窄屏显示/隐藏详细信息 */
+        .library-subtools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: -0.65rem 0 1.25rem;
+        }
+
+        .library-subtool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.4;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+        }
+
+        .library-subtool-btn:hover,
+        .library-subtool-btn:focus-visible {
+            border-color: var(--red);
+            color: var(--red);
+            background: var(--surface-hover);
+            outline: none;
+        }
+
+        .library-detail-toggle {
+            display: none;
+        }
+
+        .library-detail-toggle[aria-pressed="true"] {
+            border-color: var(--red);
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        body.library-hide-details .book-desc,
+        body.library-hide-details .book-quote {
+            display: none !important;
+        }
+
         @media (hover: none) {
             .book-desc,
             .book-quote {
                 display: block;
+            }
+
+            .library-detail-toggle {
+                display: inline-flex;
             }
         }
 
@@ -1210,6 +1264,14 @@
         @media (max-width: 700px) {
             .library-tools {
                 margin-bottom: 1.1rem;
+            }
+
+            .library-subtools {
+                margin: -0.45rem 0 1.05rem;
+            }
+
+            .library-detail-toggle {
+                display: inline-flex;
             }
 
             .view-switch {

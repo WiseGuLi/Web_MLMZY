@@ -80,18 +80,90 @@
         return /^https?:\/\//i.test(String(value || '').trim());
     }
 
-    function render(rows) {
+    var allItems = [];
+    var searchInput = null;
+    var searchClear = null;
+
+    function mountSearchBox() {
+        if (!status || !status.parentNode) return;
+        var form = document.createElement('div');
+        form.className = 'resource-search-form';
+        form.innerHTML =
+            '<svg class="resource-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+            '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>' +
+            '<input class="resource-search-input" id="resourceSearchInput" type="search" ' +
+            'placeholder="搜索名称、简介、网址或可访问性（可用空格分隔关键词）" ' +
+            'aria-label="搜索资源条目，可用空格分隔关键词" autocomplete="off" spellcheck="false" />' +
+            '<button class="resource-search-clear" id="resourceSearchClear" type="button" aria-label="清除搜索" hidden>×</button>';
+
+        status.parentNode.insertBefore(form, status);
+        searchInput = form.querySelector('#resourceSearchInput');
+        searchClear = form.querySelector('#resourceSearchClear');
+
+        var params = new URLSearchParams(window.location.search);
+        var initQ = params.get('') || params.get('q') || params.get('search') || '';
+        if (!initQ) {
+            var raw = window.location.search.replace(/^\?/, '');
+            if (raw.charAt(0) === '=') {
+                initQ = decodeURIComponent(raw.slice(1).split('&')[0].replace(/\+/g, ' '));
+            }
+        }
+        if (initQ) {
+            searchInput.value = initQ;
+            searchClear.hidden = false;
+        }
+
+        searchInput.addEventListener('input', function () {
+            searchClear.hidden = !searchInput.value;
+            applyFilter();
+        });
+        searchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && searchInput.value) {
+                searchInput.value = '';
+                searchClear.hidden = true;
+                applyFilter();
+            }
+        });
+        searchClear.addEventListener('click', function () {
+            searchInput.value = '';
+            searchClear.hidden = true;
+            searchInput.focus();
+            applyFilter();
+        });
+    }
+
+    function applyFilter() {
+        var raw = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        var terms = raw ? raw.split(/[\s\u3000]+/).filter(Boolean) : [];
+        if (!terms.length) {
+            render(allItems, false);
+            return;
+        }
+        var matched = allItems.filter(function (item) {
+            var access = accessInfo(item.access).label;
+            var haystack = [item.name, item.description, item.url, access].join(' ').toLowerCase();
+            return terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+        });
+        render(matched, true);
+    }
+
+    function render(rows, isFiltering) {
         status.classList.remove('is-loading');
         status.hidden = false;
         list.innerHTML = '';
 
         if (!rows.length) {
-            status.textContent = '暂无条目。';
+            status.textContent = isFiltering
+                ? '共找到 0 / ' + allItems.length + ' 条匹配资源。'
+                : '暂无条目。';
+            empty.textContent = isFiltering ? '没有找到匹配的资源，换个关键词试试。' : '暂无条目。';
             empty.hidden = false;
             return;
         }
 
-        status.textContent = '共 ' + rows.length + ' 条资源。';
+        status.textContent = isFiltering
+            ? '找到 ' + rows.length + ' / ' + allItems.length + ' 条匹配资源。'
+            : '共 ' + rows.length + ' 条资源。';
         empty.hidden = true;
 
         rows.forEach(function (item) {
@@ -136,6 +208,8 @@
         });
     }
 
+    mountSearchBox();
+
     fetch(config + '?t=' + Date.now(), { cache: 'no-store' })
         .then(function (response) {
             if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -144,7 +218,8 @@
         .then(function (text) {
             var rows = parseCsv(text);
             if (rows.length < 2) {
-                render([]);
+                allItems = [];
+                applyFilter();
                 return;
             }
 
@@ -158,7 +233,7 @@
                 throw new Error('资源 CSV 缺少名称或网址列');
             }
 
-            var items = rows.slice(1).map(function (cells) {
+            allItems = rows.slice(1).map(function (cells) {
                 var name = String(cells[nameIndex] || '').trim();
                 if (!name) return null;
                 return {
@@ -169,7 +244,7 @@
                 };
             }).filter(Boolean);
 
-            render(items);
+            applyFilter();
         })
         .catch(function (error) {
             console.warn('资源数据加载失败:', error);

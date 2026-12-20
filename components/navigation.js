@@ -17,6 +17,11 @@
     ];
     var ARTICLE_CONFIG = '/data/文章.csv';
     var QUOTE_CONFIG = '/data/箴言.csv';
+    var WEBSITE_CONFIG = '/data/资源/网站.csv';
+    var VIDEO_CONFIG = '/data/资源/视频.csv';
+    var MEDIA_CONFIG = '/data/资源/新闻媒体.csv';
+    var DATABASE_CONFIG = '/data/资源/资料库.csv';
+    var VIDEO_CATEGORIES = ['网站宣传片', '知识科普'];
     var MERGED = '马克思 & 恩格斯';
 
     var input = document.getElementById('siteSearchInput');
@@ -28,11 +33,19 @@
     var libraryCount = document.getElementById('libraryTypeCount');
     var articleCount = document.getElementById('articleTypeCount');
     var quoteCount = document.getElementById('quoteTypeCount');
+    var websiteCount = document.getElementById('websiteTypeCount');
+    var videoCount = document.getElementById('videoTypeCount');
+    var mediaCount = document.getElementById('mediaTypeCount');
+    var databaseCount = document.getElementById('databaseTypeCount');
     var dataNote = document.getElementById('navigationDataNote');
 
     var books = [];
     var articles = [];
     var quotes = [];
+    var websites = [];
+    var videos = [];
+    var medias = [];
+    var databases = [];
     var activeType = 'library';
     var activePanel = 'nav';
     var panelButtons = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel]'));
@@ -195,6 +208,95 @@
         });
     }
 
+    function resourceAccessLabel(value) {
+        var text = String(value == null ? '' : value).trim();
+        if (!text) return '';
+        if (/^(true|1|yes|是|可访问|能)$/i.test(text)) return '中国大陆可访问';
+        if (/^(false|0|no|否|不可访问|不能)$/i.test(text)) return '中国大陆可能无法访问';
+        return '';
+    }
+
+    function loadResourceCsv(configUrl, nameHeaders, targetSetter) {
+        return fetchText(configUrl).then(function (text) {
+            if (!text) return;
+            var rows = parseCsv(text);
+            if (rows.length < 2) return;
+            var headers = rows[0].map(function (cell) { return cell.trim(); });
+            var nameIndex = findColumn(headers, nameHeaders);
+            if (nameIndex === -1) nameIndex = 0;
+            var descIndex = findColumn(headers, ['简介', '描述']);
+            var urlIndex = findColumn(headers, ['网址', '链接', '地址']);
+            var accessIndex = findColumn(headers, ['可访问性']);
+            if (urlIndex === -1) return;
+            targetSetter(rows.slice(1).map(function (cells) {
+                var name = String(cells[nameIndex] || '').trim();
+                if (!name) return null;
+                return {
+                    name: name,
+                    description: descIndex === -1 ? '' : String(cells[descIndex] || '').trim(),
+                    url: String(cells[urlIndex] || '').trim(),
+                    access: accessIndex === -1 ? '' : resourceAccessLabel(cells[accessIndex])
+                };
+            }).filter(Boolean));
+        });
+    }
+
+    function extractUrl(value) {
+        var match = String(value || '').match(/https?:\/\/[^\s，。；;、<>"]+/i);
+        return match ? match[0].replace(/[),.;，。；、]+$/, '') : '';
+    }
+
+    function cleanVideoTitle(value) {
+        return String(value || '').replace(/[【】\[\]]/g, ' ').replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function loadVideos() {
+        return fetchText(VIDEO_CONFIG).then(function (text) {
+            if (!text) return;
+            var rows = parseCsv(text);
+            if (!rows.length) return;
+            var headers = rows[0].map(function (cell) { return String(cell || '').trim(); });
+            var lowerHeaders = headers.map(function (h) { return h.toLowerCase(); });
+            var nameIndex = findColumn(lowerHeaders, ['视频名称', '名称', '标题', '视频标题', 'title', 'name']);
+            var urlIndex = findColumn(lowerHeaders, ['视频链接', '链接', '地址', '视频地址', 'url', 'link']);
+            var categoryIndex = findColumn(lowerHeaders, ['分类', '类别', '栏目', '视频分类', 'category']);
+            var result = [];
+            var seen = Object.create(null);
+            function add(title, url, category) {
+                var cleanUrl = extractUrl(url);
+                if (!cleanUrl) return;
+                var cleanCat = String(category || '').trim();
+                if (VIDEO_CATEGORIES.indexOf(cleanCat) === -1) cleanCat = VIDEO_CATEGORIES[0];
+                var key = cleanUrl + '|' + cleanCat;
+                if (seen[key]) return;
+                seen[key] = true;
+                result.push({
+                    title: cleanVideoTitle(title) || 'B 站视频',
+                    category: cleanCat,
+                    url: cleanUrl
+                });
+            }
+            if (nameIndex !== -1 && urlIndex !== -1) {
+                for (var r = 1; r < rows.length; r++) {
+                    add(rows[r][nameIndex], rows[r][urlIndex], categoryIndex === -1 ? VIDEO_CATEGORIES[0] : rows[r][categoryIndex]);
+                }
+            } else {
+                for (var rowIndex = 1; rowIndex < rows.length; rowIndex++) {
+                    var cells = rows[rowIndex];
+                    for (var col = 0; col < cells.length; col++) {
+                        var cat = headers[col];
+                        if (VIDEO_CATEGORIES.indexOf(cat) === -1) continue;
+                        var cell = String(cells[col] || '').trim();
+                        var url = extractUrl(cell);
+                        if (!url) continue;
+                        add(cell.replace(url, ''), url, cat);
+                    }
+                }
+            }
+            videos = result;
+        });
+    }
+
     function getTerms() {
         return input.value.trim().toLowerCase().split(/[\s\u3000]+/).filter(Boolean);
     }
@@ -274,6 +376,18 @@
         var haystack = [quote.text, quote.source].join(' ').toLowerCase();
         if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
         return titleScore(quote.text, terms, rawQuery);
+    }
+
+    function resourceScore(item, terms, rawQuery) {
+        var haystack = [item.name, item.description, item.url, item.access].join(' ').toLowerCase();
+        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
+        return titleScore(item.name, terms, rawQuery);
+    }
+
+    function videoScore(video, terms, rawQuery) {
+        var haystack = [video.title, video.category, video.url].join(' ').toLowerCase();
+        if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
+        return titleScore(video.title, terms, rawQuery);
     }
 
     function filterAndRank(list, scorer, terms, rawQuery) {
@@ -398,6 +512,70 @@
         return item;
     }
 
+    function renderResource(resItem, categoryLabel) {
+        var item = document.createElement('li');
+        item.className = 'navigation-result';
+
+        var main = document.createElement('div');
+        main.className = 'navigation-result-main';
+
+        var isUrl = /^https?:\/\//i.test(resItem.url || '');
+        var titleEl = document.createElement(isUrl ? 'a' : 'div');
+        titleEl.className = 'navigation-result-title';
+        titleEl.textContent = resItem.name;
+        if (isUrl) {
+            titleEl.href = resItem.url;
+            titleEl.target = '_blank';
+            titleEl.rel = 'noopener noreferrer';
+        }
+        main.appendChild(titleEl);
+        main.appendChild(makeMeta([categoryLabel, resItem.access || '']));
+
+        if (resItem.description) {
+            var desc = document.createElement('p');
+            desc.className = 'navigation-result-desc';
+            desc.textContent = resItem.description;
+            main.appendChild(desc);
+        }
+
+        item.appendChild(main);
+        if (isUrl) {
+            var go = document.createElement('span');
+            go.className = 'navigation-result-go';
+            go.setAttribute('aria-hidden', 'true');
+            go.textContent = '↗';
+            item.appendChild(go);
+        }
+        return item;
+    }
+
+    function renderVideo(video) {
+        var item = document.createElement('li');
+        item.className = 'navigation-result';
+
+        var main = document.createElement('div');
+        main.className = 'navigation-result-main';
+
+        var link = document.createElement('a');
+        link.className = 'navigation-result-title';
+        link.href = '/resources/video/?=' + encodeURIComponent(video.title);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = video.title;
+
+        main.appendChild(link);
+        main.appendChild(makeMeta(['资源：视频', '分类：' + video.category]));
+
+        var go = document.createElement('span');
+        go.className = 'navigation-result-go';
+        go.setAttribute('aria-hidden', 'true');
+        go.textContent = '↗';
+
+        item.appendChild(main);
+        item.appendChild(go);
+        return item;
+    }
+
     function render() {
         var terms = getTerms();
         var rawQuery = input.value.trim().toLowerCase();
@@ -409,10 +587,18 @@
         var matchedBooks = terms.length ? filterAndRank(books, bookScore, terms, rawQuery) : [];
         var matchedArticles = terms.length ? filterAndRank(articles, articleScore, terms, rawQuery) : [];
         var matchedQuotes = terms.length ? filterAndRank(quotes, quoteScore, terms, rawQuery) : [];
+        var matchedWebsites = terms.length ? filterAndRank(websites, resourceScore, terms, rawQuery) : [];
+        var matchedVideos = terms.length ? filterAndRank(videos, videoScore, terms, rawQuery) : [];
+        var matchedMedias = terms.length ? filterAndRank(medias, resourceScore, terms, rawQuery) : [];
+        var matchedDatabases = terms.length ? filterAndRank(databases, resourceScore, terms, rawQuery) : [];
 
         libraryCount.textContent = String(matchedBooks.length);
         articleCount.textContent = String(matchedArticles.length);
         if (quoteCount) quoteCount.textContent = String(matchedQuotes.length);
+        if (websiteCount) websiteCount.textContent = String(matchedWebsites.length);
+        if (videoCount) videoCount.textContent = String(matchedVideos.length);
+        if (mediaCount) mediaCount.textContent = String(matchedMedias.length);
+        if (databaseCount) databaseCount.textContent = String(matchedDatabases.length);
 
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
@@ -420,13 +606,23 @@
 
         if (!terms.length) {
             status.hidden = false;
-            status.textContent = '输入关键词，检索全站文库、文章与箴言。';
+            status.textContent = '输入关键词，检索全站文库、文章、箴言与四类资源。';
             return;
         }
 
-        var active = activeType === 'library' ? matchedBooks : (activeType === 'article' ? matchedArticles : matchedQuotes);
+        var map = {
+            library: matchedBooks,
+            article: matchedArticles,
+            quote: matchedQuotes,
+            website: matchedWebsites,
+            video: matchedVideos,
+            media: matchedMedias,
+            database: matchedDatabases
+        };
+        var active = map[activeType] || [];
+        var totalResources = matchedWebsites.length + matchedVideos.length + matchedMedias.length + matchedDatabases.length;
         status.hidden = false;
-        status.textContent = '找到 ' + matchedBooks.length + ' 本文库书籍，' + matchedArticles.length + ' 篇文章，' + matchedQuotes.length + ' 条箴言。';
+        status.textContent = '找到 ' + matchedBooks.length + ' 本文库书籍，' + matchedArticles.length + ' 篇文章，' + matchedQuotes.length + ' 条箴言，' + totalResources + ' 条资源。';
 
         if (!active.length) {
             empty.hidden = false;
@@ -436,7 +632,11 @@
         active.forEach(function (item) {
             if (activeType === 'library') results.appendChild(renderBook(item));
             else if (activeType === 'article') results.appendChild(renderArticle(item));
-            else results.appendChild(renderQuote(item));
+            else if (activeType === 'quote') results.appendChild(renderQuote(item));
+            else if (activeType === 'website') results.appendChild(renderResource(item, '资源：网站'));
+            else if (activeType === 'video') results.appendChild(renderVideo(item));
+            else if (activeType === 'media') results.appendChild(renderResource(item, '资源：新闻媒体'));
+            else if (activeType === 'database') results.appendChild(renderResource(item, '资源：资料库'));
         });
     }
 
@@ -454,7 +654,8 @@
             clearButton.hidden = false;
         }
         var type = params.get('type');
-        if (type === 'article' || type === 'library' || type === 'quote') activeType = type;
+        var validTypes = ['library', 'article', 'quote', 'website', 'video', 'media', 'database'];
+        if (validTypes.indexOf(type) !== -1) activeType = type;
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
         });
@@ -498,19 +699,32 @@
     setPanel(hasSearchLink ? 'search' : 'nav', false);
     if (hasSearchLink) updateSearchUrl();
     status.hidden = false;
-    status.textContent = '正在加载全站文库、文章与箴言…';
+    status.textContent = '正在加载全站文库、文章、箴言与资源…';
 
-    Promise.all([loadBooks(), loadArticles(), loadQuotes()]).then(function () {
+    Promise.all([
+        loadBooks(),
+        loadArticles(),
+        loadQuotes(),
+        loadResourceCsv(WEBSITE_CONFIG, ['网站名称', '名称'], function (items) { websites = items; }),
+        loadVideos(),
+        loadResourceCsv(MEDIA_CONFIG, ['媒体名称', '名称'], function (items) { medias = items; }),
+        loadResourceCsv(DATABASE_CONFIG, ['资料库名称', '名称'], function (items) { databases = items; })
+    ]).then(function () {
         status.classList.remove('is-loading');
+        var resTotal = websites.length + videos.length + medias.length + databases.length;
         if (dataNote) {
-            dataNote.textContent = '已载入 ' + books.length + ' 本文库书籍、' + articles.length + ' 篇文章、' + quotes.length + ' 条箴言';
+            dataNote.textContent = '已载入 ' + books.length + ' 本书、' + articles.length + ' 篇文章、' + quotes.length + ' 条箴言、' + resTotal + ' 条资源';
         }
         if (input.value) render();
         else {
             libraryCount.textContent = '0';
             articleCount.textContent = '0';
             if (quoteCount) quoteCount.textContent = '0';
-            status.textContent = '输入关键词，检索全站文库、文章与箴言。';
+            if (websiteCount) websiteCount.textContent = '0';
+            if (videoCount) videoCount.textContent = '0';
+            if (mediaCount) mediaCount.textContent = '0';
+            if (databaseCount) databaseCount.textContent = '0';
+            status.textContent = '输入关键词，检索全站文库、文章、箴言与四类资源。';
         }
     }).catch(function (error) {
         console.warn('全站检索数据加载失败:', error);
