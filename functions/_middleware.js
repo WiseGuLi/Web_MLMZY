@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '113';
+const SHARED_VER = '115';
 
 const DARK_TOKENS_CSS =
     '@view-transition{navigation:auto}' +

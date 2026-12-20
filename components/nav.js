@@ -972,7 +972,13 @@ var closeNavDetailsAnimated = null;
         if (event.target.closest && event.target.closest('[data-download-android]')) {
             var url = current.getAttribute('data-android-url') || '';
             if (url) {
-                window.open(url, '_blank', 'noopener');
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = url.split('/').pop() || 'web_mlmzy.apk';
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
                 closeModal();
                 return;
             }
