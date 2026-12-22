@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="content-language" content="zh-CN" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#9e1414" />
+  <title>独立站全链路交互式架构导图 | 马列毛主义学习站</title>
+  <script src="/components/site-font.js?v=100"></script>
+  <link rel="stylesheet" href="/components/site-font.css?v=100" />
+  <style>
+    :root {
+      --wf-bg: #ffffff;
+      --wf-dot: #e5e7eb;
+      --wf-panel: rgba(255, 255, 255, 0.92);
+      --wf-border: #e2e8f0;
+      --wf-ink: #0f172a;
+      --wf-ink-soft: #334155;
+      --wf-muted: #64748b;
+      --wf-hover: #f1f5f9;
+      --wf-macro-bg: #f8fafc;
+      --wf-macro-stroke: #cbd5e1;
+      --wf-sub-bg: rgba(255, 255, 255, 0.88);
+      --wf-card-bg: #ffffff;
+      --wf-card-stroke: #cbd5e1;
+      --wf-label-bg: #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      --wf-bg: #121214;
+      --wf-dot: #26262d;
+      --wf-panel: rgba(24, 24, 28, 0.92);
+      --wf-border: #32323b;
+      --wf-ink: #f1f1f4;
+      --wf-ink-soft: #d4d4dc;
+      --wf-muted: #a1a1ad;
+      --wf-hover: #28282f;
+      --wf-macro-bg: #18181d;
+      --wf-macro-stroke: #3a3a45;
+      --wf-sub-bg: rgba(28, 28, 34, 0.9);
+      --wf-card-bg: #202027;
+      --wf-card-stroke: #3f3f4a;
+      --wf-label-bg: #1c1c22;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--wf-bg);
+      color: var(--wf-ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--wf-bg);
+      background-image: radial-gradient(var(--wf-dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas-wrapper.is-panning {
+      cursor: grabbing;
+    }
+
+    #arch-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .arch-node {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+    .arch-node:hover .node-card {
+      stroke-width: 2.4;
+    }
+    .arch-edge-path,
+    .arch-edge-label {
+      transition: opacity 0.18s ease;
+    }
+    .dimmed {
+      opacity: 0.1 !important;
+    }
+    .edge-active .edge-path {
+      stroke-width: 3.1 !important;
+      stroke-opacity: 1 !important;
+    }
+
+    /* 左上角返回与标题条 */
+    #top-bar-floating {
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--wf-panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--wf-border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      max-width: calc(100% - 28px);
+    }
+
+    .back-about-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--wf-border);
+      background: var(--wf-card-bg);
+      color: var(--wf-ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .back-about-btn:hover {
+      border-color: #9e1414;
+      color: #9e1414;
+    }
+
+    .wf-page-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--wf-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 右下角可折叠悬浮图例与缩放工具 */
+    #floating-controls {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--wf-panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--wf-border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      max-width: calc(100% - 28px);
+    }
+
+    .controls-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--wf-border);
+      background: var(--wf-card-bg);
+      color: var(--wf-ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      background: var(--wf-hover);
+      color: var(--wf-ink);
+    }
+
+    #legend-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--wf-border);
+    }
+
+    #floating-controls.is-collapsed #legend-body {
+      display: none;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 6px 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--wf-ink-soft);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .legend-item:hover {
+      background: var(--wf-hover);
+    }
+    .legend-item.active {
+      background: var(--wf-hover);
+      border-color: var(--wf-border);
+      color: var(--wf-ink);
+    }
+    .legend-item.inactive {
+      opacity: 0.35;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: var(--wf-muted);
+    }
+
+    @media (max-width: 720px) {
+      .wf-page-title {
+        display: none;
+      }
+
+      .legend-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrapper">
+    <div id="top-bar-floating">
+      <a class="back-about-btn" href="/about/#opensource">← 返回关于本站</a>
+      <span class="wf-page-title">独立站全链路交互式架构导图</span>
+    </div>
+
+    <svg id="arch-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs id="svg-defs"></defs>
+      <g id="svg-viewport"></g>
+    </svg>
+
+    <div id="floating-controls">
+      <div class="controls-head">
+        <div class="ctrl-btn-group">
+          <button id="btn-toggle-legend" class="ctrl-btn" type="button" aria-expanded="true">收起图例</button>
+          <button id="btn-zoom-out" class="ctrl-btn" type="button" aria-label="缩小">－</button>
+          <button id="btn-zoom-in" class="ctrl-btn" type="button" aria-label="放大">＋</button>
+          <button id="btn-reset" class="ctrl-btn" type="button">重置视图</button>
+        </div>
+      </div>
+      <div id="legend-body">
+        <div id="legend-list" class="legend-grid"></div>
+        <span class="hint-text">滚轮/双指缩放 · 拖拽平移 · 点击节点高亮上下游</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 6 色链路定义
+      // =========================================================================
+      const FLOWS = {
+        network: { name: '网络与代理流', color: '#7c3aed' },
+        money:   { name: '资金与支付流', color: '#d97706' },
+        account: { name: '账号与认证依赖流', color: '#0891b2' },
+        dev:     { name: 'AI / 本地工具与部署流', color: '#2563eb' },
+        data:    { name: '数据 / 存储 / 路由与统计流', color: '#059669' },
+        user:    { name: '用户访问 / 域名与客户端分发流', color: '#e11d48' }
+      };
+
+      // =========================================================================
+      // 2. 两大宏观分区与内部子分组
+      // =========================================================================
+      const CONTENT_BOUNDS = { minX: 20, minY: 10, maxX: 2460, maxY: 1445 };
+
+      const MACRO_ZONES = [
+        {
+          id: 'prereq',
+          title: '前置条件层（网络 · 账号 · 资金）',
+          x: 32, y: 36, w: 690, h: 1396
+        },
+        {
+          id: 'tech',
+          title: '核心技术架构层（AI · 本地工具与调试 · 部署 · 运行与分发）',
+          x: 758, y: 36, w: 1690, h: 1396
+        }
+      ];
+
+      const SUB_ZONES = [
+        { title: '网络环境区', x: 58, y: 88, w: 638, h: 210, color: '#7c3aed' },
+        { title: '账号体系区', x: 58, y: 330, w: 638, h: 310, color: '#0891b2' },
+        { title: '域名购买', x: 58, y: 672, w: 638, h: 160, color: '#e11d48' },
+        { title: '完整资金流区', x: 58, y: 864, w: 638, h: 538, color: '#d97706' },
+
+        { title: 'AI 辅助区', x: 786, y: 88, w: 370, h: 260, color: '#2563eb' },
+        { title: '本地开发、模拟与资源处理层', x: 1184, y: 88, w: 850, h: 340, color: '#2563eb' },
+        { title: '代码托管', x: 786, y: 378, w: 370, h: 140, color: '#2563eb' },
+        { title: 'Cloudflare 核心架构区', x: 786, y: 548, w: 860, h: 854, color: '#059669' },
+        { title: '外部存储与统计', x: 1676, y: 458, w: 358, h: 250, color: '#059669' },
+        { title: '网站与客户端成品区', x: 1676, y: 738, w: 744, h: 480, color: '#e11d48' },
+        { title: '终端用户', x: 1676, y: 1248, w: 744, h: 154, color: '#e11d48' }
+      ];
+
+      // =========================================================================
+      // 3. 完整节点定义
+      // =========================================================================
+      const NODES = [
+        { id: 'proxy_app', label: '代理软件', sub: '本地分流与转发', x: 156, y: 200, w: 146, h: 56, color: '#7c3aed', shape: 'card' },
+        { id: 'airport', label: '机场代理节点', sub: '跨境中转出口', x: 376, y: 200, w: 154, h: 56, color: '#7c3aed', shape: 'card' },
+        { id: 'static_ip', label: '静态住宅 IP', sub: '纯净家宽', x: 594, y: 200, w: 154, h: 56, color: '#7c3aed', shape: 'card' },
+
+        { id: 'google', label: 'Google', sub: 'Google 账号 / 邮箱', x: 200, y: 490, w: 176, h: 64, color: '#0891b2', shape: 'hex' },
+        { id: 'github_acc', label: 'GitHub 账号', sub: '代码托管身份', x: 536, y: 426, w: 166, h: 54, color: '#0891b2', shape: 'card' },
+        { id: 'cf_acc', label: 'Cloudflare 账号', sub: '云平台管理身份', x: 536, y: 556, w: 166, h: 54, color: '#0891b2', shape: 'card' },
+
+        { id: 'registrar', label: '域名商', sub: '域名注册服务商', x: 200, y: 760, w: 156, h: 56, color: '#e11d48', shape: 'card' },
+        { id: 'domain', label: '域名', sub: '网站访问入口', x: 536, y: 760, w: 144, h: 56, color: '#e11d48', shape: 'pill' },
+
+        { id: 'money', label: '钱', sub: '资金源头', x: 166, y: 1300, w: 120, h: 54, color: '#d97706', shape: 'pill' },
+        { id: 'alipay', label: '支付宝', sub: '国内快捷支付', x: 486, y: 1300, w: 156, h: 56, color: '#d97706', shape: 'card' },
+        { id: 'cmb_card', label: '招行万事达银行卡', sub: '普卡', x: 376, y: 1040, w: 196, h: 62, color: '#d97706', shape: 'card' },
+
+        { id: 'ai', label: 'AI', sub: '智能辅助引擎', x: 868, y: 222, w: 108, h: 56, color: '#2563eb', shape: 'hex' },
+        { id: 'gemini', label: 'Gemini', sub: '大模型辅助', x: 1054, y: 166, w: 144, h: 52, color: '#2563eb', shape: 'card' },
+        { id: 'deepseek', label: 'DeepSeek', sub: '大模型辅助', x: 1054, y: 278, w: 144, h: 52, color: '#2563eb', shape: 'card' },
+
+        { id: 'code', label: '代码', sub: '前后端源码', x: 1294, y: 166, w: 136, h: 52, color: '#2563eb', shape: 'pill' },
+        { id: 'local_sim', label: '本地模拟环境', sub: '本地模拟运行与调试', x: 1584, y: 166, w: 186, h: 56, color: '#2563eb', shape: 'card' },
+        { id: 'gh_desktop', label: 'GitHub Desktop', sub: '桌面端提交', x: 1894, y: 166, w: 176, h: 56, color: '#2563eb', shape: 'card' },
+
+        { id: 'web_assets', label: '全网资源', sub: '网站大部分资源来源', x: 1294, y: 348, w: 164, h: 56, color: '#2563eb', shape: 'card' },
+        { id: 'local_tools', label: '本地处理小工具集', sub: '图片转 WebP / Icon / PDF 处理等', x: 1594, y: 348, w: 230, h: 58, color: '#2563eb', shape: 'card' },
+        { id: 'auto_script', label: '网站管理自动化脚本', sub: '快捷管理与上传网站资源', x: 1906, y: 348, w: 196, h: 58, color: '#2563eb', shape: 'card' },
+
+        { id: 'gh_repo', label: 'GitHub 仓库', sub: '源码托管与触发构建', x: 972, y: 456, w: 184, h: 56, color: '#2563eb', shape: 'card' },
+
+        { id: 'cf_core', label: 'Cloudflare', sub: 'Serverless 核心平台', x: 972, y: 948, w: 186, h: 72, color: '#059669', shape: 'hex' },
+        { id: 'cf_dns', label: '域名托管 / CDN', sub: '全球边缘解析与加速', x: 972, y: 664, w: 186, h: 56, color: '#059669', shape: 'card' },
+        { id: 'cf_waf', label: '缓存 / 安全 / 规则', sub: '必备', x: 972, y: 1240, w: 186, h: 56, color: '#059669', shape: 'card' },
+
+        { id: 'cf_pages', label: 'Cloudflare Pages', sub: '静态前端构建托管', x: 1466, y: 640, w: 184, h: 54, color: '#059669', shape: 'card' },
+        { id: 'cf_worker', label: 'Cloudflare Worker', sub: '边缘无服务器计算', x: 1466, y: 790, w: 184, h: 54, color: '#059669', shape: 'card' },
+        { id: 'cf_d1', label: 'Cloudflare D1', sub: '数据库', x: 1466, y: 940, w: 184, h: 54, color: '#059669', shape: 'card' },
+        { id: 'cf_r2', label: 'Cloudflare R2', sub: '对象存储', x: 1466, y: 1090, w: 184, h: 54, color: '#059669', shape: 'card' },
+        { id: 'cf_mail', label: '邮件路由', sub: '仅收信转发', x: 1466, y: 1260, w: 184, h: 54, color: '#059669', shape: 'card' },
+
+        { id: 'b2', label: 'Backblaze B2 存储', sub: '大容量对象存储', x: 1854, y: 544, w: 194, h: 56, color: '#059669', shape: 'card' },
+        { id: 'librecounter', label: 'LibreCounter', sub: '监控统计', x: 1854, y: 648, w: 184, h: 54, color: '#059669', shape: 'card' },
+
+        { id: 'frontend', label: '静态源码 / 前端', sub: '页面展示层', x: 1814, y: 820, w: 164, h: 52, color: '#059669', shape: 'card' },
+        { id: 'data', label: '数据', sub: '动态业务数据', x: 1814, y: 930, w: 144, h: 52, color: '#059669', shape: 'card' },
+        { id: 'assets', label: '资源', sub: '图片/文件/媒体', x: 1814, y: 1040, w: 144, h: 52, color: '#059669', shape: 'card' },
+        { id: 'domain_mail', label: '域名邮箱', sub: '对外联系收信地址', x: 1814, y: 1150, w: 156, h: 52, color: '#059669', shape: 'card' },
+
+        { id: 'website', label: '网站', sub: '独立站服务实体', x: 2132, y: 948, w: 152, h: 70, color: '#e11d48', shape: 'hex' },
+        { id: 'android_studio', label: 'Android Studio', sub: '安卓构建工具', x: 2306, y: 820, w: 172, h: 54, color: '#e11d48', shape: 'card' },
+        { id: 'apk', label: '安卓 APK 客户端', sub: '移动端安装包', x: 2306, y: 1114, w: 172, h: 56, color: '#e11d48', shape: 'card' },
+
+        { id: 'user', label: '用户', sub: 'Web 与安卓端访客', x: 2050, y: 1330, w: 164, h: 58, color: '#e11d48', shape: 'pill' }
+      ];
+
+      // =========================================================================
+      // 4. 6 色分色连线定义（微调部分标签落点，减少交叉遮挡）
+      // =========================================================================
+      const EDGES = [
+        { from: 'proxy_app', to: 'airport', label: '', flow: 'network', bidir: true, curve: 0 },
+        { from: 'airport', to: 'static_ip', label: '', flow: 'network', bidir: true, curve: 0 },
+        { from: 'static_ip', to: 'google', label: '才能访问/使用', flow: 'network', curve: 26, labelT: 0.48 },
+        { from: 'static_ip', to: 'github_acc', label: '更好访问/使用', flow: 'network', curve: -18, labelT: 0.5 },
+        { from: 'static_ip', to: 'cf_acc', label: '更好访问/使用', flow: 'network', curve: 46, labelT: 0.62 },
+        { from: 'static_ip', to: 'gemini', label: '才能访问/使用', flow: 'network', curve: -36, labelT: 0.5 },
+
+        { from: 'money', to: 'cmb_card', label: '充', flow: 'money', curve: -24 },
+        { from: 'money', to: 'alipay', label: '充', flow: 'money', curve: 0 },
+        { from: 'alipay', to: 'cmb_card', label: '给', flow: 'money', curve: 18 },
+        { from: 'alipay', to: 'airport', label: '付', flow: 'money', curve: -180, labelT: 0.3 },
+        { from: 'alipay', to: 'static_ip', label: '付', flow: 'money', curve: 115, labelT: 0.34 },
+        { from: 'alipay', to: 'deepseek', label: '付', flow: 'money', curve: 150, labelT: 0.58 },
+        { from: 'cmb_card', to: 'google', label: '绑定', flow: 'money', curve: -45, labelT: 0.5 },
+        { from: 'cmb_card', to: 'cf_acc', label: '绑定', flow: 'money', curve: 24, labelT: 0.52 },
+        { from: 'cmb_card', to: 'domain', label: '更方便购买', flow: 'money', curve: 18, labelT: 0.52 },
+        { from: 'cmb_card', to: 'gemini', label: '付', flow: 'money', curve: -95, labelT: 0.45 },
+        { from: 'cmb_card', to: 'b2', label: '绑定/按需付', flow: 'money', curve: 140, labelT: 0.64 },
+
+        { from: 'google', to: 'github_acc', label: '注册', flow: 'account', curve: -10 },
+        { from: 'google', to: 'cf_acc', label: '更好注册', flow: 'account', curve: 10 },
+        { from: 'github_acc', to: 'gh_repo', label: '归属/管理', flow: 'account', curve: -10 },
+        { from: 'cf_acc', to: 'cf_core', label: '归属/管理', flow: 'account', curve: 22, labelT: 0.45 },
+
+        { from: 'ai', to: 'gemini', label: '', flow: 'dev', curve: -12 },
+        { from: 'ai', to: 'deepseek', label: '', flow: 'dev', curve: 12 },
+        { from: 'gemini', to: 'code', label: '写', flow: 'dev', curve: 0 },
+        { from: 'deepseek', to: 'code', label: '写', flow: 'dev', curve: -16, labelT: 0.44 },
+        { from: 'gemini', to: 'auto_script', label: '写', flow: 'dev', curve: 45, labelT: 0.52 },
+        { from: 'deepseek', to: 'auto_script', label: '写', flow: 'dev', curve: 48, labelT: 0.62 },
+        { from: 'code', to: 'local_sim', label: '调试/预览', flow: 'dev', curve: 0 },
+        { from: 'local_sim', to: 'gh_desktop', label: '验证后提交', flow: 'dev', curve: 0 },
+        { from: 'gh_desktop', to: 'gh_repo', label: '推送', flow: 'dev', curve: 65, labelT: 0.5 },
+        { from: 'gh_repo', to: 'cf_pages', label: '自动构建部署', flow: 'dev', curve: -16, labelT: 0.5 },
+        { from: 'web_assets', to: 'local_tools', label: '采集/清洗', flow: 'dev', curve: 0 },
+        { from: 'local_tools', to: 'auto_script', label: '批量处理后', flow: 'dev', curve: 0 },
+        { from: 'auto_script', to: 'cf_r2', label: '快捷上传/管理', flow: 'dev', curve: -75, labelT: 0.46 },
+        { from: 'auto_script', to: 'b2', label: '快捷上传/管理', flow: 'dev', curve: 18, labelT: 0.52 },
+        { from: 'auto_script', to: 'website', label: '资源管理', flow: 'dev', curve: -45, labelT: 0.5 },
+
+        { from: 'cf_core', to: 'cf_dns', label: '', flow: 'data', curve: 0 },
+        { from: 'cf_core', to: 'cf_waf', label: '', flow: 'data', curve: 0 },
+        { from: 'cf_core', to: 'cf_pages', label: '', flow: 'data', curve: -16 },
+        { from: 'cf_core', to: 'cf_worker', label: '', flow: 'data', curve: -8 },
+        { from: 'cf_core', to: 'cf_d1', label: '', flow: 'data', curve: 0 },
+        { from: 'cf_core', to: 'cf_r2', label: '', flow: 'data', curve: 8 },
+        { from: 'cf_core', to: 'cf_mail', label: '', flow: 'data', curve: 18 },
+
+        { from: 'cf_pages', to: 'frontend', label: '提供', flow: 'data', curve: -14 },
+        { from: 'cf_d1', to: 'data', label: '请求/返回', flow: 'data', bidir: true, curve: 0 },
+        { from: 'cf_worker', to: 'cf_d1', label: '读写', flow: 'data', bidir: true, curve: 34 },
+        { from: 'cf_worker', to: 'b2', label: '请求/代理', flow: 'data', bidir: true, curve: -22 },
+        { from: 'cf_r2', to: 'assets', label: '请求/提供', flow: 'data', bidir: true, curve: 0 },
+        { from: 'b2', to: 'assets', label: '提供', flow: 'data', curve: -55, labelT: 0.55 },
+        { from: 'domain_mail', to: 'cf_mail', label: '收信发送', flow: 'data', curve: 12 },
+        { from: 'cf_mail', to: 'google', label: '转发至邮箱', flow: 'data', curve: 140, labelT: 0.45 },
+        { from: 'website', to: 'librecounter', label: '访问统计', flow: 'data', curve: -28, labelT: 0.52 },
+
+        { from: 'frontend', to: 'website', label: '', flow: 'data', curve: -10 },
+        { from: 'data', to: 'website', label: '', flow: 'data', curve: -4 },
+        { from: 'assets', to: 'website', label: '', flow: 'data', curve: 6 },
+        { from: 'website', to: 'domain_mail', label: '', flow: 'data', curve: 18 },
+
+        { from: 'registrar', to: 'domain', label: '购买', flow: 'user', curve: 0 },
+        { from: 'domain', to: 'cf_dns', label: '托管', flow: 'user', curve: -16 },
+        { from: 'cf_waf', to: 'cf_dns', label: '必备防护/加速', flow: 'user', curve: -120, labelT: 0.5 },
+        { from: 'user', to: 'domain', label: '知道/访问', flow: 'user', curve: 110, labelT: 0.48 },
+        { from: 'cf_dns', to: 'website', label: '加速路由', flow: 'user', curve: -135, labelT: 0.55 },
+        { from: 'website', to: 'android_studio', label: '封装打包', flow: 'user', curve: -12 },
+        { from: 'android_studio', to: 'apk', label: '构建', flow: 'user', curve: 0 },
+        { from: 'apk', to: 'user', label: '安装访问', flow: 'user', curve: 26 }
+      ];
+
+      // =========================================================================
+      // 5. 状态与 DOM 引用
+      // =========================================================================
+      const nodeMap = new Map(NODES.map(n => [n.id, n]));
+      const defs = document.getElementById('svg-defs');
+      const viewport = document.getElementById('svg-viewport');
+      const wrapper = document.getElementById('canvas-wrapper');
+      const controlsEl = document.getElementById('floating-controls');
+      const toggleLegendBtn = document.getElementById('btn-toggle-legend');
+
+      let nodeEls = [];
+      let edgePathEls = [];
+      let edgeLabelEls = [];
+      let rafId = 0;
+
+      const state = {
+        selectedNodeId: null,
+        activeFlow: null,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        isPanning: false,
+        dragMoved: false,
+        startX: 0,
+        startY: 0,
+        pointers: new Map(),
+        pinchStartDist: 0,
+        pinchStartZoom: 1,
+        pinchMidX: 0,
+        pinchMidY: 0
+      };
+
+      function createSVG(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      // =========================================================================
+      // 6. 可折叠图例（窄屏默认收起，不遮挡节点）
+      // =========================================================================
+      function setLegendCollapsed(collapsed) {
+        controlsEl.classList.toggle('is-collapsed', collapsed);
+        toggleLegendBtn.setAttribute('aria-expanded', String(!collapsed));
+        toggleLegendBtn.textContent = collapsed ? '展开图例' : '收起图例';
+      }
+
+      toggleLegendBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLegendCollapsed(!controlsEl.classList.contains('is-collapsed'));
+      });
+
+      function renderLegend() {
+        const list = document.getElementById('legend-list');
+        list.innerHTML = '';
+        Object.entries(FLOWS).forEach(([key, f]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected = state.activeFlow === key;
+          const isDimmed = state.activeFlow && state.activeFlow !== key;
+          btn.className = `legend-item${isSelected ? ' active' : ''}${isDimmed ? ' inactive' : ''}`;
+          btn.innerHTML = `<span class="legend-dot" style="background:${f.color}"></span><span>${f.name}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedNodeId = null;
+            state.activeFlow = state.activeFlow === key ? null : key;
+            renderLegend();
+            applyHighlight();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // 7. 高性能分层 SVG 渲染引擎
+      //    分层顺序：宏观分区 -> 子分区 -> 连线路径 -> 节点卡片 -> 连线文字标签（最上层，绝不被节点遮挡）
+      //    移除 32 个高开销 feDropShadow 滤镜，缩放拖拽保持 60FPS
+      // =========================================================================
+      function getPortPoints(n1, n2) {
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        const hw1 = n1.w / 2, hh1 = n1.h / 2;
+        const hw2 = n2.w / 2, hh2 = n2.h / 2;
+        let x1 = n1.x, y1 = n1.y, x2 = n2.x, y2 = n2.y;
+
+        if (Math.abs(dx) * hh1 > Math.abs(dy) * hw1) {
+          x1 = n1.x + (dx > 0 ? hw1 : -hw1);
+          y1 = n1.y + (dy * hw1) / (Math.abs(dx) || 1) * 0.35;
+        } else {
+          y1 = n1.y + (dy > 0 ? hh1 : -hh1);
+          x1 = n1.x + (dx * hh1) / (Math.abs(dy) || 1) * 0.35;
+        }
+
+        if (Math.abs(dx) * hh2 > Math.abs(dy) * hw2) {
+          x2 = n2.x + (dx > 0 ? -hw2 : hw2);
+          y2 = n2.y - (dy * hw2) / (Math.abs(dx) || 1) * 0.35;
+        } else {
+          y2 = n2.y + (dy > 0 ? -hh2 : hh2);
+          x2 = n2.x - (dx * hh2) / (Math.abs(dy) || 1) * 0.35;
+        }
+        return { x1, y1, x2, y2 };
+      }
+
+      function hexPoints(w, h) {
+        const cut = Math.min(18, w * 0.14);
+        return `${cut},0 ${w - cut},0 ${w},${h / 2} ${w - cut},${h} ${cut},${h} 0,${h / 2}`;
+      }
+
+      function renderDiagram() {
+        defs.innerHTML = '';
+        viewport.innerHTML = '';
+
+        // 6 色箭头标记
+        Object.entries(FLOWS).forEach(([key, f]) => {
+          const marker = createSVG('marker', {
+            id: `arrow-${key}`,
+            viewBox: '0 0 10 10',
+            refX: '8.5', refY: '5',
+            markerWidth: '6.5', markerHeight: '6.5',
+            orient: 'auto-start-reverse'
+          });
+          marker.appendChild(createSVG('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: f.color }));
+          defs.appendChild(marker);
+        });
+
+        // 层 1：宏观分区
+        const macroG = createSVG('g');
+        viewport.appendChild(macroG);
+        MACRO_ZONES.forEach(mz => {
+          macroG.appendChild(createSVG('rect', {
+            x: mz.x, y: mz.y, width: mz.w, height: mz.h, rx: 20,
+            fill: 'var(--wf-macro-bg)',
+            stroke: 'var(--wf-macro-stroke)',
+            'stroke-width': '2',
+            'stroke-dasharray': '10 6'
+          }));
+          const titleBg = createSVG('rect', {
+            x: mz.x + 22, y: mz.y - 16, width: 200, height: 32, rx: 10,
+            fill: 'var(--wf-card-bg)',
+            stroke: 'var(--wf-macro-stroke)',
+            'stroke-width': '1.5'
+          });
+          const t = createSVG('text', {
+            x: mz.x + 38, y: mz.y + 5,
+            fill: 'var(--wf-ink)',
+            'font-size': '14',
+            'font-weight': '700'
+          });
+          t.textContent = mz.title;
+          macroG.appendChild(titleBg);
+          macroG.appendChild(t);
+          // 精确按实际文本宽度适配标题胶囊，避免过宽或截断
+          const exactW = Math.ceil(t.getComputedTextLength()) + 32;
+          titleBg.setAttribute('width', String(exactW));
+        });
+
+        // 层 2：子分区
+        const subG = createSVG('g');
+        viewport.appendChild(subG);
+        SUB_ZONES.forEach(sz => {
+          subG.appendChild(createSVG('rect', {
+            x: sz.x, y: sz.y, width: sz.w, height: sz.h, rx: 14,
+            fill: 'var(--wf-sub-bg)',
+            stroke: sz.color,
+            'stroke-width': '1.3',
+            'stroke-opacity': '0.32'
+          }));
+          const lbl = createSVG('text', {
+            x: sz.x + 14, y: sz.y + 22,
+            fill: sz.color,
+            'font-size': '12.5',
+            'font-weight': '700',
+            opacity: '0.92'
+          });
+          lbl.textContent = sz.title;
+          subG.appendChild(lbl);
+        });
+
+        // 层 3（连线路径）、层 4（节点卡片）、层 5（连线文字标签，浮于节点之上不被遮挡）
+        const edgePathsG = createSVG('g');
+        const nodesG = createSVG('g');
+        const edgeLabelsG = createSVG('g', { 'pointer-events': 'none' });
+        viewport.appendChild(edgePathsG);
+        viewport.appendChild(nodesG);
+        viewport.appendChild(edgeLabelsG);
+
+        EDGES.forEach((e, idx) => {
+          const n1 = nodeMap.get(e.from);
+          const n2 = nodeMap.get(e.to);
+          if (!n1 || !n2) return;
+
+          const { x1, y1, x2, y2 } = getPortPoints(n1, n2);
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const dx = x2 - x1, dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const cx = mx + (-dy / len) * (e.curve || 0);
+          const cy = my + (dx / len) * (e.curve || 0);
+          const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          const color = FLOWS[e.flow].color;
+
+          const pg = createSVG('g', {
+            class: 'arch-edge-path',
+            'data-idx': idx,
+            'data-flow': e.flow
+          });
+          const pathAttrs = {
+            class: 'edge-path',
+            d,
+            fill: 'none',
+            stroke: color,
+            'stroke-width': '2',
+            'stroke-opacity': '0.82',
+            'marker-end': `url(#arrow-${e.flow})`
+          };
+          if (e.bidir) pathAttrs['marker-start'] = `url(#arrow-${e.flow})`;
+          pg.appendChild(createSVG('path', pathAttrs));
+          edgePathsG.appendChild(pg);
+
+          if (e.label) {
+            const t = e.labelT ?? 0.5;
+            const lx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2;
+            const ly = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2;
+            const lg = createSVG('g', {
+              class: 'arch-edge-label',
+              'data-idx': idx,
+              'data-flow': e.flow
+            });
+            const rect = createSVG('rect', {
+              x: lx - 24, y: ly - 10, width: 48, height: 20, rx: 10,
+              fill: 'var(--wf-label-bg)',
+              stroke: color,
+              'stroke-width': '1',
+              'stroke-opacity': '0.62'
+            });
+            const txt = createSVG('text', {
+              x: lx, y: ly + 3.6,
+              'text-anchor': 'middle',
+              fill: color,
+              'font-size': '10.5',
+              'font-weight': '600'
+            });
+            txt.textContent = e.label;
+            lg.appendChild(rect);
+            lg.appendChild(txt);
+            edgeLabelsG.appendChild(lg);
+            const exactW = Math.ceil(txt.getComputedTextLength()) + 14;
+            rect.setAttribute('x', (lx - exactW / 2).toFixed(1));
+            rect.setAttribute('width', String(exactW));
+          }
+        });
+
+        NODES.forEach(n => {
+          const g = createSVG('g', {
+            class: 'arch-node',
+            'data-id': n.id,
+            transform: `translate(${n.x - n.w / 2}, ${n.y - n.h / 2})`
+          });
+
+          if (n.shape === 'hex') {
+            g.appendChild(createSVG('polygon', {
+              class: 'node-card',
+              points: hexPoints(n.w, n.h),
+              fill: 'var(--wf-card-bg)',
+              stroke: n.color,
+              'stroke-width': '2.4'
+            }));
+          } else if (n.shape === 'pill') {
+            g.appendChild(createSVG('rect', {
+              class: 'node-card',
+              width: n.w, height: n.h, rx: n.h / 2,
+              fill: 'var(--wf-card-bg)',
+              stroke: n.color,
+              'stroke-width': '2.2'
+            }));
+          } else {
+            g.appendChild(createSVG('rect', {
+              class: 'node-card',
+              width: n.w, height: n.h, rx: 10,
+              fill: 'var(--wf-card-bg)',
+              stroke: 'var(--wf-card-stroke)',
+              'stroke-width': '1.4'
+            }));
+            g.appendChild(createSVG('rect', {
+              x: 0, y: 0, width: 6, height: n.h, rx: 3,
+              fill: n.color
+            }));
+          }
+
+          const title = createSVG('text', {
+            x: n.shape === 'card' ? n.w / 2 + 2 : n.w / 2,
+            y: n.sub ? n.h / 2 - 3 : n.h / 2 + 5,
+            'text-anchor': 'middle',
+            fill: 'var(--wf-ink)',
+            'font-size': n.shape === 'hex' ? '14.5' : '13',
+            'font-weight': '700'
+          });
+          title.textContent = n.label;
+          g.appendChild(title);
+
+          if (n.sub) {
+            const sub = createSVG('text', {
+              x: n.shape === 'card' ? n.w / 2 + 2 : n.w / 2,
+              y: n.h / 2 + 15,
+              'text-anchor': 'middle',
+              fill: 'var(--wf-muted)',
+              'font-size': '10.5',
+              'font-weight': '500'
+            });
+            sub.textContent = n.sub;
+            g.appendChild(sub);
+          }
+
+          g.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (state.dragMoved) return;
+            state.activeFlow = null;
+            state.selectedNodeId = state.selectedNodeId === n.id ? null : n.id;
+            renderLegend();
+            applyHighlight();
+          });
+          nodesG.appendChild(g);
+        });
+
+        nodeEls = Array.from(nodesG.querySelectorAll('.arch-node'));
+        edgePathEls = Array.from(edgePathsG.querySelectorAll('.arch-edge-path'));
+        edgeLabelEls = Array.from(edgeLabelsG.querySelectorAll('.arch-edge-label'));
+      }
+
+      // =========================================================================
+      // 8. 高亮逻辑
+      // =========================================================================
+      function applyHighlight() {
+        if (!state.selectedNodeId && !state.activeFlow) {
+          nodeEls.forEach(el => el.classList.remove('dimmed'));
+          edgePathEls.forEach(el => el.classList.remove('dimmed', 'edge-active'));
+          edgeLabelEls.forEach(el => el.classList.remove('dimmed'));
+          return;
+        }
+
+        const activeNodes = new Set();
+        const activeEdges = new Set();
+
+        if (state.selectedNodeId) {
+          const id = state.selectedNodeId;
+          activeNodes.add(id);
+          EDGES.forEach((e, idx) => {
+            if (e.from === id || e.to === id) {
+              activeEdges.add(idx);
+              activeNodes.add(e.from);
+              activeNodes.add(e.to);
+            }
+          });
+        } else if (state.activeFlow) {
+          EDGES.forEach((e, idx) => {
+            if (e.flow === state.activeFlow) {
+              activeEdges.add(idx);
+              activeNodes.add(e.from);
+              activeNodes.add(e.to);
+            }
+          });
+        }
+
+        nodeEls.forEach(el => {
+          el.classList.toggle('dimmed', !activeNodes.has(el.getAttribute('data-id')));
+        });
+        edgePathEls.forEach(el => {
+          const active = activeEdges.has(Number(el.getAttribute('data-idx')));
+          el.classList.toggle('dimmed', !active);
+          el.classList.toggle('edge-active', active);
+        });
+        edgeLabelEls.forEach(el => {
+          const active = activeEdges.has(Number(el.getAttribute('data-idx')));
+          el.classList.toggle('dimmed', !active);
+        });
+      }
+
+      // =========================================================================
+      // 9. 像素级精准平移、光标锁定缩放与双指触控（60FPS rAF 节流）
+      // =========================================================================
+      function scheduleTransform() {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          viewport.setAttribute(
+            'transform',
+            `translate(${state.panX.toFixed(2)}, ${state.panY.toFixed(2)}) scale(${state.zoom.toFixed(4)})`
+          );
+        });
+      }
+
+      function zoomAt(clientX, clientY, factor) {
+        const rect = wrapper.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const nextZoom = Math.min(Math.max(state.zoom * factor, 0.18), 3.0);
+        const ratio = nextZoom / state.zoom;
+        state.panX = px - (px - state.panX) * ratio;
+        state.panY = py - (py - state.panY) * ratio;
+        state.zoom = nextZoom;
+        scheduleTransform();
+      }
+
+      function fitToScreen() {
+        const rect = wrapper.getBoundingClientRect();
+        const w = rect.width || window.innerWidth;
+        const h = rect.height || window.innerHeight;
+        const topSafe = 68;
+        const bottomSafe = controlsEl.classList.contains('is-collapsed') ? 68 : 110;
+        const padX = 24;
+        const availW = Math.max(200, w - padX * 2);
+        const availH = Math.max(200, h - topSafe - bottomSafe);
+        const contentW = CONTENT_BOUNDS.maxX - CONTENT_BOUNDS.minX;
+        const contentH = CONTENT_BOUNDS.maxY - CONTENT_BOUNDS.minY;
+
+        const scale = Math.min(availW / contentW, availH / contentH);
+        state.zoom = scale;
+        state.panX = (w - contentW * scale) / 2 - CONTENT_BOUNDS.minX * scale;
+        state.panY = topSafe + (availH - contentH * scale) / 2 - CONTENT_BOUNDS.minY * scale;
+        scheduleTransform();
+      }
+
+      wrapper.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        zoomAt(e.clientX, e.clientY, factor);
+      }, { passive: false });
+
+      // 统一 Pointer Events：同时支持鼠标拖拽、单指拖拽、双指捏合缩放
+      wrapper.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#floating-controls') || e.target.closest('#top-bar-floating')) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (state.pointers.size === 1) {
+          state.isPanning = true;
+          state.dragMoved = false;
+          state.startX = e.clientX;
+          state.startY = e.clientY;
+          wrapper.classList.add('is-panning');
+        } else if (state.pointers.size === 2) {
+          state.isPanning = false;
+          const pts = Array.from(state.pointers.values());
+          state.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          state.pinchStartZoom = state.zoom;
+          state.pinchMidX = (pts[0].x + pts[1].x) / 2;
+          state.pinchMidY = (pts[0].y + pts[1].y) / 2;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.pointers.size === 2) {
+          const pts = Array.from(state.pointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          const targetZoom = Math.min(Math.max(state.pinchStartZoom * (dist / state.pinchStartDist), 0.18), 3.0);
+          const ratio = targetZoom / state.zoom;
+          const rect = wrapper.getBoundingClientRect();
+          const px = midX - rect.left;
+          const py = midY - rect.top;
+          state.panX = px - (px - state.panX) * ratio + (midX - state.pinchMidX);
+          state.panY = py - (py - state.panY) * ratio + (midY - state.pinchMidY);
+          state.zoom = targetZoom;
+          state.pinchMidX = midX;
+          state.pinchMidY = midY;
+          state.dragMoved = true;
+          scheduleTransform();
+        } else if (state.isPanning) {
+          const dx = e.clientX - state.startX;
+          const dy = e.clientY - state.startY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.dragMoved = true;
+          state.panX += dx;
+          state.panY += dy;
+          state.startX = e.clientX;
+          state.startY = e.clientY;
+          scheduleTransform();
+        }
+      });
+
+      function endPointer(e) {
+        state.pointers.delete(e.pointerId);
+        if (state.pointers.size === 0) {
+          state.isPanning = false;
+          wrapper.classList.remove('is-panning');
+        } else if (state.pointers.size === 1) {
+          const remaining = Array.from(state.pointers.values())[0];
+          state.isPanning = true;
+          state.startX = remaining.x;
+          state.startY = remaining.y;
+        }
+      }
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      wrapper.addEventListener('click', (e) => {
+        if (state.dragMoved) {
+          state.dragMoved = false;
+          return;
+        }
+        if (!e.target.closest('.arch-node') && !e.target.closest('#floating-controls') && !e.target.closest('#top-bar-floating')) {
+          state.selectedNodeId = null;
+          state.activeFlow = null;
+          renderLegend();
+          applyHighlight();
+        }
+      });
+
+      wrapper.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('.arch-node') && !e.target.closest('#floating-controls') && !e.target.closest('#top-bar-floating')) {
+          fitToScreen();
+        }
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = wrapper.getBoundingClientRect();
+        zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.2);
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = wrapper.getBoundingClientRect();
+        zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.82);
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.selectedNodeId = null;
+        state.activeFlow = null;
+        renderLegend();
+        applyHighlight();
+        fitToScreen();
+      });
+
+      window.addEventListener('resize', fitToScreen);
+
+      // 初始化
+      setLegendCollapsed(window.innerWidth <= 720);
+      renderLegend();
+      renderDiagram();
+      fitToScreen();
+    })();
+  </script>
+</body>
+</html>
