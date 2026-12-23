@@ -43,6 +43,7 @@ var closeNavDetailsAnimated = null;
         closeMore();
         var toggle = document.getElementById('nav-toggle');
         if (toggle) toggle.checked = false;
+        document.documentElement.removeAttribute('data-mobile-nav');
         lastMode = mode;
     }
 
@@ -102,10 +103,45 @@ var closeNavDetailsAnimated = null;
         event.stopPropagation();
     }, true);
 
+    /* 阻止 sticky 顶栏内 checkbox 获焦时触发浏览器滚回顶部，并同步锁定状态 */
+    var savedScrollYBeforeToggle = null;
+    document.addEventListener('mousedown', function (event) {
+        var hit = event.target && event.target.closest
+            ? event.target.closest('#nav-toggle, label[for="nav-toggle"]')
+            : null;
+        if (!hit) return;
+        savedScrollYBeforeToggle = window.scrollY;
+        event.preventDefault();
+    });
+
+    document.addEventListener('pointerdown', function (event) {
+        var hit = event.target && event.target.closest
+            ? event.target.closest('#nav-toggle, label[for="nav-toggle"]')
+            : null;
+        if (!hit) return;
+        savedScrollYBeforeToggle = window.scrollY;
+    }, { passive: true });
+
     /* 收起手机菜单时，同时收起所有下拉列表 */
     document.addEventListener('change', function (event) {
-        if (event.target && event.target.id === 'nav-toggle' && !event.target.checked) {
+        if (!event.target || event.target.id !== 'nav-toggle') return;
+        if (event.target.checked) {
+            document.documentElement.setAttribute('data-mobile-nav', 'open');
+        } else {
+            document.documentElement.removeAttribute('data-mobile-nav');
             closeMore();
+        }
+        if (savedScrollYBeforeToggle !== null) {
+            var targetY = savedScrollYBeforeToggle;
+            savedScrollYBeforeToggle = null;
+            if (Math.abs(window.scrollY - targetY) > 4) {
+                window.scrollTo(0, targetY);
+            }
+            window.requestAnimationFrame(function () {
+                if (Math.abs(window.scrollY - targetY) > 4) {
+                    window.scrollTo(0, targetY);
+                }
+            });
         }
     });
 })();
@@ -657,6 +693,7 @@ var closeNavDetailsAnimated = null;
 
             var topToggle = document.getElementById('nav-toggle');
             if (topToggle && topToggle.checked) topToggle.checked = false;
+            html.removeAttribute('data-mobile-nav');
 
             closeAppearancePanel();
             closeMoreMenus();

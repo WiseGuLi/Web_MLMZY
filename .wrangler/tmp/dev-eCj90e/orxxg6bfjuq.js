@@ -615,7 +615,7 @@ async function onRequest(context) {
 }
 __name(onRequest, "onRequest");
 __name2(onRequest, "onRequest");
-var SHARED_VER = "121";
+var SHARED_VER = "122";
 var ANDROID_VIEWPORT_SCALE = "0.95";
 var DARK_TOKENS_CSS = '@view-transition{navigation:auto}html[data-theme="dark"]{color-scheme:dark;--paper:#121214;--paper-deep:#1a1a1e;--card:#1e1e23;--surface-hover:#28282f;--ink:#f1f1f4;--ink-soft:#d4d4dc;--muted:#a1a1ad;--line:#2f2f37;--red:#e85d5d;--red-dark:#f47a7a;--red-fill:#b32626;--red-fill-hover:#33333c;--red-soft:rgba(232,93,93,0.14);--on-red:#ffffff;--quote-bg:#6b1616;--quote-bg-hover:#7d1c1c;--gold:#d6b166;--nav-bg:rgba(18,18,20,0.88);--nav-border:rgba(255,255,255,0.09);--nav-shadow:0 2px 14px rgba(0,0,0,0.48);--nav-ink:#e2e2ea;--nav-red:#f05e5e;--nav-drawer-bg:#17171a;--nav-sub-mobile-bg:#1f1f24;--nav-blue:#6fb2f7;--nav-blue-hover:#9bcaf9}@media(prefers-color-scheme:dark){html:not([data-theme="light"]),html:not([data-theme="light"]) body{background-color:#121214!important;color:#f1f1f4!important}}html[data-theme="dark"],html[data-theme="dark"] body{background-color:#121214!important;background-image:none!important;color:#f1f1f4!important}html[data-theme="dark"]::view-transition,html[data-theme="dark"]::view-transition-group(root),html[data-theme="dark"]::view-transition-image-pair(root){background-color:#121214}';
 async function onRequest2(context) {

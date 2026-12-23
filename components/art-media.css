@@ -481,7 +481,7 @@ body {
     text-decoration: underline;
 }
 
-body.media-modal-open {
+html:has(body.media-modal-open) {
     overflow: hidden;
 }
 

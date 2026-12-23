@@ -1657,8 +1657,9 @@
             pointer-events: auto;
         }
 
-        /* 菜单打开时禁止背景滚动 */
-        body:has(.nav-toggle-input:checked) {
+        /* 菜单打开时禁止背景滚动（锁在 html 上，避免 html 含 overflow-x: clip 时 body 成为滚动容器导致吸顶顶栏跳回顶部） */
+        html:has(.nav-toggle-input:checked),
+        html[data-mobile-nav="open"] {
             overflow: hidden;
         }
     }
@@ -1793,7 +1794,7 @@
         transform: none;
     }
 
-    html[data-nav-position="bottom"][data-bottom-list="open"] body {
+    html[data-nav-position="bottom"][data-bottom-list="open"] {
         overflow: hidden;
     }
 
