@@ -355,6 +355,7 @@
             }
 
             function render(notices) {
+                status.classList.remove('is-loading');
                 if (!notices.length) {
                     status.hidden = false;
                     status.textContent = '暂无公告。';
@@ -444,6 +445,7 @@
                 })
                 .catch(function (error) {
                     console.warn('公告加载失败:', error);
+                    status.classList.remove('is-loading');
                     status.hidden = false;
                     status.textContent = '公告加载失败，请尝试刷新网页。';
                 });

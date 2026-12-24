@@ -2,6 +2,9 @@
 .wrangler/
 node_modules/
 
+# Local AI agent workspace rules (keep local, do not publish)
+GEMINI.md
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

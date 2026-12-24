@@ -258,8 +258,7 @@ body {
 .article-search-result-title:hover,
 .article-search-result-title:focus-visible {
     color: var(--red-dark);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
     outline: none;
 }
 

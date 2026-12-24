@@ -21,11 +21,6 @@ var closeNavDetailsAnimated = null;
     }
 
     function isWideScreen() {
-        /* 交互判断以顶栏实际状态为准：汉堡按钮隐藏时才是宽屏模式 */
-        var toggle = document.getElementById('nav-toggle');
-        if (toggle) {
-            return window.getComputedStyle(toggle).display === 'none';
-        }
         return window.matchMedia('(min-width: 1120px)').matches;
     }
 
@@ -120,6 +115,16 @@ var closeNavDetailsAnimated = null;
             : null;
         if (!hit) return;
         savedScrollYBeforeToggle = window.scrollY;
+    }, { passive: true });
+
+    document.addEventListener('pointercancel', function () {
+        savedScrollYBeforeToggle = null;
+    }, { passive: true });
+
+    document.addEventListener('pointerup', function () {
+        window.setTimeout(function () {
+            savedScrollYBeforeToggle = null;
+        }, 80);
     }, { passive: true });
 
     /* 收起手机菜单时，同时收起所有下拉列表 */
@@ -408,7 +413,7 @@ var closeNavDetailsAnimated = null;
                 window.clearTimeout(button.appearanceTimer);
                 button.appearanceTimer = window.setTimeout(function () {
                     button.classList.remove('is-switching');
-                }, 380);
+                }, 460);
             })(buttons[i]);
         }
     }
@@ -472,6 +477,12 @@ var closeNavDetailsAnimated = null;
     window.addEventListener('storage', function (event) {
         if (event.key === THEME_KEY) {
             theme = readValue(THEME_KEY, ['system', 'light', 'dark'], 'system');
+            syncAll();
+        } else if (event.key === FONT_KEY) {
+            font = readValue(FONT_KEY, ['serif', 'sans'], 'serif');
+            syncAll();
+        } else if (event.key === NAV_KEY) {
+            navPosition = readValue(NAV_KEY, ['top', 'bottom'], 'top');
             syncAll();
         } else if (event.key === CLICK_KEY) {
             clickEffect = event.newValue === 'stars' ? 'stars' : 'off';
@@ -608,7 +619,10 @@ var closeNavDetailsAnimated = null;
     }, { passive: true });
 
     window.addEventListener('resize', function () {
-        if (window.matchMedia('(min-width: 1120px)').matches) closePanel();
+        if (document.documentElement.getAttribute('data-nav-position') !== 'bottom' &&
+            window.matchMedia('(min-width: 1120px)').matches) {
+            closePanel();
+        }
     });
 })();
 
@@ -627,6 +641,11 @@ var closeNavDetailsAnimated = null;
         var menu = document.getElementById('mobileAppearanceMenu');
         var trigger = document.querySelector('.nav-appearance-trigger');
         if (menu) {
+            if (menu.navPanelAnim) {
+                menu.navPanelAnim.cancel();
+                menu.navPanelAnim = null;
+            }
+            menu.dataset.navPanelClosing = '';
             menu.hidden = true;
             menu.classList.remove('is-open');
         }
@@ -636,6 +655,11 @@ var closeNavDetailsAnimated = null;
     function closeMoreMenus() {
         var openMenus = document.querySelectorAll('.nav-more details[open]');
         for (var i = 0; i < openMenus.length; i++) {
+            if (openMenus[i].navAnimations) {
+                openMenus[i].navAnimations.forEach(function (a) { a.cancel(); });
+                openMenus[i].navAnimations = [];
+            }
+            openMenus[i].dataset.navClosing = '';
             openMenus[i].open = false;
         }
     }
@@ -927,6 +951,10 @@ var closeNavDetailsAnimated = null;
                     if (parent.classList.contains('nav-disabled') || this.classList.contains('nav-disabled')) return;
                     if (document.documentElement.getAttribute('data-motion') === 'off') return;
                     event.preventDefault();
+                    if (parent.dataset.navClosing === '1') {
+                        animateDetails(parent);
+                        return;
+                    }
                     closeDetailsAnimated(parent);
                 });
             }
@@ -954,8 +982,7 @@ var closeNavDetailsAnimated = null;
     var lastFocus = null;
 
     function getModal() {
-        if (!modal) modal = document.getElementById('downloadModal');
-        return modal;
+        return document.getElementById('downloadModal');
     }
 
     function getStatus() {
@@ -968,9 +995,15 @@ var closeNavDetailsAnimated = null;
         if (!current) return;
         lastFocus = document.activeElement;
         document.querySelectorAll('.nav-more details[open]').forEach(function (details) {
+            if (details.navAnimations) {
+                details.navAnimations.forEach(function (a) { a.cancel(); });
+                details.navAnimations = [];
+            }
+            details.dataset.navClosing = '';
             details.open = false;
         });
         current.hidden = false;
+        document.documentElement.classList.add('download-modal-open');
         var status = getStatus();
         if (status) status.hidden = true;
         var closeButton = current.querySelector('.download-modal-close');
@@ -981,6 +1014,7 @@ var closeNavDetailsAnimated = null;
         var current = getModal();
         if (!current || current.hidden) return;
         current.hidden = true;
+        document.documentElement.classList.remove('download-modal-open');
         if (lastFocus && typeof lastFocus.focus === 'function') {
             lastFocus.focus({ preventScroll: true });
         }

@@ -138,7 +138,7 @@
 
         .video-search-form {
             position: relative;
-            margin-top: 18px;
+            margin: 18px 0 22px;
         }
 
         .video-search-icon {
@@ -519,9 +519,10 @@
         }
 
         .video-modal-foot a:hover {
-            text-decoration: underline;
+            text-decoration: none;
         }
 
+        html.video-modal-open,
         html:has(body.video-modal-open) {
             overflow: hidden;
         }
@@ -533,9 +534,9 @@
             width: 58px;
             height: 58px;
             margin-bottom: 16px;
-            border: 1px solid rgba(158, 20, 20, 0.2);
+            border: 1px solid var(--line);
             border-radius: 50%;
-            background: rgba(158, 20, 20, 0.04);
+            background: var(--red-soft);
             color: var(--red);
         }
 
@@ -609,7 +610,7 @@
             }
 
             .video-modal-head {
-                padding: 14px 16px;
+                padding: max(14px, env(safe-area-inset-top, 0px)) 16px 14px;
             }
 
             .video-modal-title {
@@ -618,7 +619,7 @@
 
             .video-modal-foot {
                 flex-wrap: wrap;
-                padding: 10px 16px;
+                padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px));
             }
         }
 
@@ -1046,6 +1047,49 @@
                 status.textContent = text;
             }
 
+            function safeDecode(text) {
+                try {
+                    return decodeURIComponent(text);
+                } catch (e) {
+                    return text;
+                }
+            }
+
+            function initSearchInput() {
+                if (!searchInput) return;
+                var params = new URLSearchParams(window.location.search);
+                var initQ = params.get('') || params.get('q') || params.get('search') || '';
+                if (!initQ) {
+                    var rawQ = window.location.search.replace(/^\?/, '');
+                    if (rawQ.charAt(0) === '=') {
+                        initQ = safeDecode(rawQ.slice(1).split('&')[0].replace(/\+/g, ' '));
+                    }
+                }
+                if (initQ) {
+                    searchInput.value = initQ;
+                    if (searchClear) searchClear.hidden = false;
+                }
+                searchInput.addEventListener('input', function () {
+                    if (searchClear) searchClear.hidden = !searchInput.value;
+                    if (videos.length) renderList();
+                });
+                searchInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && searchInput.value) {
+                        searchInput.value = '';
+                        if (searchClear) searchClear.hidden = true;
+                        if (videos.length) renderList();
+                    }
+                });
+                if (searchClear) {
+                    searchClear.addEventListener('click', function () {
+                        searchInput.value = '';
+                        searchClear.hidden = true;
+                        searchInput.focus();
+                        if (videos.length) renderList();
+                    });
+                }
+            }
+
             function loadVideos() {
                 setStatus('正在加载视频…', true, false);
                 listCard.hidden = true;
@@ -1063,39 +1107,6 @@
                         }
 
                         status.hidden = true;
-                        if (searchInput) {
-                            var params = new URLSearchParams(window.location.search);
-                            var initQ = params.get('') || params.get('q') || params.get('search') || '';
-                            if (!initQ) {
-                                var rawQ = window.location.search.replace(/^\?/, '');
-                                if (rawQ.charAt(0) === '=') {
-                                    initQ = decodeURIComponent(rawQ.slice(1).split('&')[0].replace(/\+/g, ' '));
-                                }
-                            }
-                            if (initQ) {
-                                searchInput.value = initQ;
-                                if (searchClear) searchClear.hidden = false;
-                            }
-                            searchInput.addEventListener('input', function () {
-                                if (searchClear) searchClear.hidden = !searchInput.value;
-                                renderList();
-                            });
-                            searchInput.addEventListener('keydown', function (event) {
-                                if (event.key === 'Escape' && searchInput.value) {
-                                    searchInput.value = '';
-                                    if (searchClear) searchClear.hidden = true;
-                                    renderList();
-                                }
-                            });
-                            if (searchClear) {
-                                searchClear.addEventListener('click', function () {
-                                    searchInput.value = '';
-                                    searchClear.hidden = true;
-                                    searchInput.focus();
-                                    renderList();
-                                });
-                            }
-                        }
                         renderList();
                     })
                     .catch(function (error) {
@@ -1113,6 +1124,7 @@
                 external.textContent = isBilibili(video.url) ? '在 B 站打开 ↗' : '打开原视频 ↗';
 
                 modal.hidden = false;
+                document.documentElement.classList.add('video-modal-open');
                 document.body.classList.add('video-modal-open');
 
                 var embed = toEmbedUrl(video.url);
@@ -1135,6 +1147,7 @@
                 if (modal.hidden) return;
 
                 modal.hidden = true;
+                document.documentElement.classList.remove('video-modal-open');
                 document.body.classList.remove('video-modal-open');
                 player.src = 'about:blank';
 
@@ -1142,6 +1155,8 @@
                     lastFocus.focus();
                 }
             }
+
+            initSearchInput();
 
             filter.addEventListener('change', function (event) {
                 if (!event.target.matches('input[name="video-category"]')) return;

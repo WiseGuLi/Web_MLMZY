@@ -11,6 +11,8 @@
     <meta name="theme-color" content="#123f73" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>法律 | 马列毛主义学习站</title>
+    <script src="/components/site-font.js?v=2612181705"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
     <style>
         :root {
             --blue-950: #081c31;
@@ -63,6 +65,11 @@
         html[data-theme="dark"] th {
             background: #102a49;
             color: #eaf3fc;
+        }
+
+        html[data-theme="dark"] .toc-note a:hover,
+        html[data-theme="dark"] .law-section p a:hover {
+            color: #9bcaf9;
         }
 
         * {
@@ -669,7 +676,7 @@
 
             .law-toc a {
                 padding: 7px 10px;
-                border: 1px solid var(--line);
+                border: 1px solid var(--law-line);
                 border-radius: 999px;
                 font-size: 14px;
             }
@@ -771,9 +778,6 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=2612181705"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
-    <link rel="stylesheet" href="/components/resource-tabs.css?v=2612181705" />
 </head>
 <body>
 

@@ -86,6 +86,39 @@ html[data-theme="dark"] ::-moz-selection {
     color: #ffffff;
 }
 
+/* =====================================================================
+   衬线模式下全站数字统一：纯本地系统无衬线数字（不联网、非等宽代码风、非衬线风）
+   仅匹配 0-9（U+0030-0039），不影响中文衬线正文与标题显示。
+   ===================================================================== */
+@font-face {
+    font-family: 'MLMZY-Num';
+    src: local('Segoe UI'), local('PingFang SC'), local('SF Pro Text'),
+         local('Roboto'), local('Microsoft YaHei UI'), local('Microsoft YaHei'),
+         local('Helvetica Neue'), local('Arial');
+    unicode-range: U+0030-0039;
+    font-weight: 100 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'MLMZY-Num';
+    src: local('Segoe UI Semibold'), local('Segoe UI Bold'),
+         local('PingFang SC Semibold'), local('SF Pro Text Semibold'),
+         local('Roboto Medium'), local('Roboto Bold'),
+         local('Microsoft YaHei UI Bold'), local('Microsoft YaHei Bold'),
+         local('Helvetica Neue Medium'), local('Arial Bold');
+    unicode-range: U+0030-0039;
+    font-weight: 600 900;
+    font-style: normal;
+}
+
+/* 衬线模式下（覆盖各页内联 :root 定义），统一 --serif 与数字字体栈 */
+html:not([data-font="sans"]) {
+    --serif: 'MLMZY-Num', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --mono: 'MLMZY-Num', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+}
+
 /* 默认字体模式：全站统一切换为系统无衬线字体；衬线模式保持各页面原有字体。 */
 html[data-font="sans"] body,
 html[data-font="sans"] body *,
@@ -138,55 +171,6 @@ html[data-font="sans"] body *::after {
     }
 }
 
-/* 有框按钮：悬停时左下角小五角星固定位置旋转放大，并被按钮左下边缘裁切。 */
-.has-button-star {
-    overflow: hidden;
-    isolation: isolate;
-}
-
-.has-button-star.is-button-star-static {
-    position: relative;
-}
-
-.has-button-star > :not(.button-star) {
-    position: relative;
-    z-index: 1;
-}
-
-.button-star {
-    position: absolute;
-    left: 4px;
-    bottom: 4px;
-    z-index: 0;
-    width: var(--button-star-size, 24px);
-    height: var(--button-star-size, 24px);
-    background: #e05a5a;
-    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    opacity: 0;
-    pointer-events: none;
-    transform: rotate(-35deg) scale(0.55);
-    transform-origin: center;
-    translate: -50% 50%;
-    transition: opacity 0.18s ease, transform 0.2s ease;
-}
-
-html[data-theme="dark"] .button-star {
-    background: rgba(232, 93, 93, 0.52);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .has-button-star:hover .button-star,
-    .has-button-star:focus-visible .button-star {
-        opacity: 1;
-        transform: rotate(0deg) scale(1);
-    }
-
-    .has-button-star:hover .button-star,
-    .has-button-star:focus-visible .button-star {
-        will-change: transform, opacity;
-    }
-}
-
 /* =====================================================================
    全站动画开关（外观菜单控制，不再依赖系统 prefers-reduced-motion）
    ===================================================================== */
@@ -204,8 +188,7 @@ html[data-motion="off"]::view-transition-new(root) {
     animation: none !important;
 }
 
-html[data-motion="off"] #click-effect-layer,
-html[data-motion="off"] .button-star {
+html[data-motion="off"] #click-effect-layer {
     display: none !important;
 }
 
@@ -221,10 +204,6 @@ html[data-motion="off"] .media-modal-backdrop {
 /* =====================================================================
    触屏模式动效禁用：触屏下关闭按钮色块扫过与文字下划线扫过动画
    ===================================================================== */
-html[data-input="touch"] .button-star {
-    display: none !important;
-}
-
 html[data-input="touch"] .btn::before,
 html[data-input="touch"] .read-btn::before,
 html[data-input="touch"] .mobile-category-list a::before,
@@ -249,11 +228,94 @@ html[data-input="touch"] .thinker-item::after,
 html[data-input="touch"] .mao-toc a::after,
 html[data-input="touch"] .article-search-back::after,
 html[data-input="touch"] .media-back::after,
-html[data-input="touch"] .art-back::after {
+html[data-input="touch"] .art-back::after,
+html[data-input="touch"] .section-more::after,
+html[data-input="touch"] .desk-foot-link::after,
+html[data-input="touch"] .spread-link::after,
+html[data-input="touch"] .art-card-go::after,
+html[data-input="touch"] .footer-text-btn::after,
+html[data-input="touch"] .video-modal-foot a::after,
+html[data-input="touch"] .media-modal-foot a::after,
+html[data-input="touch"] a.navigation-result-title::after,
+html[data-input="touch"] a.article-search-result-title::after {
     content: none !important;
     display: none !important;
     transform: none !important;
     transition: none !important;
+}
+
+/* 触屏下禁用 ::before 色块扫过后，锁定按钮悬停文字与边框色，防止白字配白底变全白 */
+html[data-input="touch"] .btn-ghost:hover,
+html[data-input="touch"] .btn-ghost:focus-visible,
+html[data-input="touch"] .book-btn:not(.book-btn-primary):hover,
+html[data-input="touch"] .book-btn:not(.book-btn-primary):focus-visible,
+html[data-input="touch"] .intl-toggle-btn:not(.is-active):hover,
+html[data-input="touch"] .intl-toggle-btn:not(.is-active):focus-visible,
+html[data-input="touch"] .intl-reset-btn:hover,
+html[data-input="touch"] .intl-reset-btn:focus-visible,
+html[data-input="touch"] .intl-modal-step:hover:not(:disabled),
+html[data-input="touch"] .intl-modal-step:focus-visible:not(:disabled) {
+    color: var(--ink) !important;
+    border-color: var(--line) !important;
+}
+
+html[data-input="touch"] .mobile-category-list a:hover,
+html[data-input="touch"] .mobile-category-list a:focus-visible {
+    color: var(--ink-soft) !important;
+    border-color: var(--line) !important;
+}
+
+html[data-input="touch"] .mao-reset-btn:hover,
+html[data-input="touch"] .mao-reset-btn:focus-visible {
+    color: var(--red) !important;
+    border-color: rgba(158, 20, 20, 0.36) !important;
+}
+
+html[data-input="touch"] .mao-top-btn:hover,
+html[data-input="touch"] .mao-top-btn:focus-visible {
+    color: var(--muted) !important;
+    border-color: var(--line) !important;
+}
+
+html[data-input="touch"] .not-found-actions a:not(:first-child):hover,
+html[data-input="touch"] .not-found-actions a:not(:first-child):focus-visible {
+    color: var(--red) !important;
+    border-color: var(--line) !important;
+}
+
+html[data-input="touch"] .btn-primary:hover,
+html[data-input="touch"] .btn-primary:focus-visible,
+html[data-input="touch"] .read-btn:hover,
+html[data-input="touch"] .read-btn:focus-visible,
+html[data-input="touch"] .library-switch:hover .library-switch-btn,
+html[data-input="touch"] .library-switch-btn:focus-visible,
+html[data-input="touch"] .book-btn-primary:hover,
+html[data-input="touch"] .book-btn-primary:focus-visible,
+html[data-input="touch"] .mao-story-cta:hover,
+html[data-input="touch"] .mao-story-cta:focus-visible,
+html[data-input="touch"] .intl-toggle-btn.is-active:hover,
+html[data-input="touch"] .intl-btn-primary:hover,
+html[data-input="touch"] .not-found-actions a:first-child:hover,
+html[data-input="touch"] .not-found-actions a:first-child:focus-visible {
+    color: var(--on-red) !important;
+    border-color: var(--red-fill) !important;
+}
+
+html[data-input="touch"] .btn:active,
+html[data-input="touch"] .read-btn:active,
+html[data-input="touch"] .mobile-category-list a:active,
+html[data-input="touch"] .library-switch-btn:active,
+html[data-input="touch"] .book-btn:active,
+html[data-input="touch"] .mao-story-cta:active,
+html[data-input="touch"] .mao-reset-btn:active,
+html[data-input="touch"] .mao-top-btn:active,
+html[data-input="touch"] .intl-toggle-btn:active,
+html[data-input="touch"] .intl-reset-btn:active,
+html[data-input="touch"] .intl-btn-primary:active,
+html[data-input="touch"] .intl-modal-step:active:not(:disabled),
+html[data-input="touch"] .not-found-actions a:active {
+    opacity: 0.84;
+    transform: scale(0.985);
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -281,16 +343,98 @@ html[data-input="touch"] .art-back::after {
     html:not([data-input="mouse"]) .mao-toc a::after,
     html:not([data-input="mouse"]) .article-search-back::after,
     html:not([data-input="mouse"]) .media-back::after,
-    html:not([data-input="mouse"]) .art-back::after {
+    html:not([data-input="mouse"]) .art-back::after,
+    html:not([data-input="mouse"]) .section-more::after,
+    html:not([data-input="mouse"]) .desk-foot-link::after,
+    html:not([data-input="mouse"]) .spread-link::after,
+    html:not([data-input="mouse"]) .art-card-go::after,
+    html:not([data-input="mouse"]) .footer-text-btn::after,
+    html:not([data-input="mouse"]) .video-modal-foot a::after,
+    html:not([data-input="mouse"]) .media-modal-foot a::after,
+    html:not([data-input="mouse"]) a.navigation-result-title::after,
+    html:not([data-input="mouse"]) a.article-search-result-title::after {
         content: none !important;
         display: none !important;
         transform: none !important;
         transition: none !important;
     }
+
+    html:not([data-input="mouse"]) .btn-ghost:hover,
+    html:not([data-input="mouse"]) .btn-ghost:focus-visible,
+    html:not([data-input="mouse"]) .book-btn:not(.book-btn-primary):hover,
+    html:not([data-input="mouse"]) .book-btn:not(.book-btn-primary):focus-visible,
+    html:not([data-input="mouse"]) .intl-toggle-btn:not(.is-active):hover,
+    html:not([data-input="mouse"]) .intl-toggle-btn:not(.is-active):focus-visible,
+    html:not([data-input="mouse"]) .intl-reset-btn:hover,
+    html:not([data-input="mouse"]) .intl-reset-btn:focus-visible,
+    html:not([data-input="mouse"]) .intl-modal-step:hover:not(:disabled),
+    html:not([data-input="mouse"]) .intl-modal-step:focus-visible:not(:disabled) {
+        color: var(--ink) !important;
+        border-color: var(--line) !important;
+    }
+
+    html:not([data-input="mouse"]) .mobile-category-list a:hover,
+    html:not([data-input="mouse"]) .mobile-category-list a:focus-visible {
+        color: var(--ink-soft) !important;
+        border-color: var(--line) !important;
+    }
+
+    html:not([data-input="mouse"]) .mao-reset-btn:hover,
+    html:not([data-input="mouse"]) .mao-reset-btn:focus-visible {
+        color: var(--red) !important;
+        border-color: rgba(158, 20, 20, 0.36) !important;
+    }
+
+    html:not([data-input="mouse"]) .mao-top-btn:hover,
+    html:not([data-input="mouse"]) .mao-top-btn:focus-visible {
+        color: var(--muted) !important;
+        border-color: var(--line) !important;
+    }
+
+    html:not([data-input="mouse"]) .not-found-actions a:not(:first-child):hover,
+    html:not([data-input="mouse"]) .not-found-actions a:not(:first-child):focus-visible {
+        color: var(--red) !important;
+        border-color: var(--line) !important;
+    }
+
+    html:not([data-input="mouse"]) .btn-primary:hover,
+    html:not([data-input="mouse"]) .btn-primary:focus-visible,
+    html:not([data-input="mouse"]) .read-btn:hover,
+    html:not([data-input="mouse"]) .read-btn:focus-visible,
+    html:not([data-input="mouse"]) .library-switch:hover .library-switch-btn,
+    html:not([data-input="mouse"]) .library-switch-btn:focus-visible,
+    html:not([data-input="mouse"]) .book-btn-primary:hover,
+    html:not([data-input="mouse"]) .book-btn-primary:focus-visible,
+    html:not([data-input="mouse"]) .mao-story-cta:hover,
+    html:not([data-input="mouse"]) .mao-story-cta:focus-visible,
+    html:not([data-input="mouse"]) .intl-toggle-btn.is-active:hover,
+    html:not([data-input="mouse"]) .intl-btn-primary:hover,
+    html:not([data-input="mouse"]) .not-found-actions a:first-child:hover,
+    html:not([data-input="mouse"]) .not-found-actions a:first-child:focus-visible {
+        color: var(--on-red) !important;
+        border-color: var(--red-fill) !important;
+    }
+
+    html:not([data-input="mouse"]) .btn:active,
+    html:not([data-input="mouse"]) .read-btn:active,
+    html:not([data-input="mouse"]) .mobile-category-list a:active,
+    html:not([data-input="mouse"]) .library-switch-btn:active,
+    html:not([data-input="mouse"]) .book-btn:active,
+    html:not([data-input="mouse"]) .mao-story-cta:active,
+    html:not([data-input="mouse"]) .mao-reset-btn:active,
+    html:not([data-input="mouse"]) .mao-top-btn:active,
+    html:not([data-input="mouse"]) .intl-toggle-btn:active,
+    html:not([data-input="mouse"]) .intl-reset-btn:active,
+    html:not([data-input="mouse"]) .intl-btn-primary:active,
+    html:not([data-input="mouse"]) .intl-modal-step:active:not(:disabled),
+    html:not([data-input="mouse"]) .not-found-actions a:active {
+        opacity: 0.84;
+        transform: scale(0.985);
+    }
 }
 
 /* =====================================================================
-   全站统一返回图标（自定义SVG箭头）与文字按钮左进右出下划线动画
+   全站统一返回图标（自定义SVG箭头）与全站文字按钮左进右出下划线动画
    ===================================================================== */
 .back-chevron {
     width: 14px;
@@ -303,27 +447,52 @@ html[data-input="touch"] .art-back::after {
 .article-search-back,
 .media-back,
 .art-back,
-.text-link {
+.text-link,
+.section-more,
+.desk-foot-link,
+.spread-link,
+.art-card-go,
+.footer-text-btn:not(:disabled),
+.video-modal-foot a,
+.media-modal-foot a,
+a.navigation-result-title,
+a.article-search-result-title {
     position: relative;
     display: inline-flex;
     align-items: center;
     padding-bottom: 2px;
+    text-decoration: none;
+}
+
+a.navigation-result-title,
+a.article-search-result-title {
+    display: inline-block;
 }
 
 .article-search-back::after,
 .media-back::after,
 .art-back::after,
-.text-link::after {
+.text-link::after,
+.section-more::after,
+.desk-foot-link::after,
+.spread-link::after,
+.art-card-go::after,
+.footer-text-btn:not(:disabled)::after,
+.video-modal-foot a::after,
+.media-modal-foot a::after,
+a.navigation-result-title::after,
+a.article-search-result-title::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     height: 1.5px;
-    background: var(--red);
+    background: currentColor;
     transform: scaleX(0);
     transform-origin: right center;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 }
 
 .article-search-back:hover::after,
@@ -333,9 +502,78 @@ html[data-input="touch"] .art-back::after {
 .art-back:hover::after,
 .art-back:focus-visible::after,
 .text-link:hover::after,
-.text-link:focus-visible::after {
+.text-link:focus-visible::after,
+.section-more:hover::after,
+.section-more:focus-visible::after,
+.desk-foot-link:hover::after,
+.desk-foot-link:focus-visible::after,
+.spread-link:hover::after,
+.spread-link:focus-visible::after,
+.art-card:hover .art-card-go::after,
+.art-card:focus-visible .art-card-go::after,
+.art-card-go:hover::after,
+.art-card-go:focus-visible::after,
+.footer-text-btn:not(:disabled):hover::after,
+.footer-text-btn:not(:disabled):focus-visible::after,
+.video-modal-foot a:hover::after,
+.video-modal-foot a:focus-visible::after,
+.media-modal-foot a:hover::after,
+.media-modal-foot a:focus-visible::after,
+a.navigation-result-title:hover::after,
+a.navigation-result-title:focus-visible::after,
+a.article-search-result-title:hover::after,
+a.article-search-result-title:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left center;
+}
+
+/* 正文段落与页脚内的行内文字链接：支持多行折行的平滑下划线展开动画 */
+@media (hover: hover) and (pointer: fine) {
+    html:not([data-input="touch"]) main p a:not(.btn):not(.opensource-workflow-btn):not(.about-author-egg),
+    html:not([data-input="touch"]) .about a:not(.opensource-workflow-btn):not(.about-author-egg),
+    html:not([data-input="touch"]) .resource-note a,
+    html:not([data-input="touch"]) .resource-source a,
+    html:not([data-input="touch"]) .donation-note a,
+    html:not([data-input="touch"]) .donation-card a,
+    html:not([data-input="touch"]) .stats-source a,
+    html:not([data-input="touch"]) .toc-note a,
+    html:not([data-input="touch"]) .law-closing a,
+    html:not([data-input="touch"]) .article-body a,
+    html:not([data-input="touch"]) .footer-copy a {
+        text-decoration: none !important;
+        border-bottom: 0 !important;
+        padding-bottom: 2px;
+        background-image: linear-gradient(currentColor, currentColor);
+        background-position: 0 100%;
+        background-repeat: no-repeat;
+        background-size: 0% 1.5px;
+        transition: color 0.18s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html:not([data-input="touch"]) main p a:not(.btn):not(.opensource-workflow-btn):not(.about-author-egg):hover,
+    html:not([data-input="touch"]) main p a:not(.btn):not(.opensource-workflow-btn):not(.about-author-egg):focus-visible,
+    html:not([data-input="touch"]) .about a:not(.opensource-workflow-btn):not(.about-author-egg):hover,
+    html:not([data-input="touch"]) .about a:not(.opensource-workflow-btn):not(.about-author-egg):focus-visible,
+    html:not([data-input="touch"]) .resource-note a:hover,
+    html:not([data-input="touch"]) .resource-note a:focus-visible,
+    html:not([data-input="touch"]) .resource-source a:hover,
+    html:not([data-input="touch"]) .resource-source a:focus-visible,
+    html:not([data-input="touch"]) .donation-note a:hover,
+    html:not([data-input="touch"]) .donation-note a:focus-visible,
+    html:not([data-input="touch"]) .donation-card a:hover,
+    html:not([data-input="touch"]) .donation-card a:focus-visible,
+    html:not([data-input="touch"]) .stats-source a:hover,
+    html:not([data-input="touch"]) .stats-source a:focus-visible,
+    html:not([data-input="touch"]) .toc-note a:hover,
+    html:not([data-input="touch"]) .toc-note a:focus-visible,
+    html:not([data-input="touch"]) .law-closing a:hover,
+    html:not([data-input="touch"]) .law-closing a:focus-visible,
+    html:not([data-input="touch"]) .article-body a:hover,
+    html:not([data-input="touch"]) .article-body a:focus-visible,
+    html:not([data-input="touch"]) .footer-copy a:hover,
+    html:not([data-input="touch"]) .footer-copy a:focus-visible {
+        background-size: 100% 1.5px;
+    }
 }
 
 /* =====================================================================
@@ -350,11 +588,24 @@ html[data-theme="dark"] .download-option-icon {
 }
 
 html[data-theme="dark"] .nav-links a:hover img,
+html[data-theme="dark"] .nav-links a:focus-visible img,
 html[data-theme="dark"] .nav-more summary:hover img,
+html[data-theme="dark"] .nav-more summary:focus-visible img,
+html[data-theme="dark"] .nav-more details[open] > summary img,
 html[data-theme="dark"] .nav-sub .nav-sub-link:hover img,
+html[data-theme="dark"] .nav-sub .nav-sub-link:focus-visible img,
 html[data-theme="dark"] .nav-appearance-trigger:hover img,
+html[data-theme="dark"] .nav-appearance-trigger:focus-visible img,
 html[data-theme="dark"] .nav-appearance-trigger[aria-expanded="true"] img {
     filter: invert(52%) sepia(60%) saturate(1800%) hue-rotate(330deg) brightness(106%) contrast(98%);
+}
+
+html[data-theme="dark"] .nav-links a.nav-disabled-link img,
+html[data-theme="dark"] .nav-more.nav-disabled > details > summary img,
+html[data-theme="dark"] .nav-sub .nav-sub-link.nav-disabled img,
+html[data-theme="dark"] .nav-sub .nav-sub-link.nav-disabled:hover img {
+    filter: invert(0.6) grayscale(1);
+    opacity: 0.45;
 }
 
 html[data-theme="dark"] .thinker-avatar {
@@ -397,6 +648,7 @@ html[data-app="android"] {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 html[data-app="android"] a,
@@ -406,4 +658,5 @@ html[data-app="android"] [role="button"],
 html[data-app="android"] input,
 html[data-app="android"] textarea {
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }

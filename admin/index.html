@@ -587,7 +587,13 @@
                     opts.body = JSON.stringify(body);
                 }
                 return fetch(url, opts).then(function (res) {
-                    return res.json().then(function (data) {
+                    return res.text().then(function (text) {
+                        var data = null;
+                        try {
+                            data = text ? JSON.parse(text) : null;
+                        } catch (e) {
+                            data = null;
+                        }
                         return { status: res.status, ok: res.ok, data: data };
                     });
                 });

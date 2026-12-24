@@ -192,7 +192,7 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     padding-left: 26px;
-    border-left: 1px solid rgba(158, 20, 20, 0.25);
+    border-left: 1px solid var(--line);
 }
 
 .site-map-branch {
@@ -456,8 +456,7 @@ body {
 .navigation-result-title:hover,
 .navigation-result-title:focus-visible {
     color: var(--red-dark);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
     outline: none;
 }
 
@@ -477,6 +476,16 @@ body {
     overflow-wrap: anywhere;
 }
 
+div.navigation-result-title {
+    cursor: default;
+}
+
+div.navigation-result-title:hover,
+div.navigation-result-title:focus-visible {
+    color: var(--red);
+    text-decoration: none;
+}
+
 .navigation-result-desc {
     margin-top: 5px;
     color: var(--ink-soft);
@@ -487,6 +496,7 @@ body {
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .navigation-result-go {

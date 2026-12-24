@@ -7,13 +7,15 @@
             key: 'classic',
             title: '马列毛经典文库',
             config: '/data/文库/马列毛经典文库.csv',
+            collections: '/data/文库/马列毛经典文库_全集.csv',
+            useCategory: true,
             fixed: ['马克思 & 恩格斯', '列宁', '斯大林', '毛泽东', '其他']
         },
-        { key: 'literature', title: '文学类文库', config: '/data/文库/文学类文库.csv' },
-        { key: 'non-zh', title: '非汉语文库', config: '/data/文库/非汉语文库.csv' },
-        { key: 'historical', title: '历史书籍文库', config: '/data/文库/历史书籍文库.csv' },
-        { key: 'other', title: '其他文库', config: '/data/文库/其他文库.csv' },
-        { key: 'mao-story', title: '[专题]毛泽东的故事', config: '/data/文库/[专题]毛泽东的故事.csv' }
+        { key: 'literature', title: '文学类文库', config: '/data/文库/文学类文库.csv', useCategory: false },
+        { key: 'non-zh', title: '非汉语文库', config: '/data/文库/非汉语文库.csv', useCategory: true },
+        { key: 'historical', title: '历史书籍文库', config: '/data/文库/历史书籍文库.csv', useCategory: true },
+        { key: 'other', title: '其他文库', config: '/data/文库/其他文库.csv', useCategory: true },
+        { key: 'mao-story', title: '[专题]毛泽东的故事', config: '/data/文库/[专题]毛泽东的故事.csv', useCategory: false }
     ];
     var ARTICLE_CONFIG = '/data/文章.csv';
     var QUOTE_CONFIG = '/data/箴言.csv';
@@ -47,9 +49,26 @@
     var medias = [];
     var databases = [];
     var activeType = 'library';
+    var userPickedType = false;
     var activePanel = 'nav';
     var panelButtons = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel]'));
     var panels = Array.prototype.slice.call(document.querySelectorAll('[data-navigation-panel-content]'));
+
+    function safeDecode(value) {
+        try {
+            return decodeURIComponent(value);
+        } catch (error) {
+            return String(value || '');
+        }
+    }
+
+    function stripBookMarks(value) {
+        var text = String(value == null ? '' : value).trim();
+        if (text.length >= 2 && text.charAt(0) === '《' && text.charAt(text.length - 1) === '》') {
+            return text.slice(1, -1);
+        }
+        return text;
+    }
 
     function parseCsv(text) {
         var source = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -131,7 +150,7 @@
 
     function loadBooks() {
         return Promise.all(LIBRARIES.map(function (library) {
-            return fetchText(library.config).then(function (text) {
+            var mainReq = fetchText(library.config).then(function (text) {
                 if (!text) return [];
                 var rows = parseCsv(text);
                 if (rows.length < 2) return [];
@@ -144,17 +163,53 @@
                 if (titleIndex === -1) return [];
 
                 return rows.slice(1).map(function (cells) {
-                    var title = String(cells[titleIndex] || '').trim();
+                    var title = stripBookMarks(cells[titleIndex]);
                     if (!title) return null;
                     return {
                         title: title,
                         author: authorIndex === -1 ? '' : String(cells[authorIndex] || '').trim(),
-                        category: categoryIndex === -1 ? '' : normalizeCategory(cells[categoryIndex], library),
+                        category: (library.useCategory && categoryIndex !== -1) ? normalizeCategory(cells[categoryIndex], library) : '',
                         description: descriptionIndex === -1 ? '' : String(cells[descriptionIndex] || '').trim(),
                         quote: quoteIndex === -1 ? '' : String(cells[quoteIndex] || '').trim(),
                         library: library
                     };
                 }).filter(Boolean);
+            });
+            if (!library.collections) return mainReq;
+            var colReq = fetchText(library.collections).then(function (text) {
+                if (!text) return [];
+                var rows = parseCsv(text);
+                if (rows.length < 2) return [];
+                var headers = rows[0].map(function (cell) { return cell.trim(); });
+                var colIndex = findColumn(headers, ['全集名']);
+                var fileIndex = findColumn(headers, ['文件名']);
+                if (colIndex === -1) return [];
+                var seenCol = Object.create(null);
+                var items = [];
+                rows.slice(1).forEach(function (cells) {
+                    var colName = String(cells[colIndex] || '').trim();
+                    var fileName = fileIndex === -1 ? '' : String(cells[fileIndex] || '').trim();
+                    if (!colName) return;
+                    if (!seenCol[colName]) {
+                        seenCol[colName] = {
+                            title: colName,
+                            author: '',
+                            category: '全集',
+                            description: fileName ? ('收录卷目含：' + fileName) : '全集文献合集',
+                            quote: '',
+                            library: library,
+                            isCollection: true,
+                            extraSearch: fileName
+                        };
+                        items.push(seenCol[colName]);
+                    } else if (fileName) {
+                        seenCol[colName].extraSearch += ' ' + fileName;
+                    }
+                });
+                return items;
+            });
+            return Promise.all([mainReq, colReq]).then(function (pair) {
+                return pair[0].concat(pair[1]);
             });
         })).then(function (groups) {
             books = groups.reduce(function (all, group) { return all.concat(group); }, []);
@@ -170,6 +225,7 @@
             var titleIndex = findColumn(headers, ['文章名', '标题']);
             var categoryIndex = findColumn(headers, ['分类']);
             var authorIndex = findColumn(headers, ['作者']);
+            var tagsIndex = findColumn(headers, ['标签', 'tag', 'tags']);
             var publishedIndex = findColumn(headers, ['刊登日期', '日期']);
             if (titleIndex === -1 || categoryIndex === -1) return;
 
@@ -181,6 +237,7 @@
                     title: title,
                     category: category,
                     author: authorIndex === -1 ? '' : String(cells[authorIndex] || '').trim(),
+                    tags: tagsIndex === -1 ? '' : String(cells[tagsIndex] || '').trim(),
                     published: publishedIndex === -1 ? '' : String(cells[publishedIndex] || '').trim()
                 };
             }).filter(Boolean);
@@ -334,7 +391,9 @@
     function bookHref(book) {
         var path = '/library/';
         if (book.library.key !== 'classic') path += book.library.key + '/';
-        if (book.category) path += encodeURIComponent(book.category) + '/';
+        if ((book.library.useCategory || book.isCollection) && book.category) {
+            path += encodeURIComponent(book.category) + '/';
+        }
         return path + '?=' + encodeURIComponent(book.title);
     }
 
@@ -360,6 +419,7 @@
             book.category,
             book.description,
             book.quote,
+            book.extraSearch || '',
             book.library.title
         ].join(' ').toLowerCase();
         if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
@@ -367,7 +427,7 @@
     }
 
     function articleScore(article, terms, rawQuery) {
-        var haystack = [article.title, article.author, article.category].join(' ').toLowerCase();
+        var haystack = [article.title, article.author, article.category, article.tags || ''].join(' ').toLowerCase();
         if (!terms.every(function (term) { return haystack.indexOf(term) !== -1; })) return -1;
         return titleScore(article.title, terms, rawQuery);
     }
@@ -405,6 +465,7 @@
 
     function setType(type) {
         activeType = type;
+        userPickedType = true;
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === type));
         });
@@ -619,6 +680,18 @@
             media: matchedMedias,
             database: matchedDatabases
         };
+        if (!userPickedType && (!map[activeType] || !map[activeType].length)) {
+            var order = ['library', 'article', 'quote', 'website', 'video', 'media', 'database'];
+            for (var t = 0; t < order.length; t++) {
+                if (map[order[t]].length) {
+                    activeType = order[t];
+                    typeButtons.forEach(function (button) {
+                        button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
+                    });
+                    break;
+                }
+            }
+        }
         var active = map[activeType] || [];
         var totalResources = matchedWebsites.length + matchedVideos.length + matchedMedias.length + matchedDatabases.length;
         status.hidden = false;
@@ -646,7 +719,7 @@
         if (!query) {
             var raw = window.location.search.replace(/^\?/, '');
             if (raw.charAt(0) === '=') {
-                query = decodeURIComponent(raw.slice(1).split('&')[0].replace(/\+/g, ' '));
+                query = safeDecode(raw.slice(1).split('&')[0].replace(/\+/g, ' '));
             }
         }
         if (query) {
@@ -655,7 +728,10 @@
         }
         var type = params.get('type');
         var validTypes = ['library', 'article', 'quote', 'website', 'video', 'media', 'database'];
-        if (validTypes.indexOf(type) !== -1) activeType = type;
+        if (validTypes.indexOf(type) !== -1) {
+            activeType = type;
+            userPickedType = true;
+        }
         typeButtons.forEach(function (button) {
             button.setAttribute('aria-pressed', String(button.getAttribute('data-type') === activeType));
         });
@@ -681,6 +757,7 @@
     });
 
     input.addEventListener('input', function () {
+        userPickedType = false;
         updateSearchUrl();
         render();
     });

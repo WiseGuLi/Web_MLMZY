@@ -88,8 +88,10 @@
             top: 122px;
             left: var(--sidebar-left);
             width: 200px;
+            max-height: calc(100dvh - 140px);
             min-width: 0;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
             contain: layout paint style;
             transition: opacity 0.2s ease, transform 0.26s ease, visibility 0s linear 0s;
         }
@@ -737,6 +739,7 @@
             color: var(--red);
             text-decoration: none;
             border-bottom: 1px solid rgba(158, 20, 20, 0.3);
+            overflow-wrap: anywhere;
         }
 
         .article-body a:hover {
@@ -751,6 +754,7 @@
             color: var(--red);
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             font-size: 14px;
+            overflow-wrap: anywhere;
         }
 
         .article-body pre {
@@ -768,6 +772,7 @@
             color: var(--ink-soft);
             font-size: 14px;
             line-height: 1.7;
+            overflow-wrap: normal;
         }
 
         .article-body img {
@@ -782,22 +787,28 @@
             width: 100%;
             margin-top: 18px;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .article-body .katex-display {
             max-width: 100%;
             overflow-x: auto;
             overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
             padding: 2px 0;
+            margin: 1em 0;
         }
 
         .article-body table {
             width: 100%;
-            min-width: 460px;
             border-collapse: collapse;
             font-family: var(--serif);
             font-size: 16px;
             line-height: 1.7;
+        }
+
+        html[data-theme="dark"] .article-copy-link.is-copied {
+            color: #9fd38f;
         }
 
         .article-body th,
@@ -937,9 +948,10 @@
         .article-download-fill {
             display: block;
             width: 0;
+            min-width: 4px;
             height: 100%;
             border-radius: inherit;
-            background: linear-gradient(90deg, #b21c1c 0%, var(--red) 60%, #c33d3d 100%);
+            background: var(--red-fill);
             transition: width 0.9s cubic-bezier(0.22, 0.7, 0.3, 1);
         }
 
@@ -1135,7 +1147,7 @@
     <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=2612181705"></script>
     <script src="/components/markdown-it/texmath.js?v=2612181705"></script>
     <script src="/components/katex/katex.min.js?v=2612181705"></script>
-    <script src="/article-page.js?v=2612181705"></script>
+    <script src="/article-page.js?v=2612241625"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>

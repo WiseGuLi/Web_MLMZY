@@ -44,14 +44,22 @@
                     showDescription: false
                 }
             };
+            function safeDecode(value) {
+                try {
+                    return decodeURIComponent(value);
+                } catch (error) {
+                    return String(value || '');
+                }
+            }
+
             var pathParts = window.location.pathname.split('/').filter(Boolean);
             var pathLibrary = '';
             var pathCategory = '';
             if (pathParts[0] === 'library') {
-                var secondPath = pathParts[1] ? decodeURIComponent(pathParts[1]) : '';
+                var secondPath = pathParts[1] ? safeDecode(pathParts[1]) : '';
                 if (LIBRARIES[secondPath]) {
                     pathLibrary = secondPath;
-                    pathCategory = pathParts[2] ? decodeURIComponent(pathParts[2]) : '';
+                    pathCategory = pathParts[2] ? safeDecode(pathParts[2]) : '';
                 } else if (secondPath && secondPath !== 'index.html') {
                     pathLibrary = 'classic';
                     pathCategory = secondPath;
@@ -70,7 +78,7 @@
             if (!initialSearch) {
                 var rawQuery = window.location.search.replace(/^\?/, '');
                 if (rawQuery.charAt(0) === '=') {
-                    initialSearch = decodeURIComponent(rawQuery.slice(1).split('&')[0].replace(/\+/g, ' '));
+                    initialSearch = safeDecode(rawQuery.slice(1).split('&')[0].replace(/\+/g, ' '));
                 }
             }            var LIBRARY_CONFIG_URL = LIB.config;
             var COLLECTION_CONFIG_URL = LIB.collections || '';
@@ -105,6 +113,7 @@
             var libraryContainer = document.querySelector('.library-container');
 
             /* 搜索框下方快捷栏：去搜索全文库 + 窄屏隐藏/显示详细信息 */
+            var syncAllLibHref = function () {};
             var libraryTools = document.querySelector('.library-tools');
             if (libraryTools && libraryTools.parentNode) {
                 var subtools = document.createElement('div');
@@ -114,7 +123,7 @@
                 allLibLink.className = 'library-subtool-btn library-subtool-link';
                 allLibLink.href = '/navigation/?=';
                 allLibLink.textContent = '去搜索全文库 →';
-                var syncAllLibHref = function () {
+                syncAllLibHref = function () {
                     var q = searchInput ? searchInput.value.trim() : '';
                     allLibLink.href = '/navigation/?=' + (q ? encodeURIComponent(q) : '');
                 };
@@ -163,14 +172,33 @@
                 if (!row || !title || !switchEl) return;
 
                 title.style.marginRight = '';
+                title.style.maxWidth = '';
+                title.style.textAlign = '';
+                title.style.whiteSpace = '';
+                title.style.fontSize = '';
                 row.style.justifyContent = '';
                 if (window.innerWidth > 900) return;
 
+                var rowRect = row.getBoundingClientRect();
                 var titleRect = title.getBoundingClientRect();
                 var switchRect = switchEl.getBoundingClientRect();
-                if (titleRect.right > switchRect.left - 8) {
+                var gap = 10;
+                if (titleRect.right > switchRect.left - gap) {
+                    var available = Math.max(120, Math.floor(rowRect.width - switchRect.width - gap));
                     row.style.justifyContent = 'flex-end';
-                    title.style.marginRight = (switchRect.width + 8) + 'px';
+                    title.style.marginRight = (switchRect.width + gap) + 'px';
+                    title.style.textAlign = 'right';
+
+                    /* 极窄屏先适度缩小字号（下限 18px），仍放不下时允许右对齐换行，避免裁切或与按钮重叠 */
+                    var currentSize = parseFloat(window.getComputedStyle(title).fontSize) || 24;
+                    while (title.scrollWidth > available && currentSize > 18) {
+                        currentSize -= 1;
+                        title.style.fontSize = currentSize + 'px';
+                    }
+                    if (title.scrollWidth > available) {
+                        title.style.maxWidth = available + 'px';
+                        title.style.whiteSpace = 'normal';
+                    }
                 }
             }
 
@@ -291,13 +319,10 @@
                 progressAnimated = true;
                 progressSection.classList.add('is-visible');
 
-                /* 使用像素宽度，兼容下载量极小时仍能看到一段进度。 */
-                var trackWidth = progressTrack ? progressTrack.clientWidth : 0;
-                var width = Math.max(4, Math.round(trackWidth * progressTargetPercent / 100));
-                progressFill.style.width = '0px';
+                progressFill.style.width = '0%';
                 void progressFill.offsetWidth;
                 window.requestAnimationFrame(function () {
-                    progressFill.style.width = width + 'px';
+                    progressFill.style.width = Math.max(0.5, progressTargetPercent).toFixed(2) + '%';
                 });
             }
 
@@ -716,13 +741,14 @@
                     return;
                 }
 
-                var pattern = new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'gi');
+                var sortedTerms = terms.slice().sort(function (a, b) { return b.length - a.length; });
+                var pattern = new RegExp('(' + sortedTerms.map(escapeRegExp).join('|') + ')', 'gi');
                 var pieces = String(text).split(pattern);
 
                 pieces.forEach(function (piece) {
                     if (!piece) return;
 
-                    var isHit = terms.some(function (term) {
+                    var isHit = sortedTerms.some(function (term) {
                         return piece.toLowerCase() === term.toLowerCase();
                     });
 
@@ -790,7 +816,10 @@
                 var menuFadeFrame = 0;
 
                 details.addEventListener('toggle', function () {
+                    var parentItem = details.closest('.book-item');
                     if (!details.open) {
+                        if (parentItem) parentItem.classList.remove('has-open-download');
+                        menu.classList.remove('is-flip-up');
                         window.cancelAnimationFrame(menuFadeFrame);
                         menuFadeFrame = 0;
                         menu.style.transition = '';
@@ -804,6 +833,12 @@
                             if (other !== details) other.removeAttribute('open');
                         }
                     );
+
+                    if (parentItem) parentItem.classList.add('has-open-download');
+                    var summaryRect = summary.getBoundingClientRect();
+                    var bottomReserve = document.documentElement.getAttribute('data-nav-position') === 'bottom' ? 84 : 24;
+                    var spaceBelow = window.innerHeight - summaryRect.bottom - bottomReserve;
+                    menu.classList.toggle('is-flip-up', spaceBelow < 120 && summaryRect.top > 150);
 
                     /* 每次只启动一个淡入 transition，连续开关也不会叠加。 */
                     window.cancelAnimationFrame(menuFadeFrame);
@@ -1035,7 +1070,9 @@
                     if ('inert' in panel) panel.inert = !open;
 
                     if (open) {
-                        panelInner.style.maxHeight = files.offsetHeight + 'px';
+                        var noMotion = document.documentElement.getAttribute('data-motion') === 'off' ||
+                            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                        panelInner.style.maxHeight = noMotion ? 'none' : (files.offsetHeight + 'px');
                     } else {
                         if (panelInner.style.maxHeight === 'none') {
                             panelInner.style.maxHeight = files.offsetHeight + 'px';
@@ -1044,7 +1081,8 @@
                         panelInner.style.maxHeight = '0px';
                     }
                 });
-                panelInner.addEventListener('transitionend', function () {
+                panelInner.addEventListener('transitionend', function (event) {
+                    if (event.target !== panelInner || event.propertyName !== 'max-height') return;
                     if (details.classList.contains('is-open') && panelInner.style.maxHeight !== 'none') {
                         panelInner.style.maxHeight = 'none';
                     }
@@ -1160,7 +1198,9 @@
 
             function selectInitialCategory() {
                 if (!initialCategory) return false;
-                var target = initialCategory === '全部' ? '全部' : normalizeCategory(initialCategory);
+                var target = (initialCategory === '全部' || initialCategory === '全集')
+                    ? initialCategory
+                    : normalizeCategory(initialCategory);
                 var radio = radios.find(function (item) {
                     return item.value === target;
                 });
@@ -1328,19 +1368,21 @@
                 if (!label) return;
 
                 var category = getSelectedCategory();
-                var categoryCount = 0;
+                var categoryText = '';
                 if (category === '全集') {
-                    categoryCount = collections.length;
+                    var totalFiles = collections.reduce(function (sum, c) { return sum + c.files.length; }, 0);
+                    categoryText = formatCount(collections.length) + ' 部（' + formatCount(totalFiles) + ' 卷）';
                 } else if (category === '全部') {
-                    categoryCount = totalBookCount;
+                    categoryText = formatCount(books.length) + ' 本';
                 } else {
-                    categoryCount = books.filter(function (book) {
+                    var categoryCount = books.filter(function (book) {
                         return book.categories.indexOf(category) !== -1;
                     }).length;
+                    categoryText = formatCount(categoryCount) + ' 本';
                 }
 
                 label.textContent = '本文库 ' + formatCount(totalBookCount) + ' 本 | 此分类 ' +
-                    formatCount(categoryCount) + ' 本 | 总收录 ' +
+                    categoryText + ' | 总收录 ' +
                     (siteTotalBookCount ? formatCount(siteTotalBookCount) : '—') + ' 本';
             }
 
@@ -1497,6 +1539,7 @@
                 if (event.key !== 'Escape' || !searchInput.value) return;
                 searchInput.value = '';
                 searchClear.hidden = true;
+                syncAllLibHref();
                 updateLibraryUrl();
                 renderBooks();
             });
@@ -1505,6 +1548,7 @@
                 searchInput.value = '';
                 searchClear.hidden = true;
                 searchInput.focus();
+                syncAllLibHref();
                 updateLibraryUrl();
                 renderBooks();
             });
@@ -1554,18 +1598,40 @@
 
             window.addEventListener('scroll', closeDownloadMenus, { passive: true });
             window.addEventListener('wheel', closeDownloadMenus, { passive: true });
-            window.addEventListener('touchmove', closeDownloadMenus, { passive: true });
+
+            function syncDetailVisibilityOnModeChange() {
+                if (!narrowMedia.matches && hoverMedia.matches && document.body.classList.contains('library-hide-details')) {
+                    document.body.classList.remove('library-hide-details');
+                    var toggleBtn = document.querySelector('.library-detail-toggle');
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-pressed', 'false');
+                        toggleBtn.textContent = '隐藏详细信息';
+                    }
+                }
+            }
 
             if (hoverMedia.addEventListener) {
-                hoverMedia.addEventListener('change', resetBottomSpace);
+                hoverMedia.addEventListener('change', function () {
+                    resetBottomSpace();
+                    syncDetailVisibilityOnModeChange();
+                });
             } else if (hoverMedia.addListener) {
-                hoverMedia.addListener(resetBottomSpace);
+                hoverMedia.addListener(function () {
+                    resetBottomSpace();
+                    syncDetailVisibilityOnModeChange();
+                });
             }
 
             if (narrowMedia.addEventListener) {
-                narrowMedia.addEventListener('change', applyViewMode);
+                narrowMedia.addEventListener('change', function () {
+                    applyViewMode();
+                    syncDetailVisibilityOnModeChange();
+                });
             } else if (narrowMedia.addListener) {
-                narrowMedia.addListener(applyViewMode);
+                narrowMedia.addListener(function () {
+                    applyViewMode();
+                    syncDetailVisibilityOnModeChange();
+                });
             }
 
             if (threeColMedia.addEventListener) {

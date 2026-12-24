@@ -150,6 +150,12 @@
             border-color: var(--red);
         }
 
+        .stats-dashboard {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
         .stats-dashboard[hidden] {
             display: none;
         }
@@ -254,6 +260,7 @@
         .trend-chart {
             position: relative;
             min-height: 260px;
+            touch-action: pan-y;
         }
 
         .trend-chart svg {
@@ -306,6 +313,7 @@
             position: absolute;
             z-index: 2;
             padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 3px;
             background: #201b18;
             color: #fffaf2;
@@ -397,6 +405,7 @@
             flex-direction: column;
             gap: 14px;
             list-style: none;
+            touch-action: pan-y;
         }
 
         .rank-line {
@@ -458,6 +467,7 @@
             z-index: 4000;
             max-width: min(420px, calc(100vw - 32px));
             padding: 7px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 3px;
             background: #201b18;
             color: #fffaf2;
@@ -489,7 +499,7 @@
             height: 158px;
             flex-shrink: 0;
             border-radius: 50%;
-            background: #eee8de;
+            background: var(--paper-deep);
         }
 
         .device-donut::after {
@@ -676,7 +686,7 @@
                     <p class="stat-note" id="statAverageNote">按有记录的天数计算</p>
                 </article>
                 <article class="stat-card">
-                    <p class="stat-label">今日访问</p>
+                    <p class="stat-label" id="statLatestLabel">今日访问</p>
                     <p class="stat-value" id="statLatest">—</p>
                     <p class="stat-note" id="statLatestNote">—</p>
                 </article>
@@ -885,13 +895,14 @@
 
                 var width = Math.max(260, Math.floor(container.clientWidth || 720));
                 var height = width < 560 ? 250 : 310;
-                var margin = { top: 18, right: 18, bottom: 34, left: 46 };
-                var plotWidth = width - margin.left - margin.right;
-                var plotHeight = height - margin.top - margin.bottom;
                 var maxValue = Math.max.apply(null, series.map(function (item) {
                     return item.value;
                 }));
                 var scale = niceScale(maxValue);
+                var maxLabelLen = String(Math.round(scale.top)).length;
+                var margin = { top: 18, right: 18, bottom: 34, left: Math.max(46, maxLabelLen * 10 + 18) };
+                var plotWidth = width - margin.left - margin.right;
+                var plotHeight = height - margin.top - margin.bottom;
                 var points = series.map(function (item, index) {
                     var x = series.length === 1
                         ? margin.left + plotWidth / 2
@@ -909,8 +920,8 @@
                 svgParts.push('<svg viewBox="0 0 ' + width + ' ' + height + '" width="' + width +
                     '" height="' + height + '" aria-hidden="true">');
                 svgParts.push('<defs><linearGradient id="trendAreaFill" x1="0" y1="0" x2="0" y2="1">' +
-                    '<stop offset="0" stop-color="#9e1414" stop-opacity="0.22"></stop>' +
-                    '<stop offset="1" stop-color="#9e1414" stop-opacity="0.015"></stop>' +
+                    '<stop offset="0" stop-color="var(--red)" stop-opacity="0.22"></stop>' +
+                    '<stop offset="1" stop-color="var(--red)" stop-opacity="0.015"></stop>' +
                     '</linearGradient></defs>');
 
                 for (var tick = 0; tick <= 4; tick++) {
@@ -923,7 +934,7 @@
                 }
 
                 svgParts.push('<path d="' + area + '" fill="url(#trendAreaFill)"></path>');
-                svgParts.push('<path d="' + line + '" fill="none" stroke="#9e1414" stroke-width="2.4" ' +
+                svgParts.push('<path d="' + line + '" fill="none" stroke="var(--red)" stroke-width="2.4" ' +
                     'stroke-linecap="round" stroke-linejoin="round"></path>');
 
                 points.forEach(function (point, index) {
@@ -1001,6 +1012,7 @@
                     });
                 }
                 container.addEventListener('pointerleave', hideTooltip);
+                container._hideTooltip = hideTooltip;
             }
 
             function renderTrendTable(series) {
@@ -1162,7 +1174,7 @@
                 if (rest > 0) visible.push(['其他', rest]);
 
                 if (!total) {
-                    donut.style.background = '#eee8de';
+                    donut.style.background = 'var(--paper-deep)';
                     return;
                 }
 
@@ -1227,6 +1239,28 @@
                     return item.value > best.value ? item : best;
                 }, series[0]);
 
+                var todayShanghai = '';
+                try {
+                    var parts = new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'Asia/Shanghai',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    }).formatToParts(new Date());
+                    var yPart = '', mPart = '', dPart = '';
+                    parts.forEach(function (p) {
+                        if (p.type === 'year') yPart = p.value;
+                        if (p.type === 'month') mPart = p.value;
+                        if (p.type === 'day') dPart = p.value;
+                    });
+                    if (yPart && mPart && dPart) todayShanghai = yPart + '-' + mPart + '-' + dPart;
+                } catch (e) {}
+
+                var latestLabel = document.getElementById('statLatestLabel');
+                if (latestLabel) {
+                    latestLabel.textContent = (todayShanghai && latest.day === todayShanghai) ? '今日访问' : '最新一日访问';
+                }
+
                 document.getElementById('statTotal').textContent = formatNumber(total);
                 document.getElementById('statTotalNote').textContent = '近 ' + REPORT_DAYS + ' 天累计';
                 document.getElementById('statAverage').textContent = formatNumber(average);
@@ -1237,8 +1271,18 @@
                 document.getElementById('statPeakNote').textContent = formatLongDate(peak.day) + ' · 单日最高';
 
                 trendNote.textContent = '近 ' + REPORT_DAYS + ' 天';
-                meta.textContent = '数据来自 LibreCounter · 更新于 ' +
-                    new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+                var updatedClock = '';
+                try {
+                    updatedClock = new Date().toLocaleTimeString('zh-CN', {
+                        timeZone: 'Asia/Shanghai',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
+                    });
+                } catch (e) {
+                    updatedClock = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+                }
+                meta.textContent = '数据来自 LibreCounter · 更新于 ' + updatedClock + ' (北京时间)';
 
                 dashboard.hidden = false;
                 status.hidden = true;
@@ -1294,7 +1338,23 @@
                 }
             }
 
+            function hideAllTooltips() {
+                hideRankTooltip();
+                var chart = document.getElementById('trendChart');
+                if (chart && typeof chart._hideTooltip === 'function') chart._hideTooltip();
+            }
+
+            window.addEventListener('scroll', hideAllTooltips, { passive: true });
+            document.addEventListener('pointerdown', function (event) {
+                if (!event.target.closest('.rank-row')) hideRankTooltip();
+                var chart = document.getElementById('trendChart');
+                if (chart && !chart.contains(event.target) && typeof chart._hideTooltip === 'function') {
+                    chart._hideTooltip();
+                }
+            });
+
             window.addEventListener('resize', function () {
+                hideAllTooltips();
                 window.clearTimeout(resizeTimer);
                 resizeTimer = window.setTimeout(function () {
                     if (!dashboard.hidden && currentSeries.length) {

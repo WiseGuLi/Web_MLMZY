@@ -295,6 +295,12 @@
             object-fit: contain;
         }
 
+        html[data-theme="dark"] .about-inline-icon,
+        html[data-theme="dark"] .contact-label-icon[src*="邮箱.svg"],
+        html[data-theme="dark"] .join-mail img[src*="邮箱.svg"] {
+            filter: brightness(0) invert(0.92);
+        }
+
         .join-mail {
             margin-top: 16px;
             font-size: clamp(19px, 2.6vw, 23px);
@@ -561,6 +567,17 @@
             .opensource-card,
             .opensource-workflow-card {
                 padding: 16px 18px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .about-tabs {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .about-tab {
+                padding: 7px 6px;
+                font-size: 14px;
             }
         }
     </style>

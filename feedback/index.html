@@ -639,6 +639,16 @@
                 listEl.appendChild(frag);
             }
 
+            function parseResponseJson(res) {
+                return res.text().then(function (text) {
+                    try {
+                        return text ? JSON.parse(text) : null;
+                    } catch (e) {
+                        return null;
+                    }
+                });
+            }
+
             function loadFeedbackList() {
                 var cached = readListCache();
                 if (cached) {
@@ -650,11 +660,15 @@
                 }
 
                 fetch('/api/feedback')
-                    .then(function (res) { return res.json(); })
+                    .then(function (res) {
+                        return parseResponseJson(res).then(function (data) {
+                            if (!res.ok || !data || !data.ok) {
+                                throw new Error((data && data.error) || ('反馈服务暂时不可用（HTTP ' + res.status + '）'));
+                            }
+                            return data;
+                        });
+                    })
                     .then(function (data) {
-                        if (!data || !data.ok) {
-                            throw new Error((data && data.error) || '加载失败');
-                        }
                         allItems = Array.isArray(data.items) ? data.items : [];
                         writeListCache(allItems);
                         cacheNote.textContent = '每 10 分钟自动更新一次（已缓存至本地）';
@@ -709,7 +723,7 @@
                     body: JSON.stringify({ content: text })
                 })
                     .then(function (res) {
-                        return res.json().then(function (data) {
+                        return parseResponseJson(res).then(function (data) {
                             return { ok: res.ok, status: res.status, data: data };
                         });
                     })

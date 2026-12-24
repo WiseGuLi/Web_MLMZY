@@ -17,8 +17,9 @@
     var songs = [];
     var currentIndex = -1;
 
-    function setStatus(text, isError) {
+    function setStatus(text, isError, isLoading) {
         status.hidden = !text;
+        status.classList.toggle('is-loading', Boolean(isLoading));
         status.classList.toggle('is-error', Boolean(isError));
         status.textContent = text || '';
     }
@@ -240,8 +241,11 @@
 
         currentIndex = index;
         list.querySelectorAll('.music-item').forEach(function (item) {
-            item.classList.toggle('is-current', Number(item.getAttribute('data-index')) === index);
+            var isTarget = Number(item.getAttribute('data-index')) === index;
+            item.classList.toggle('is-current', isTarget);
+            if (!isTarget) item.classList.remove('is-playing');
         });
+        syncPlayingState();
 
         nowPlaying.textContent = song.title;
         player.hidden = false;
@@ -251,8 +255,9 @@
         var promise = audio.play();
         if (promise && typeof promise.catch === 'function') {
             promise.catch(function (error) {
+                if (error && error.name === 'AbortError') return;
                 console.warn('音乐播放失败:', error);
-                setStatus('音频加载失败，请检查网络后重试。', true);
+                setStatus('音频加载失败，请检查网络后重试。', true, false);
             });
         }
     }
@@ -262,8 +267,9 @@
             if (audio.paused) {
                 var promise = audio.play();
                 if (promise && typeof promise.catch === 'function') {
-                    promise.catch(function () {
-                        setStatus('音频加载失败，请检查网络后重试。', true);
+                    promise.catch(function (error) {
+                        if (error && error.name === 'AbortError') return;
+                        setStatus('音频加载失败，请检查网络后重试。', true, false);
                     });
                 }
             } else {
@@ -286,11 +292,10 @@
         list.querySelectorAll('.music-item').forEach(function (item) {
             item.classList.remove('is-current', 'is-playing');
         });
+        syncPlayingState();
     }
 
-    status.hidden = false;
-    status.classList.remove('is-error');
-    status.textContent = '正在加载音乐…';
+    setStatus('正在加载音乐…', false, true);
     listCard.hidden = true;
 
     fetch(CSV_URL + '?t=' + Date.now(), { cache: 'no-store' })
@@ -301,16 +306,16 @@
         .then(function (buffer) {
             songs = parseSongs(parseTable(decodeBuffer(buffer)));
             if (!songs.length) {
-                setStatus('音乐正在整理中，敬请期待。', false);
+                setStatus('音乐正在整理中，敬请期待。', false, false);
                 return;
             }
-            status.hidden = true;
+            setStatus('', false, false);
             listCard.hidden = false;
             renderList();
         })
         .catch(function (error) {
             console.warn('音乐列表加载失败:', error);
-            setStatus('音乐列表加载失败，请尝试刷新网页。', true);
+            setStatus('音乐列表加载失败，请尝试刷新网页。', true, false);
         });
 
     list.addEventListener('click', function (event) {

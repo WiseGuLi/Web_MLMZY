@@ -282,10 +282,9 @@
         track.setAttribute('aria-valuetext', '本月下载 ' + formatCount(downloadStats.monthly) + ' 次，总量上限 ' + formatCount(downloadStats.limit) + ' 次');
 
         section.hidden = false;
-        fill.style.width = '0px';
+        fill.style.width = '0%';
         window.requestAnimationFrame(function () {
-            var width = Math.max(4, Math.round(track.clientWidth * downloadStats.percent / 100));
-            fill.style.width = width + 'px';
+            fill.style.width = Math.max(0.5, downloadStats.percent).toFixed(2) + '%';
         });
     }
 
@@ -374,15 +373,15 @@
         }
         if (article.publishedDate) {
             metaItems.push('<span class="article-meta-item"><span class="article-meta-label">刊登日期</span>' + escapeHtml(article.publishedDate) + '</span>');
-            var articleUrl = new URL(articleHref(category, article), window.location.origin).href;
-            try {
-                articleUrl = decodeURI(articleUrl);
-            } catch (error) {
-                /* 保留原始 URL */
-            }
-            metaItems.push('<button class="article-copy-link" type="button" data-copy-article data-copy-url="' +
-                escapeHtml(articleUrl) + '">复制文章链接</button>');
         }
+        var articleUrl = new URL(articleHref(category, article), window.location.origin).href;
+        try {
+            articleUrl = decodeURI(articleUrl).replace(/ /g, '%20');
+        } catch (error) {
+            /* 保留原始 URL */
+        }
+        metaItems.push('<button class="article-copy-link" type="button" data-copy-article data-copy-url="' +
+            escapeHtml(articleUrl) + '">复制文章链接</button>');
         var meta = metaItems.length
             ? '<p class="article-meta">' + metaItems.join('') + '</p>'
             : '';
@@ -509,8 +508,31 @@
         return markdownRenderer;
     }
 
+    function sanitizeRenderedHtml(html) {
+        var tpl = document.createElement('template');
+        tpl.innerHTML = String(html || '');
+        var blocked = tpl.content.querySelectorAll('script, iframe, object, embed, form, meta, base, link');
+        for (var i = 0; i < blocked.length; i++) {
+            blocked[i].remove();
+        }
+        var all = tpl.content.querySelectorAll('*');
+        for (var j = 0; j < all.length; j++) {
+            var el = all[j];
+            var attrs = Array.prototype.slice.call(el.attributes);
+            for (var k = 0; k < attrs.length; k++) {
+                var name = attrs[k].name.toLowerCase();
+                var val = String(attrs[k].value || '').trim();
+                if (name.indexOf('on') === 0 ||
+                    ((name === 'href' || name === 'src' || name === 'xlink:href') && /^\s*(?:javascript|vbscript|data:text\/html):/i.test(val))) {
+                    el.removeAttribute(attrs[k].name);
+                }
+            }
+        }
+        return tpl.innerHTML;
+    }
+
     function renderMarkdown(markdown) {
-        return getMarkdownRenderer().render(String(markdown || ''));
+        return sanitizeRenderedHtml(getMarkdownRenderer().render(String(markdown || '')));
     }
 
     function buildR2Url(category, article) {
@@ -535,7 +557,7 @@
             response = null;
         }
 
-        if (!response || !response.ok) {
+        if (!response) {
             response = await fetch(buildR2Url(category, article), { cache: 'no-store' });
         }
         if (!response.ok) throw new Error('HTTP ' + response.status);

@@ -301,6 +301,7 @@
         external.textContent = isBilibili(video.url) ? '在 B 站打开 ↗' : '打开原视频 ↗';
 
         modal.hidden = false;
+        document.documentElement.classList.add('media-modal-open');
         document.body.classList.add('media-modal-open');
 
         var embed = toEmbedUrl(video.url);
@@ -320,6 +321,7 @@
     function closeVideo() {
         if (modal.hidden) return;
         modal.hidden = true;
+        document.documentElement.classList.remove('media-modal-open');
         document.body.classList.remove('media-modal-open');
         player.src = 'about:blank';
         if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') {

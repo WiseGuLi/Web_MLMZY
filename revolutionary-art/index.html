@@ -201,7 +201,7 @@
 
         <div class="entry-grid">
             <a class="entry-card" href="/revolutionary-art/painting/">
-                <span class="entry-thumb"><img src="/icons/革命文艺/painting.webp" alt="" loading="lazy" onerror="this.remove()" /></span>
+                <span class="entry-thumb"><img src="/icons/革命文艺/painting.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
                     <span class="entry-name">美术图片</span>
                     <span class="entry-note">进入 →</span>
@@ -209,7 +209,7 @@
             </a>
 
             <a class="entry-card" href="/revolutionary-art/movie/">
-                <span class="entry-thumb"><img src="/icons/革命文艺/film.webp" alt="" loading="lazy" onerror="this.remove()" /></span>
+                <span class="entry-thumb"><img src="/icons/革命文艺/film.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
                     <span class="entry-name">电影</span>
                     <span class="entry-note">进入 →</span>
@@ -217,7 +217,7 @@
             </a>
 
             <a class="entry-card" href="/revolutionary-art/dance/">
-                <span class="entry-thumb"><img src="/icons/革命文艺/dance.webp" alt="" loading="lazy" onerror="this.remove()" /></span>
+                <span class="entry-thumb"><img src="/icons/革命文艺/dance.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
                     <span class="entry-name">舞蹈</span>
                     <span class="entry-note">进入 →</span>
@@ -225,7 +225,7 @@
             </a>
 
             <div class="entry-card is-disabled" aria-disabled="true">
-                <span class="entry-thumb"><img src="/icons/革命文艺/drama.webp" alt="" loading="lazy" onerror="this.remove()" /></span>
+                <span class="entry-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--serif);font-size:1.4rem;letter-spacing:0.18em;">戏 剧</span>
                 <span class="entry-body">
                     <span class="entry-name">戏剧</span>
                     <span class="entry-note">即将开放</span>
@@ -233,7 +233,7 @@
             </div>
 
             <a class="entry-card" href="/revolutionary-art/music/">
-                <span class="entry-thumb"><img src="/icons/革命文艺/music.webp" alt="" loading="lazy" onerror="this.remove()" /></span>
+                <span class="entry-thumb"><img src="/icons/革命文艺/music.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
                     <span class="entry-name">音乐</span>
                     <span class="entry-note">进入 →</span>
@@ -281,7 +281,7 @@
         (function () {
             'use strict';
 
-            var cards = Array.prototype.slice.call(document.querySelectorAll('.entry-card'));
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.entry-card:not(.is-disabled)'));
 
             function reset(card) {
                 card.classList.remove('is-tilting');

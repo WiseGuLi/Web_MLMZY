@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <style>
         :root {
-            --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+            --serif: "MLMZY-Num", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
             --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-            --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+            --mono: "MLMZY-Num", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
         }
         * { box-sizing: border-box; }
         body {
@@ -934,7 +934,7 @@
               x: "毛泽东为防止党和国家变质、反对修正主义与官僚特权阶层形成，发动了大规模群众性政治运动。尽管实践过程充满复杂性与曲折，它仍是社会主义条件下探索继续革命、推进共产主义理想的独特历史尝试，并深刻影响了全球六八新左翼浪潮。" },
             { id: 58, y: "1970", d: "9月—1973", t: "智利人民团结政府", k: 0, g: "拉丁美洲",
               x: "萨尔瓦多·阿连德领导的左翼联盟通过选举执政，推行铜矿国有化与社会福利改革。1973年9月11日，皮诺切特在美国支持下发动军事政变，阿连德手持步枪殉职总统府，宣告“和平议会道路”的悲剧性终结。" },
-            { id: 59, y: "1989", d: "东欧", t: "东欧剧变", k: 1, g: "重大挫折",
+            { id: 59, y: "1989", d: "下半年", t: "东欧剧变", k: 1, g: "重大挫折",
               x: "在长期官僚化积弊、经济停滞与西方和平演变夹击下，东欧各国共产党相继丧失执政地位，资本主义制度在东欧全面复辟，国际共产主义运动遭受重大打击。" },
             { id: 60, y: "1991", d: "6月—7月", t: "经互会与华约解散", k: 0, g: "阵营解体",
               x: "6月28日经互会正式解散，7月1日华沙条约组织签署终止议定书。二战后形成的欧洲社会主义阵营经济与军事合作体系宣告终结。" },
@@ -1063,12 +1063,14 @@
             els.galleryView.hidden = isEmpty || state.view !== "gallery";
             if (!isEmpty) { if (state.view === "timeline") renderTimeline(); else renderGallery(); }
         }
+        var lastFocusedEl = null;
         function openModal(idx) {
             if (idx < 0 || idx >= filtered.length) return;
+            if (els.modal.hidden) lastFocusedEl = document.activeElement;
             state.modalIndex = idx;
             var ev = filtered[idx];
             els.modalBadges.innerHTML = '<span class="intl-badge">' + esc(ev.eraLabel) + '</span><span class="intl-badge">' + esc(ev.g) + '</span>' + (ev.k ? '<span class="intl-badge intl-badge-star">★ 关键里程碑</span>' : '');
-            els.modalDate.textContent = ev.y + " 年 · " + ev.d;
+            els.modalDate.textContent = ev.d.indexOf(ev.y) === 0 ? ev.d + " 年" : ev.y + " 年 · " + ev.d;
             els.modalTitle.textContent = ev.t;
             els.modalDesc.textContent = ev.x;
             els.modalPrev.disabled = idx <= 0;
@@ -1081,6 +1083,10 @@
         function closeModal() {
             if (els.modal.hidden) return;
             els.modal.hidden = true; state.modalIndex = -1; document.documentElement.style.overflow = "";
+            if (lastFocusedEl && document.contains(lastFocusedEl) && typeof lastFocusedEl.focus === "function") {
+                lastFocusedEl.focus({ preventScroll: true });
+            }
+            lastFocusedEl = null;
         }
         function resetFilters() {
             state.era = "all"; state.query = ""; state.tag = "all"; state.onlyMilestones = false; state.galleryIndex = 0;
@@ -1144,7 +1150,8 @@
                 else if (e.key === "ArrowRight" && state.modalIndex < filtered.length - 1) openModal(state.modalIndex + 1);
                 return;
             }
-            if (state.view === "gallery" && document.activeElement !== els.searchInput) {
+            var activeTag = document.activeElement ? document.activeElement.tagName : "";
+            if (state.view === "gallery" && activeTag !== "INPUT" && activeTag !== "SELECT" && activeTag !== "TEXTAREA") {
                 if (e.key === "ArrowLeft" && state.galleryIndex > 0) { state.galleryIndex--; renderGallery(); }
                 else if (e.key === "ArrowRight" && state.galleryIndex < filtered.length - 1) { state.galleryIndex++; renderGallery(); }
             }

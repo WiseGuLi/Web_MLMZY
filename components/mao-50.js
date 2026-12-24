@@ -277,6 +277,13 @@
             }
             this.resetBtns.forEach((btn) => btn.removeEventListener('click', this._onResetClick));
 
+            if (this.navPosObserver) {
+                this.navPosObserver.disconnect();
+                this.navPosObserver = null;
+            }
+            if (this.glCanvas) {
+                this.glCanvas.removeEventListener('webglcontextlost', this._onContextLost);
+            }
             if (this.glCanvas && this.glCanvas.parentNode) this.glCanvas.parentNode.removeChild(this.glCanvas);
             if (this.particleCanvas && this.particleCanvas.parentNode) this.particleCanvas.parentNode.removeChild(this.particleCanvas);
         }
@@ -328,6 +335,10 @@
             this._onIgniteClick = () => this.ignite();
             this._onSkipClick = () => this.skip();
             this._onResetClick = () => this.reset();
+            this._onContextLost = (e) => {
+                e.preventDefault();
+                this.skip();
+            };
             this._isInNavOverlay = (target) => {
                 if (!target || typeof target.closest !== 'function') return false;
                 return Boolean(target.closest('.top-bar, .nav-links, .nav-sub, #mobileAppearanceMenu, .download-modal'));
@@ -353,6 +364,7 @@
             this.glCanvas = document.createElement('canvas');
             this.glCanvas.className = 'pbr-canvas pbr-gl-canvas';
             this.glCanvas.setAttribute('aria-hidden', 'true');
+            this.glCanvas.addEventListener('webglcontextlost', this._onContextLost, false);
 
             this.particleCanvas = document.createElement('canvas');
             this.particleCanvas.className = 'pbr-canvas pbr-particle-canvas';
@@ -385,11 +397,25 @@
                 this.skipBtn.addEventListener('click', this._onSkipClick);
             }
             this.resetBtns.forEach((btn) => btn.addEventListener('click', this._onResetClick));
+
+            if (typeof window.MutationObserver === 'function') {
+                this.navPosObserver = new window.MutationObserver(() => {
+                    this._handleResize();
+                });
+                this.navPosObserver.observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-nav-position']
+                });
+            }
         }
 
         _lockScroll(locked) {
             document.documentElement.classList.toggle('pbr-scroll-locked', locked);
             document.body.classList.toggle('pbr-scroll-locked', locked);
+            const mainEl = document.querySelector('.mao-page');
+            const footerEl = document.getElementById('footer-placeholder');
+            if (mainEl) mainEl.inert = Boolean(locked);
+            if (footerEl) footerEl.inert = Boolean(locked);
         }
 
         // ==================== 程序化手工羊皮纸与纪念封面纹理 ====================
@@ -505,11 +531,12 @@
             const isCompact = vh < 680;
             const cover = this.config.cover;
 
+            const isBottomNav = document.documentElement.getAttribute('data-nav-position') === 'bottom';
             const padX = isMobile ? 16 : Math.max(36, vw * 0.07);
-            const padTop = isMobile ? 74 : 92;
-            const padBottom = isMobile ? 22 : 38;
+            const padTop = isBottomNav ? (isMobile ? 20 : 28) : (isMobile ? 74 : 92);
+            const padBottom = isBottomNav ? (isMobile ? 84 : 96) : (isMobile ? 22 : 38);
             const boxW = Math.max(200, vw - padX * 2);
-            const boxH = Math.max(260, vh - padTop - padBottom);
+            const boxH = Math.max(240, vh - padTop - padBottom);
             const maxTextW = Math.max(160, boxW - 36);
 
             ctx.strokeStyle = 'rgba(158, 20, 20, 0.24)';
@@ -541,7 +568,8 @@
             const cy = Math.max(innerTop + topSpan, Math.min(rawCy, maxCy));
 
             if (this.igniteLayer) {
-                const controlsTop = Math.round(cy + subtitleOffset + 14 + controlsGap);
+                const maxControlsTop = Math.max(innerTop + 140, innerBottom - controlsH - 6);
+                const controlsTop = Math.min(maxControlsTop, Math.round(cy + subtitleOffset + 14 + controlsGap));
                 this.igniteLayer.style.setProperty('--pbr-controls-top', `${controlsTop}px`);
             }
 

@@ -7,7 +7,7 @@
 // 4. Adds versioned localStorage fallback + 3x retry for nav.html / footer.html so slow networks
 //    never lose the top bar or footer.
 
-const SHARED_VER = '122';
+const SHARED_VER = '127';
 const ANDROID_VIEWPORT_SCALE = '0.95';
 
 const DARK_TOKENS_CSS =

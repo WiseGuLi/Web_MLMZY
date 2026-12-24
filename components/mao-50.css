@@ -67,6 +67,7 @@ body {
     inset: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     pointer-events: none;
     display: block;
 }
@@ -1186,6 +1187,23 @@ body {
     .pbr-ignite-layer {
         transition: none;
     }
+}
+
+/* 深色模式下伟人画像、版画与手迹保持米白宣纸衬底，避免暗底出现 X 光反差感 */
+html[data-theme="dark"] .mao-hero-portrait img,
+html[data-theme="dark"] .mao-intro-figure img,
+html[data-theme="dark"] .mao-poem-calligraphy {
+    background: #faf9f5;
+    padding: 8px;
+    border-radius: 5px;
+    filter: none;
+}
+
+html[data-theme="dark"] .mao-tribute-sig {
+    background: #faf9f5;
+    padding: 4px 10px;
+    border-radius: 4px;
+    opacity: 0.96;
 }
 
 /* 全站统一右下角悬浮“回到顶部”按钮始终位于最上方（高于燃纸画布与交互层） */

@@ -250,16 +250,24 @@
 }
 
 html[data-nav-position="bottom"] .music-player {
-    bottom: 80px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 播放器展开时把回到顶部按钮抬到播放器上方 */
+/* 播放器展开时为页面底部留足空间并抬高回到顶部按钮 */
+body.music-player-open .music-page {
+    padding-bottom: 150px;
+}
+
+html[data-nav-position="bottom"] body.music-player-open .music-page {
+    padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px));
+}
+
 body.music-player-open .site-back-to-top {
-    bottom: 100px;
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 html[data-nav-position="bottom"] body.music-player-open .site-back-to-top {
-    bottom: 160px;
+    bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .music-status {
@@ -277,9 +285,9 @@ html[data-nav-position="bottom"] body.music-player-open .site-back-to-top {
     color: var(--red);
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1119px) {
     html[data-nav-position="bottom"] .music-player {
-        bottom: 72px;
+        bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -314,12 +322,12 @@ html[data-nav-position="bottom"] body.music-player-open .site-back-to-top {
     .music-player {
         flex-wrap: wrap;
         gap: 6px 10px;
-        bottom: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom, 0px));
         padding: 9px 12px 10px;
     }
 
     html[data-nav-position="bottom"] .music-player {
-        bottom: 66px;
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px));
     }
 
     .music-player-info {
@@ -342,11 +350,11 @@ html[data-nav-position="bottom"] body.music-player-open .site-back-to-top {
     }
 
     body.music-player-open .site-back-to-top {
-        bottom: 126px;
+        bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     html[data-nav-position="bottom"] body.music-player-open .site-back-to-top {
-        bottom: 186px;
+        bottom: calc(186px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 

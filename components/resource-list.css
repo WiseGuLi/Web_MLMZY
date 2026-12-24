@@ -93,7 +93,7 @@ body {
 
 .resource-search-form {
     position: relative;
-    margin-top: 20px;
+    margin: 20px 0 18px;
 }
 
 .resource-search-icon {
@@ -252,6 +252,11 @@ a.resource-name:focus-visible::after {
 .resource-access.is-ok {
     background: rgba(46, 157, 91, 0.14);
     color: #2e9d5b;
+}
+
+html[data-theme="dark"] .resource-access.is-ok {
+    background: rgba(94, 212, 143, 0.16);
+    color: #7ee2a8;
 }
 
 .resource-access.is-blocked {
