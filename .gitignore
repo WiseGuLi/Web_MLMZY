@@ -1,0 +1,8 @@
+# Local preview / Wrangler temporary caches
+.wrangler/
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
