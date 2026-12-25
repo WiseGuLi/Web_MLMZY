@@ -301,21 +301,31 @@ html[data-input="touch"] .not-found-actions a:first-child:focus-visible {
     border-color: var(--red-fill) !important;
 }
 
-html[data-input="touch"] .btn:active,
-html[data-input="touch"] .read-btn:active,
+html[data-input="touch"] .btn-ghost:active,
+html[data-input="touch"] .book-btn:not(.book-btn-primary):active,
 html[data-input="touch"] .mobile-category-list a:active,
-html[data-input="touch"] .library-switch-btn:active,
-html[data-input="touch"] .book-btn:active,
-html[data-input="touch"] .mao-story-cta:active,
 html[data-input="touch"] .mao-reset-btn:active,
 html[data-input="touch"] .mao-top-btn:active,
-html[data-input="touch"] .intl-toggle-btn:active,
+html[data-input="touch"] .intl-toggle-btn:not(.is-active):active,
 html[data-input="touch"] .intl-reset-btn:active,
-html[data-input="touch"] .intl-btn-primary:active,
 html[data-input="touch"] .intl-modal-step:active:not(:disabled),
-html[data-input="touch"] .not-found-actions a:active {
-    opacity: 0.84;
-    transform: scale(0.985);
+html[data-input="touch"] .not-found-actions a:not(:first-child):active {
+    background: var(--red-fill) !important;
+    border-color: var(--red-fill) !important;
+    color: var(--on-red) !important;
+}
+
+html[data-input="touch"] .btn-primary:active,
+html[data-input="touch"] .read-btn:active,
+html[data-input="touch"] .library-switch-btn:active,
+html[data-input="touch"] .book-btn-primary:active,
+html[data-input="touch"] .mao-story-cta:active,
+html[data-input="touch"] .intl-toggle-btn.is-active:active,
+html[data-input="touch"] .intl-btn-primary:active,
+html[data-input="touch"] .not-found-actions a:first-child:active {
+    background: var(--red-fill-hover) !important;
+    border-color: var(--red-fill-hover) !important;
+    color: var(--on-red) !important;
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -415,21 +425,31 @@ html[data-input="touch"] .not-found-actions a:active {
         border-color: var(--red-fill) !important;
     }
 
-    html:not([data-input="mouse"]) .btn:active,
-    html:not([data-input="mouse"]) .read-btn:active,
+    html:not([data-input="mouse"]) .btn-ghost:active,
+    html:not([data-input="mouse"]) .book-btn:not(.book-btn-primary):active,
     html:not([data-input="mouse"]) .mobile-category-list a:active,
-    html:not([data-input="mouse"]) .library-switch-btn:active,
-    html:not([data-input="mouse"]) .book-btn:active,
-    html:not([data-input="mouse"]) .mao-story-cta:active,
     html:not([data-input="mouse"]) .mao-reset-btn:active,
     html:not([data-input="mouse"]) .mao-top-btn:active,
-    html:not([data-input="mouse"]) .intl-toggle-btn:active,
+    html:not([data-input="mouse"]) .intl-toggle-btn:not(.is-active):active,
     html:not([data-input="mouse"]) .intl-reset-btn:active,
-    html:not([data-input="mouse"]) .intl-btn-primary:active,
     html:not([data-input="mouse"]) .intl-modal-step:active:not(:disabled),
-    html:not([data-input="mouse"]) .not-found-actions a:active {
-        opacity: 0.84;
-        transform: scale(0.985);
+    html:not([data-input="mouse"]) .not-found-actions a:not(:first-child):active {
+        background: var(--red-fill) !important;
+        border-color: var(--red-fill) !important;
+        color: var(--on-red) !important;
+    }
+
+    html:not([data-input="mouse"]) .btn-primary:active,
+    html:not([data-input="mouse"]) .read-btn:active,
+    html:not([data-input="mouse"]) .library-switch-btn:active,
+    html:not([data-input="mouse"]) .book-btn-primary:active,
+    html:not([data-input="mouse"]) .mao-story-cta:active,
+    html:not([data-input="mouse"]) .intl-toggle-btn.is-active:active,
+    html:not([data-input="mouse"]) .intl-btn-primary:active,
+    html:not([data-input="mouse"]) .not-found-actions a:first-child:active {
+        background: var(--red-fill-hover) !important;
+        border-color: var(--red-fill-hover) !important;
+        color: var(--on-red) !important;
     }
 }
 
@@ -544,7 +564,7 @@ a.article-search-result-title:focus-visible::after {
         border-bottom: 0 !important;
         padding-bottom: 2px;
         background-image: linear-gradient(currentColor, currentColor);
-        background-position: 0 100%;
+        background-position: 100% 100%;
         background-repeat: no-repeat;
         background-size: 0% 1.5px;
         transition: color 0.18s ease, background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -572,6 +592,7 @@ a.article-search-result-title:focus-visible::after {
     html:not([data-input="touch"]) .article-body a:focus-visible,
     html:not([data-input="touch"]) .footer-copy a:hover,
     html:not([data-input="touch"]) .footer-copy a:focus-visible {
+        background-position: 0 100%;
         background-size: 100% 1.5px;
     }
 }

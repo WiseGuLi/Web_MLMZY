@@ -6,13 +6,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=127" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=128" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：公益开源的理论学习资料站，整理马恩列斯毛经典著作免费阅读与下载、理论文章、国际共运编年史、革命文艺与多媒体学习资源。" />
-    <script src="/components/site-font.js?v=127"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=127" />
+    <script src="/components/site-font.js?v=128"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=128" />
     <style>
         :root {
             --serif: 'MLMZY-Num', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
@@ -1649,11 +1649,56 @@
             transform: translateY(0);
         }
 
-        /* ===== 触屏禁用首页自定义下划线扫过 ===== */
+        /* ===== 触屏禁用首页自定义下划线扫过 + 补齐首页卡片按压即时变色反馈 ===== */
         html[data-input="touch"] .hero-hot a::after,
         html[data-input="touch"] .dir-item-name::after {
             content: none !important;
             display: none !important;
+        }
+
+        .hero-quote:active {
+            background: var(--quote-bg-hover);
+        }
+
+        .ledger-cell:active,
+        .thinker-item:active {
+            background-color: var(--red-soft);
+        }
+
+        .thinker-item:active .thinker-name,
+        .desk-book-link:active .desk-book-title,
+        .desk-article-link:active .desk-article-title,
+        .dir-list a:active {
+            color: var(--red);
+        }
+
+        .desk-book-link:active,
+        .desk-article-link:active,
+        .dir-list a:active {
+            background: var(--surface-hover);
+        }
+
+        .spread-card:active {
+            border-color: var(--red);
+            background: var(--surface-hover);
+        }
+
+        .art-card:active {
+            border-color: rgba(240, 215, 168, 0.65);
+        }
+
+        .art-card:active .art-thumb {
+            transform: scale(1.03);
+        }
+
+        .hero-search-btn:active {
+            background: var(--red-fill-hover);
+        }
+
+        .desk-refresh-btn:active {
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
         }
 
         /* ===== 响应式适配（平板 / 手机 / 超窄屏 320px） ===== */
@@ -1962,7 +2007,7 @@
     <!-- ===== 首页公告横幅（内容读取 data/公告.csv，显示最新一条） ===== -->
     <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
         <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
-            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=127" alt="" width="17" height="17" />
+            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=128" alt="" width="17" height="17" />
             <span class="notice-banner-tag">【公告】</span>
             <span class="notice-banner-title" id="noticeBannerTitle"></span>
             <span class="notice-banner-hint">点击查看详情</span>
@@ -2069,7 +2114,7 @@
                     <div class="thinker-meta"><span class="thinker-num">01</span><span class="thinker-years">1818–1883</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">马克思</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=127#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">科学社会主义奠基 · 资本论</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2078,7 +2123,7 @@
                     <div class="thinker-meta"><span class="thinker-num">02</span><span class="thinker-years">1820–1895</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">恩格斯</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=127#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">辩证唯物主义阐发 · 反杜林论</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2087,7 +2132,7 @@
                     <div class="thinker-meta"><span class="thinker-num">03</span><span class="thinker-years">1870–1924</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">列宁</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=127#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">帝国主义时代革命论 · 国家与革命</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2096,7 +2141,7 @@
                     <div class="thinker-meta"><span class="thinker-num">04</span><span class="thinker-years">1878–1953</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">斯大林</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=127#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">社会主义建设与辩证法 · 联共党史</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2105,7 +2150,7 @@
                     <div class="thinker-meta"><span class="thinker-num">05</span><span class="thinker-years">1893–1976</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">毛泽东</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=127#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">矛盾论实践论与继续革命 · 毛选</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2994,12 +3039,12 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=127')
+        fetch('/components/nav.html?v=128')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=127')
+        fetch('/components/footer.html?v=128')
             .then(function (res) { if (!res.ok) throw new Error('页脚加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -3064,6 +3109,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=127"></script>
+    <script src="/components/nav.js?v=128"></script>
 </body>
 </html>

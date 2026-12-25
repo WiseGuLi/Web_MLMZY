@@ -105,6 +105,234 @@
             line-height: 1.85;
         }
 
+        /* ===== 胶囊切换栏（反馈 / 投票，同页切换不改 URL） ===== */
+        .feedback-switch {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .feedback-switch-btn {
+            padding: 9px 26px;
+            border: 1.5px solid var(--line);
+            border-radius: 999px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.45;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .feedback-switch-btn:hover,
+        .feedback-switch-btn:focus-visible {
+            border-color: var(--red);
+            color: var(--red);
+            outline: none;
+        }
+
+        .feedback-switch-btn[aria-selected="true"] {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+            box-shadow: 0 4px 12px rgba(158, 20, 20, 0.22);
+        }
+
+        .feedback-panel[hidden] {
+            display: none;
+        }
+
+        /* ===== 站点投票面板 ===== */
+        .vote-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            list-style: none;
+        }
+
+        .vote-card {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--red);
+            border-radius: 6px;
+            background: var(--card);
+        }
+
+        .vote-card.is-closed {
+            border-top-color: var(--muted);
+        }
+
+        .vote-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .vote-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.55;
+        }
+
+        .vote-status.is-open {
+            background: var(--red-soft, rgba(158, 20, 20, 0.1));
+            color: var(--red);
+        }
+
+        .vote-status.is-closed {
+            background: var(--paper-deep);
+            color: var(--muted);
+        }
+
+        .vote-meta {
+            color: var(--muted);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .vote-title {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.45;
+            color: var(--ink);
+        }
+
+        .vote-desc {
+            margin-top: 8px;
+            color: var(--ink-soft);
+            font-size: 15px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .vote-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .vote-option-label {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            cursor: pointer;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .vote-option-label:hover {
+            border-color: var(--red);
+        }
+
+        .vote-option-label.is-selected {
+            border-color: var(--red);
+            background: var(--red-soft, rgba(158, 20, 20, 0.08));
+        }
+
+        .vote-option-label.is-readonly {
+            cursor: default;
+        }
+
+        .vote-option-label.is-readonly:hover {
+            border-color: var(--line);
+        }
+
+        .vote-option-label.is-voted {
+            border-color: var(--red);
+        }
+
+        .vote-option-bar {
+            position: absolute;
+            inset: 0 auto 0 0;
+            z-index: 0;
+            background: var(--red-soft, rgba(158, 20, 20, 0.11));
+            pointer-events: none;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vote-option-main {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .vote-option-radio {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--red);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .vote-option-text {
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .vote-option-tag {
+            flex-shrink: 0;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .vote-option-stat {
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .vote-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            margin-top: 16px;
+        }
+
+        .vote-foot-tip {
+            color: var(--muted);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+
         .section {
             margin-top: 36px;
         }
@@ -398,8 +626,14 @@
                 padding: 16px;
             }
 
-            .feedback-item {
+            .feedback-item,
+            .vote-card {
                 padding: 15px 16px;
+            }
+
+            .feedback-switch-btn {
+                padding: 8px 20px;
+                font-size: 14.5px;
             }
         }
     </style>
@@ -413,11 +647,17 @@
     <main class="main-content">
         <div class="feedback-wrap">
             <header class="page-head">
-                <p class="page-kicker">调查 · 问卷 · 反馈</p>
-                <h1>反馈与建议</h1>
-                <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交。无需登录，也无需填写任何个人信息。如需直接联系站长，请前往<a href="/about/#contact" style="color: var(--red); text-decoration: underline; text-underline-offset: 3px;">关于本站 · 联系本站</a>。</p>
+                <p class="page-kicker">调查 · 问卷 · 反馈 · 投票</p>
+                <h1>反馈与投票</h1>
+                <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交；也可以切换到“站点投票”参与站长发起的站务表决。如需直接联系站长，请前往<a href="/about/#contact" style="color: var(--red);">关于本站 · 联系本站</a>。</p>
+
+                <div class="feedback-switch" role="tablist" aria-label="切换反馈与投票">
+                    <button class="feedback-switch-btn" type="button" role="tab" id="tabFeedback" aria-controls="panelFeedback" aria-selected="true" data-panel="feedback">匿名反馈</button>
+                    <button class="feedback-switch-btn" type="button" role="tab" id="tabVote" aria-controls="panelVote" aria-selected="false" data-panel="vote">站点投票</button>
+                </div>
             </header>
 
+            <div class="feedback-panel" id="panelFeedback" role="tabpanel" aria-labelledby="tabFeedback">
             <section class="section" aria-labelledby="submitHeading">
                 <div class="section-head">
                     <h2 id="submitHeading">提交反馈</h2>
@@ -465,6 +705,19 @@
                 <p class="feedback-state is-loading" id="feedbackStatus">正在加载反馈列表…</p>
                 <ul class="feedback-list" id="feedbackList" aria-live="polite"></ul>
             </section>
+            </div>
+
+            <div class="feedback-panel" id="panelVote" role="tabpanel" aria-labelledby="tabVote" hidden>
+                <section class="section" aria-labelledby="voteHeading">
+                    <div class="section-head">
+                        <h2 id="voteHeading">站点投票</h2>
+                        <span class="section-note">每个投票每名用户限投 1 次，匿名统计结果</span>
+                    </div>
+
+                    <p class="feedback-state is-loading" id="voteStatus">正在加载投票列表…</p>
+                    <ul class="vote-list" id="voteList" aria-live="polite"></ul>
+                </section>
+            </div>
         </div>
     </main>
 
@@ -748,6 +1001,274 @@
             });
 
             loadFeedbackList();
+
+            /* ===== 胶囊切换（匿名反馈 / 站点投票，不跳转网页） ===== */
+            var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.feedback-switch-btn'));
+            var panelFeedback = document.getElementById('panelFeedback');
+            var panelVote = document.getElementById('panelVote');
+            var voteStatusEl = document.getElementById('voteStatus');
+            var voteListEl = document.getElementById('voteList');
+            var VOTED_LOCAL_KEY = 'mlmzy_voted_polls_v1';
+            var votesLoaded = false;
+
+            function readLocalVotedMap() {
+                try {
+                    var raw = window.localStorage.getItem(VOTED_LOCAL_KEY);
+                    return raw ? (JSON.parse(raw) || {}) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveLocalVoted(voteId, optionId) {
+                try {
+                    var map = readLocalVotedMap();
+                    map[String(voteId)] = optionId;
+                    window.localStorage.setItem(VOTED_LOCAL_KEY, JSON.stringify(map));
+                } catch (e) {}
+            }
+
+            function getClientFp() {
+                try {
+                    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                    return [screen.width, screen.height, screen.colorDepth, navigator.hardwareConcurrency || '', tz].join('|');
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function renderVotes(polls, configured) {
+                voteListEl.innerHTML = '';
+                voteStatusEl.classList.remove('is-loading');
+
+                if (!configured) {
+                    voteStatusEl.hidden = false;
+                    voteStatusEl.textContent = '投票数据库尚未配置或暂未创建投票表，待站长完成 D1 数据库配置后将在此显示。';
+                    return;
+                }
+
+                if (!polls || !polls.length) {
+                    voteStatusEl.hidden = false;
+                    voteStatusEl.textContent = '目前暂无进行中的投票，敬请留意站长发起的新投票。';
+                    return;
+                }
+
+                voteStatusEl.hidden = true;
+                var localVoted = readLocalVotedMap();
+                var frag = document.createDocumentFragment();
+
+                polls.forEach(function (poll) {
+                    var votedOptionId = poll.voted_option_id || localVoted[String(poll.id)] || null;
+                    var isClosed = poll.status !== 'open';
+                    var showResult = Boolean(votedOptionId) || isClosed;
+                    var total = Number(poll.total_votes) || 0;
+
+                    var li = document.createElement('li');
+                    li.className = 'vote-card' + (isClosed ? ' is-closed' : '');
+
+                    var top = document.createElement('div');
+                    top.className = 'vote-card-top';
+
+                    var badge = document.createElement('span');
+                    badge.className = 'vote-status ' + (isClosed ? 'is-closed' : 'is-open');
+                    badge.textContent = isClosed ? '已截止' : '进行中';
+
+                    var meta = document.createElement('span');
+                    meta.className = 'vote-meta';
+                    meta.textContent = (poll.created_at ? String(poll.created_at).slice(0, 16) + ' · ' : '') + total + ' 人参与';
+
+                    top.appendChild(badge);
+                    top.appendChild(meta);
+                    li.appendChild(top);
+
+                    var h3 = document.createElement('h3');
+                    h3.className = 'vote-title';
+                    h3.textContent = poll.title || '未命名投票';
+                    li.appendChild(h3);
+
+                    if (poll.description) {
+                        var desc = document.createElement('p');
+                        desc.className = 'vote-desc';
+                        desc.textContent = poll.description;
+                        li.appendChild(desc);
+                    }
+
+                    var optionsWrap = document.createElement('div');
+                    optionsWrap.className = 'vote-options';
+
+                    var selectedOptionId = null;
+                    var optionLabels = [];
+
+                    (poll.options || []).forEach(function (opt) {
+                        var count = Number(opt.votes_count) || 0;
+                        var pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                        var isUserPick = String(votedOptionId) === String(opt.id);
+
+                        var label = document.createElement('label');
+                        label.className = 'vote-option-label' + (showResult ? ' is-readonly' : '') + (isUserPick ? ' is-voted' : '');
+
+                        if (showResult) {
+                            var bar = document.createElement('span');
+                            bar.className = 'vote-option-bar';
+                            bar.style.width = pct + '%';
+                            bar.setAttribute('aria-hidden', 'true');
+                            label.appendChild(bar);
+                        }
+
+                        var main = document.createElement('span');
+                        main.className = 'vote-option-main';
+
+                        if (!showResult) {
+                            var radio = document.createElement('input');
+                            radio.type = 'radio';
+                            radio.className = 'vote-option-radio';
+                            radio.name = 'vote-' + poll.id;
+                            radio.value = String(opt.id);
+                            radio.addEventListener('change', function () {
+                                selectedOptionId = opt.id;
+                                optionLabels.forEach(function (item) {
+                                    item.classList.toggle('is-selected', item === label);
+                                });
+                            });
+                            main.appendChild(radio);
+                        }
+
+                        var text = document.createElement('span');
+                        text.className = 'vote-option-text';
+                        text.textContent = opt.label || '';
+                        main.appendChild(text);
+
+                        if (isUserPick) {
+                            var tag = document.createElement('span');
+                            tag.className = 'vote-option-tag';
+                            tag.textContent = '已投';
+                            main.appendChild(tag);
+                        }
+
+                        label.appendChild(main);
+
+                        if (showResult) {
+                            var stat = document.createElement('span');
+                            stat.className = 'vote-option-stat';
+                            stat.textContent = count + ' 票（' + pct + '%）';
+                            label.appendChild(stat);
+                        }
+
+                        optionLabels.push(label);
+                        optionsWrap.appendChild(label);
+                    });
+
+                    li.appendChild(optionsWrap);
+
+                    var foot = document.createElement('div');
+                    foot.className = 'vote-card-foot';
+
+                    var tip = document.createElement('span');
+                    tip.className = 'vote-foot-tip';
+                    tip.textContent = votedOptionId
+                        ? '您已参与此投票，感谢支持。'
+                        : (isClosed ? '该投票已结束，以上为最终结果。' : '请选择一个选项后提交（每人限投 1 次）');
+                    foot.appendChild(tip);
+
+                    if (!showResult) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'feedback-submit';
+                        btn.textContent = '确认投票';
+                        btn.addEventListener('click', function () {
+                            if (!selectedOptionId) {
+                                tip.textContent = '请先勾选一个选项再提交。';
+                                tip.style.color = 'var(--red)';
+                                return;
+                            }
+                            btn.disabled = true;
+                            btn.textContent = '提交中…';
+                            tip.style.color = '';
+
+                            fetch('/api/votes', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    vote_id: poll.id,
+                                    option_id: selectedOptionId,
+                                    fp: getClientFp()
+                                })
+                            })
+                                .then(function (res) {
+                                    return parseResponseJson(res).then(function (data) {
+                                        return { ok: res.ok, status: res.status, data: data };
+                                    });
+                                })
+                                .then(function (result) {
+                                    if (!result.ok || !result.data || !result.data.ok) {
+                                        if (result.data && result.data.alreadyVoted && Array.isArray(result.data.polls)) {
+                                            renderVotes(result.data.polls, true);
+                                            return;
+                                        }
+                                        tip.textContent = (result.data && result.data.error) || '投票提交失败，请稍后再试。';
+                                        tip.style.color = 'var(--red)';
+                                        btn.disabled = false;
+                                        btn.textContent = '确认投票';
+                                        return;
+                                    }
+                                    saveLocalVoted(poll.id, selectedOptionId);
+                                    renderVotes(result.data.polls || [], true);
+                                })
+                                .catch(function () {
+                                    tip.textContent = '网络异常，请稍后再试。';
+                                    tip.style.color = 'var(--red)';
+                                    btn.disabled = false;
+                                    btn.textContent = '确认投票';
+                                });
+                        });
+                        foot.appendChild(btn);
+                    }
+
+                    li.appendChild(foot);
+                    frag.appendChild(li);
+                });
+
+                voteListEl.appendChild(frag);
+            }
+
+            function loadVotes() {
+                if (votesLoaded) return;
+                votesLoaded = true;
+                fetch('/api/votes')
+                    .then(function (res) {
+                        return parseResponseJson(res).then(function (data) {
+                            if (!res.ok || !data || !data.ok) {
+                                throw new Error((data && data.error) || ('投票服务暂时不可用（HTTP ' + res.status + '）'));
+                            }
+                            return data;
+                        });
+                    })
+                    .then(function (data) {
+                        renderVotes(Array.isArray(data.polls) ? data.polls : [], data.configured !== false);
+                    })
+                    .catch(function (err) {
+                        votesLoaded = false;
+                        voteStatusEl.classList.remove('is-loading');
+                        voteStatusEl.hidden = false;
+                        voteStatusEl.textContent = (err && err.message) ? err.message : '投票列表暂时无法加载，请稍后再试。';
+                    });
+            }
+
+            function switchPanel(target) {
+                var isVote = target === 'vote';
+                panelFeedback.hidden = isVote;
+                panelVote.hidden = !isVote;
+                tabButtons.forEach(function (btn) {
+                    btn.setAttribute('aria-selected', String(btn.getAttribute('data-panel') === target));
+                });
+                if (isVote) loadVotes();
+            }
+
+            tabButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    switchPanel(btn.getAttribute('data-panel') || 'feedback');
+                });
+            });
         })();
     </script>
     <script src="/components/nav.js?v=100"></script>
