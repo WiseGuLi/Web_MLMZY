@@ -9,6 +9,12 @@
         '#bookList',
         '#articleBody',
         '.article-body',
+        '#categoryList',
+        '#mobileCategoryList',
+        '#articleList',
+        '#announcementList',
+        '#noticeBannerTitle',
+        '.site-banner-run',
         '#quoteTextPrimary',
         '#quoteSourcePrimary',
         '#deskBooksList',
@@ -19,6 +25,8 @@
         '#voteList',
         '.resource-list',
         '.video-list',
+        '.music-list',
+        '.music-track-title',
         '#intlTimeline',
         '#intlGallery',
         'script',
@@ -42,7 +50,7 @@
             var m = (scripts[i].getAttribute('src') || '').match(/[?&]v=([^&]+)/);
             if (m) return m[1];
         }
-        return '130';
+        return '132';
     }
 
     function translateText(raw, dict) {
@@ -50,9 +58,14 @@
         var trimmed = raw.trim();
         if (!trimmed) return raw;
 
-        if (dict.strings && Object.prototype.hasOwnProperty.call(dict.strings, trimmed)) {
-            var mapped = dict.strings[trimmed];
-            return raw.replace(trimmed, mapped);
+        var normalized = trimmed.replace(/\s+/g, ' ');
+        if (dict.strings) {
+            if (Object.prototype.hasOwnProperty.call(dict.strings, trimmed)) {
+                return raw.replace(trimmed, dict.strings[trimmed]);
+            }
+            if (normalized !== trimmed && Object.prototype.hasOwnProperty.call(dict.strings, normalized)) {
+                return raw.replace(trimmed, dict.strings[normalized]);
+            }
         }
 
         if (dict.phrases && dict.phrases.length) {

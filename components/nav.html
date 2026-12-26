@@ -1089,7 +1089,7 @@
     }
 
     html[data-app="android"] [data-download-menu],
-    html[data-app="android"] .download-options {
+    html[data-app="android"] #downloadModal .download-options {
         display: none;
     }
 
@@ -1173,6 +1173,9 @@
         font-weight: 600;
         line-height: 1.4;
         cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
         opacity: 0;
         visibility: hidden;
@@ -2374,7 +2377,7 @@
             </div>
             <button class="download-modal-close" type="button" aria-label="关闭语言弹窗" data-lang-close>×</button>
         </header>
-        <p class="download-modal-note">仅切换网站界面文字，不影响文章、文库书目等动态内容。</p>
+        <p class="download-modal-note">目前，语言功能处于测试阶段，仅覆盖网站界面文字，暂不覆盖文章正文、文库书目、箴言、资源列表等来自外部或配置文件的动态内容。</p>
         <div class="download-options" role="radiogroup" aria-label="界面语言选项">
             <button class="download-option lang-option" type="button" role="radio" aria-checked="true" data-select-lang="zh-CN">
                 <span class="lang-option-badge" aria-hidden="true" data-no-i18n>简</span>

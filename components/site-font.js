@@ -104,7 +104,7 @@
         if (document.getElementById('mlmzy-i18n-script')) return;
         var script = document.createElement('script');
         script.id = 'mlmzy-i18n-script';
-        script.src = '/components/i18n.js?v=130';
+        script.src = '/components/i18n.js?v=132';
         script.defer = true;
         (document.head || document.documentElement).appendChild(script);
     }
