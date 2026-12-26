@@ -126,11 +126,18 @@
 
         .entry-body {
             display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 8px;
+            padding: 14px 16px 15px;
+            border-top: 1px solid var(--line);
+        }
+
+        .entry-head {
+            display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 13px 15px;
-            border-top: 1px solid var(--line);
         }
 
         .entry-name {
@@ -140,10 +147,22 @@
             line-height: 1.4;
         }
 
-        .entry-note {
-            flex: 0 0 auto;
+        .entry-desc {
             color: var(--muted);
             font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .entry-note {
+            flex: 0 0 auto;
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .entry-card.is-disabled .entry-note {
+            color: var(--muted);
+            font-weight: 500;
         }
 
         .entry-card.is-disabled {
@@ -203,40 +222,55 @@
             <a class="entry-card" href="/revolutionary-art/painting/">
                 <span class="entry-thumb"><img src="/icons/革命文艺/painting.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
-                    <span class="entry-name">美术图片</span>
-                    <span class="entry-note">进入 →</span>
+                    <span class="entry-head">
+                        <span class="entry-name">美术图片</span>
+                        <span class="entry-note">进入 →</span>
+                    </span>
+                    <span class="entry-desc">木刻版画、宣传画、油画与连环画，定格人民斗争的时代群像。</span>
                 </span>
             </a>
 
             <a class="entry-card" href="/revolutionary-art/movie/">
                 <span class="entry-thumb"><img src="/icons/革命文艺/film.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
-                    <span class="entry-name">电影</span>
-                    <span class="entry-note">进入 →</span>
+                    <span class="entry-head">
+                        <span class="entry-name">电影</span>
+                        <span class="entry-note">进入 →</span>
+                    </span>
+                    <span class="entry-desc">中外经典革命影片与历史纪录片索引，支持站内直接预览观看。</span>
                 </span>
             </a>
 
             <a class="entry-card" href="/revolutionary-art/dance/">
                 <span class="entry-thumb"><img src="/icons/革命文艺/dance.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
-                    <span class="entry-name">舞蹈</span>
-                    <span class="entry-note">进入 →</span>
+                    <span class="entry-head">
+                        <span class="entry-name">舞蹈</span>
+                        <span class="entry-note">进入 →</span>
+                    </span>
+                    <span class="entry-desc">革命芭蕾舞剧与民族舞经典选段，刚健昂扬的舞台史诗。</span>
                 </span>
             </a>
 
             <div class="entry-card is-disabled" aria-disabled="true">
                 <span class="entry-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--serif);font-size:1.4rem;letter-spacing:0.18em;">戏 剧</span>
                 <span class="entry-body">
-                    <span class="entry-name">戏剧</span>
-                    <span class="entry-note">即将开放</span>
+                    <span class="entry-head">
+                        <span class="entry-name">戏剧</span>
+                        <span class="entry-note">即将开放</span>
+                    </span>
+                    <span class="entry-desc">革命样板戏、话剧与地方戏曲精选整理中，敬请期待。</span>
                 </span>
             </div>
 
             <a class="entry-card" href="/revolutionary-art/music/">
                 <span class="entry-thumb"><img src="/icons/革命文艺/music.webp" alt="" loading="lazy" /></span>
                 <span class="entry-body">
-                    <span class="entry-name">音乐</span>
-                    <span class="entry-note">进入 →</span>
+                    <span class="entry-head">
+                        <span class="entry-name">音乐</span>
+                        <span class="entry-note">进入 →</span>
+                    </span>
+                    <span class="entry-desc">《国际歌》、延安颂歌与中外无产阶级战歌，支持站内试听。</span>
                 </span>
             </a>
         </div>

@@ -6,13 +6,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=128" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=131" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：公益开源的理论学习资料站，整理马恩列斯毛经典著作免费阅读与下载、理论文章、国际共运编年史、革命文艺与多媒体学习资源。" />
-    <script src="/components/site-font.js?v=128"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=128" />
+    <script src="/components/site-font.js?v=131"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=131" />
     <style>
         :root {
             --serif: 'MLMZY-Num', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
@@ -427,51 +427,6 @@
             outline: none;
         }
 
-        .hero-hot {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px 12px;
-            margin-top: 12px;
-            font-size: 14px;
-            color: var(--muted);
-        }
-
-        .hero-hot a {
-            position: relative;
-            display: inline-block;
-            padding-bottom: 2px;
-            color: var(--ink-soft);
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.16s ease;
-        }
-
-        .hero-hot a::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1.5px;
-            background: var(--red);
-            transform: scaleX(0);
-            transform-origin: right center;
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .hero-hot a:hover,
-        .hero-hot a:focus-visible {
-            color: var(--red);
-            outline: none;
-        }
-
-        .hero-hot a:hover::after,
-        .hero-hot a:focus-visible::after {
-            transform: scaleX(1);
-            transform-origin: left center;
-        }
-
         /* 主按钮（保留全站色扫动效） */
         .hero-actions {
             display: flex;
@@ -564,7 +519,7 @@
         .hero-aside {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 24px;
             min-width: 0;
             perspective: 1200px;
         }
@@ -836,17 +791,12 @@
         .thinker-meta {
             display: flex;
             align-items: baseline;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 6px;
             font-family: var(--sans);
             font-variant-numeric: tabular-nums;
             font-size: 14px;
             line-height: 1.35;
-        }
-
-        .thinker-num {
-            color: var(--red);
-            font-weight: 700;
         }
 
         .thinker-years {
@@ -1481,17 +1431,7 @@
             border-top-color: var(--red);
         }
 
-        .dir-kicker {
-            color: var(--red);
-            font-family: var(--sans);
-            font-variant-numeric: tabular-nums;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-        }
-
         .dir-box h3 {
-            margin-top: 4px;
             font-family: var(--serif);
             font-size: 1.24rem;
             font-weight: 700;
@@ -1650,7 +1590,6 @@
         }
 
         /* ===== 触屏禁用首页自定义下划线扫过 + 补齐首页卡片按压即时变色反馈 ===== */
-        html[data-input="touch"] .hero-hot a::after,
         html[data-input="touch"] .dir-item-name::after {
             content: none !important;
             display: none !important;
@@ -1791,6 +1730,12 @@
             .thinker-avatar {
                 width: 36px;
                 height: 44px;
+                transform: none;
+            }
+
+            .thinker-item:hover .thinker-avatar,
+            .thinker-item:active .thinker-avatar {
+                transform: translateY(-2px);
             }
 
             .thinker-desc {
@@ -2007,7 +1952,7 @@
     <!-- ===== 首页公告横幅（内容读取 data/公告.csv，显示最新一条） ===== -->
     <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
         <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
-            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=128" alt="" width="17" height="17" />
+            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=131" alt="" width="17" height="17" />
             <span class="notice-banner-tag">【公告】</span>
             <span class="notice-banner-title" id="noticeBannerTitle"></span>
             <span class="notice-banner-hint">点击查看详情</span>
@@ -2048,13 +1993,6 @@
                             />
                             <button class="hero-search-btn" type="submit">检索</button>
                         </form>
-                        <div class="hero-hot" aria-label="经典直达">
-                            <span>直达：</span>
-                            <a href="/library/?=%E5%85%B1%E4%BA%A7%E5%85%9A%E5%AE%A3%E8%A8%80">共产党宣言</a>
-                            <a href="/article/%E5%BF%85%E8%AF%BB/%E7%9F%9B%E7%9B%BE%E8%AE%BA">矛盾论</a>
-                            <a href="/article/%E5%BF%85%E8%AF%BB/%E5%AE%9E%E8%B7%B5%E8%AE%BA%20(%E8%AE%BA%E8%AE%A4%E8%AF%86%E5%92%8C%E5%AE%9E%E8%B7%B5%E7%9A%84%E5%85%B3%E7%B3%BB%E2%80%94%E2%80%94%E7%9F%A5%E5%92%8C%E8%A1%8C%E7%9A%84%E5%85%B3%E7%B3%BB)">实践论</a>
-                            <a href="/library/?=%E8%B5%84%E6%9C%AC%E8%AE%BA">资本论</a>
-                        </div>
                     </div>
 
                     <div class="hero-actions">
@@ -2111,48 +2049,48 @@
                     <p class="thinkers-sub">点击直达文库书架</p>
                 </div>
                 <a class="thinker-item" href="/library/%E9%A9%AC%E5%85%8B%E6%80%9D%20%26%20%E6%81%A9%E6%A0%BC%E6%96%AF/">
-                    <div class="thinker-meta"><span class="thinker-num">01</span><span class="thinker-years">1818–1883</span></div>
+                    <div class="thinker-meta"><span class="thinker-years">1818–1883</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">马克思</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=131#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
-                    <p class="thinker-desc">科学社会主义奠基 · 资本论</p>
+                    <p class="thinker-desc">科学社会主义奠基</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
                 </a>
                 <a class="thinker-item" href="/library/%E9%A9%AC%E5%85%8B%E6%80%9D%20%26%20%E6%81%A9%E6%A0%BC%E6%96%AF/">
-                    <div class="thinker-meta"><span class="thinker-num">02</span><span class="thinker-years">1820–1895</span></div>
+                    <div class="thinker-meta"><span class="thinker-years">1820–1895</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">恩格斯</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=131#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
-                    <p class="thinker-desc">辩证唯物主义阐发 · 反杜林论</p>
+                    <p class="thinker-desc">辩证唯物主义阐发</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
                 </a>
                 <a class="thinker-item" href="/library/%E5%88%97%E5%AE%81/">
-                    <div class="thinker-meta"><span class="thinker-num">03</span><span class="thinker-years">1870–1924</span></div>
+                    <div class="thinker-meta"><span class="thinker-years">1870–1924</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">列宁</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=131#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
-                    <p class="thinker-desc">帝国主义时代革命论 · 国家与革命</p>
+                    <p class="thinker-desc">帝国主义时代革命论</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
                 </a>
                 <a class="thinker-item" href="/library/%E6%96%AF%E5%A4%A7%E6%9E%97/">
-                    <div class="thinker-meta"><span class="thinker-num">04</span><span class="thinker-years">1878–1953</span></div>
+                    <div class="thinker-meta"><span class="thinker-years">1878–1953</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">斯大林</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=131#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
-                    <p class="thinker-desc">社会主义建设与辩证法 · 联共党史</p>
+                    <p class="thinker-desc">社会主义建设与辩证法</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
                 </a>
                 <a class="thinker-item" href="/library/%E6%AF%9B%E6%B3%BD%E4%B8%9C/">
-                    <div class="thinker-meta"><span class="thinker-num">05</span><span class="thinker-years">1893–1976</span></div>
+                    <div class="thinker-meta"><span class="thinker-years">1893–1976</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">毛泽东</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=128#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=131#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
-                    <p class="thinker-desc">矛盾论实践论与继续革命 · 毛选</p>
+                    <p class="thinker-desc">矛盾论实践论与继续革命</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
                 </a>
             </div>
@@ -2163,7 +2101,7 @@
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">01 / 今日案头</span>
+                        <span class="section-code">今日案头</span>
                         <h2>经典推荐与最新文摘</h2>
                         <span class="section-bar-sub">实时同步文库与文章目录，开卷即读</span>
                     </div>
@@ -2207,7 +2145,7 @@
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">02 / 专题特刊</span>
+                        <span class="section-code">专题特刊</span>
                         <h2>纪念特刊 · 历史与纲要</h2>
                         <span class="section-bar-sub">系统脉络、木刻典藏与零基础学习坐标</span>
                     </div>
@@ -2270,7 +2208,7 @@
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">03 / 革命文艺</span>
+                        <span class="section-code">革命文艺</span>
                         <h2>革命文艺副刊</h2>
                         <span class="section-bar-sub">美术、电影、舞蹈与音乐——人民群众自己的艺术画廊</span>
                     </div>
@@ -2283,7 +2221,7 @@
                             <img class="art-thumb" src="/icons/革命文艺/painting.webp" alt="革命美术画廊封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">01 / 美术</span>
+                            <span class="art-card-num">美术</span>
                             <h3>革命美术</h3>
                             <p>木刻版画、宣传画、油画与连环画，定格人民斗争的时代群像。</p>
                             <span class="art-card-go">浏览画廊 →</span>
@@ -2295,7 +2233,7 @@
                             <img class="art-thumb" src="/icons/革命文艺/film.webp" alt="革命电影展映封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">02 / 电影</span>
+                            <span class="art-card-num">电影</span>
                             <h3>革命电影</h3>
                             <p>中外经典革命影片与历史纪录片索引，支持站内直接预览观看。</p>
                             <span class="art-card-go">观看影片 →</span>
@@ -2307,7 +2245,7 @@
                             <img class="art-thumb" src="/icons/革命文艺/dance.webp" alt="革命舞蹈舞剧封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">03 / 舞蹈</span>
+                            <span class="art-card-num">舞蹈</span>
                             <h3>革命舞蹈</h3>
                             <p>革命芭蕾舞剧与民族舞经典选段，刚健昂扬的舞台史诗。</p>
                             <span class="art-card-go">欣赏舞剧 →</span>
@@ -2319,7 +2257,7 @@
                             <img class="art-thumb" src="/icons/革命文艺/music.webp" alt="革命音乐曲库封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">04 / 音乐</span>
+                            <span class="art-card-num">音乐</span>
                             <h3>革命音乐</h3>
                             <p>《国际歌》、延安颂歌与中外无产阶级战歌，支持站内试听。</p>
                             <span class="art-card-go">聆听乐曲 →</span>
@@ -2334,7 +2272,7 @@
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">04 / 全站直通</span>
+                        <span class="section-code">全站直通</span>
                         <h2>六大文库 · 资源与公益公开</h2>
                         <span class="section-bar-sub">全站直达目录，财务、数据与源代码全程开放透明</span>
                     </div>
@@ -2343,7 +2281,6 @@
 
                 <div class="directory-grid">
                     <div class="dir-box dir-box--red">
-                        <span class="dir-kicker">分类文库 · 06</span>
                         <h3>六大分类文库</h3>
                         <p class="dir-intro">免费在线阅读与多格式电子书下载，按学科与主题独立整理。</p>
                         <ul class="dir-list">
@@ -2357,7 +2294,6 @@
                     </div>
 
                     <div class="dir-box">
-                        <span class="dir-kicker">学习资源 · 06</span>
                         <h3>学习与多媒体资源</h3>
                         <p class="dir-intro">聚合视频科普、国内外资料库、新闻媒体与公民宪法法律索引。</p>
                         <ul class="dir-list">
@@ -2371,7 +2307,6 @@
                     </div>
 
                     <div class="dir-box">
-                        <span class="dir-kicker">公益公开 · 06</span>
                         <h3>公益 · 开源 · 透明</h3>
                         <p class="dir-intro">非营利纯公益运行：账目、流量、源代码与全链路建站工艺完全公开。</p>
                         <ul class="dir-list">
@@ -3039,12 +2974,12 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=128')
+        fetch('/components/nav.html?v=131')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=128')
+        fetch('/components/footer.html?v=131')
             .then(function (res) { if (!res.ok) throw new Error('页脚加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -3109,6 +3044,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=128"></script>
+    <script src="/components/nav.js?v=131"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
     var KEY = 'mlmzy-appearance-font';
     var NAV_KEY = 'mlmzy-appearance-nav-position';
     var MOTION_KEY = 'mlmzy-appearance-motion';
+    var LANG_KEY = 'mlmzy-appearance-lang';
     var DEFAULT_THEME = 'system';
     var darkSchemeQuery = typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -13,6 +14,8 @@
     var DEFAULT_FONT = 'serif';
     var DEFAULT_NAV_POSITION = 'top';
     var DEFAULT_MOTION = 'on';
+    var DEFAULT_LANG = 'zh-CN';
+    var SUPPORTED_LANGS = { 'zh-CN': true, 'zh-TW': true, 'zh-HK': true };
     var LOADING_MASKS = [
         '/icons/加载动画/加载1.svg',
         '/icons/加载动画/加载2.svg',
@@ -61,6 +64,84 @@
     function applyMotion() {
         document.documentElement.setAttribute('data-motion', DEFAULT_MOTION);
         return DEFAULT_MOTION;
+    }
+
+    function detectBrowserLang() {
+        var list = (navigator.languages && navigator.languages.length)
+            ? navigator.languages
+            : (navigator.language ? [navigator.language] : []);
+        if (!list.length) return DEFAULT_LANG;
+        var primary = String(list[0] || '').toLowerCase();
+        /* 首选即为简体中文时直接返回简体，零开销 */
+        if (primary === 'zh' || primary.indexOf('zh-cn') === 0 || primary.indexOf('zh-sg') === 0 || primary.indexOf('zh-hans') === 0) {
+            return 'zh-CN';
+        }
+        /* 非简体时按优先级匹配受支持语言，无匹配则回退简体中文 */
+        for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || '').toLowerCase();
+            if (code.indexOf('zh-hk') === 0 || code.indexOf('zh-mo') === 0) {
+                return 'zh-HK';
+            }
+            if (code.indexOf('zh-tw') === 0 || code.indexOf('zh-hant') === 0) {
+                return 'zh-TW';
+            }
+            if (code === 'zh' || code.indexOf('zh-cn') === 0 || code.indexOf('zh-sg') === 0 || code.indexOf('zh-hans') === 0) {
+                return 'zh-CN';
+            }
+        }
+        return DEFAULT_LANG;
+    }
+
+    function readLang() {
+        try {
+            var saved = window.localStorage.getItem(LANG_KEY);
+            if (saved && SUPPORTED_LANGS[saved]) return saved;
+        } catch (error) {}
+        return detectBrowserLang();
+    }
+
+    function loadI18nScript() {
+        if (document.getElementById('mlmzy-i18n-script')) return;
+        var script = document.createElement('script');
+        script.id = 'mlmzy-i18n-script';
+        script.src = '/components/i18n.js?v=130';
+        script.defer = true;
+        (document.head || document.documentElement).appendChild(script);
+    }
+
+    function applyLang(value) {
+        var lang = SUPPORTED_LANGS[value] ? value : DEFAULT_LANG;
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.lang = lang;
+        /* 简体中文绝不加载额外脚本或字典，保持零性能损耗 */
+        if (lang === 'zh-CN') return lang;
+        if (window.SiteI18n && typeof window.SiteI18n.apply === 'function') {
+            window.SiteI18n.apply(lang);
+        } else {
+            loadI18nScript();
+        }
+        return lang;
+    }
+
+    function setLang(value) {
+        var prev = document.documentElement.getAttribute('data-lang') || DEFAULT_LANG;
+        var next = SUPPORTED_LANGS[value] ? value : DEFAULT_LANG;
+        try {
+            window.localStorage.setItem(LANG_KEY, next);
+        } catch (error) {}
+        if (next === 'zh-CN') {
+            document.documentElement.setAttribute('data-lang', 'zh-CN');
+            document.documentElement.lang = 'zh-CN';
+            if (prev !== 'zh-CN') {
+                window.location.reload();
+            }
+            return next;
+        }
+        if (prev !== 'zh-CN' && prev !== next) {
+            window.location.reload();
+            return next;
+        }
+        return applyLang(next);
     }
 
 
@@ -199,6 +280,7 @@
     applyFont(readFont());
     applyNavPosition(readNavPosition());
     applyMotion(readMotion());
+    applyLang(readLang());
 
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
@@ -287,6 +369,7 @@
         key: KEY,
         navKey: NAV_KEY,
         motionKey: MOTION_KEY,
+        langKey: LANG_KEY,
         readTheme: readTheme,
         resolveTheme: resolveTheme,
         applyTheme: applyTheme,
@@ -296,6 +379,9 @@
         applyNavPosition: applyNavPosition,
         readMotion: readMotion,
         applyMotion: applyMotion,
+        readLang: readLang,
+        applyLang: applyLang,
+        setLang: setLang,
         isMotionOff: function () {
             return document.documentElement.getAttribute('data-motion') === 'off';
         },

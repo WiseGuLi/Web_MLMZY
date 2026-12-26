@@ -1065,4 +1065,113 @@ var closeNavDetailsAnimated = null;
         var current = getModal();
         if (event.key === 'Escape' && current && !current.hidden) closeModal();
     });
+
+    /* ===== 语言切换弹窗（复用下载弹窗视觉体系） ===== */
+    var langLastFocus = null;
+
+    function getLangModal() {
+        return document.getElementById('langModal');
+    }
+
+    function getCurrentLang() {
+        if (window.SiteFont && typeof window.SiteFont.readLang === 'function') {
+            return document.documentElement.getAttribute('data-lang') || window.SiteFont.readLang();
+        }
+        return document.documentElement.getAttribute('data-lang') || 'zh-CN';
+    }
+
+    function syncLangUI() {
+        var lang = getCurrentLang();
+        var LABELS = {
+            'zh-CN': { nav: '简体中文', footer: '语言：简体中文' },
+            'zh-TW': { nav: '繁體中文（中國臺灣）', footer: '語言：繁體中文（中國臺灣）' },
+            'zh-HK': { nav: '繁體中文（中國香港）', footer: '語言：繁體中文（中國香港）' }
+        };
+        var item = LABELS[lang] || LABELS['zh-CN'];
+        var navLabels = document.querySelectorAll('[data-lang-label]');
+        var footerLabels = document.querySelectorAll('[data-footer-lang-label]');
+        navLabels.forEach(function (el) {
+            if (el.textContent !== item.nav) el.textContent = item.nav;
+        });
+        footerLabels.forEach(function (el) {
+            if (el.textContent !== item.footer) el.textContent = item.footer;
+        });
+        document.querySelectorAll('[data-select-lang]').forEach(function (btn) {
+            var val = String(btn.getAttribute('data-select-lang') === lang);
+            if (btn.getAttribute('aria-checked') !== val) btn.setAttribute('aria-checked', val);
+        });
+        return navLabels.length > 0 && footerLabels.length > 0;
+    }
+
+    function openLangModal() {
+        var current = getLangModal();
+        if (!current) return;
+        langLastFocus = document.activeElement;
+        document.querySelectorAll('.nav-more details[open]').forEach(function (details) {
+            if (details.navAnimations) {
+                details.navAnimations.forEach(function (a) { a.cancel(); });
+                details.navAnimations = [];
+            }
+            details.dataset.navClosing = '';
+            details.open = false;
+        });
+        var mobileMenu = document.getElementById('mobileAppearanceMenu');
+        if (mobileMenu && !mobileMenu.hidden) mobileMenu.hidden = true;
+        syncLangUI();
+        current.hidden = false;
+        document.documentElement.classList.add('download-modal-open');
+        var closeButton = current.querySelector('.download-modal-close');
+        if (closeButton) closeButton.focus({ preventScroll: true });
+    }
+
+    function closeLangModal() {
+        var current = getLangModal();
+        if (!current || current.hidden) return;
+        current.hidden = true;
+        document.documentElement.classList.remove('download-modal-open');
+        if (langLastFocus && typeof langLastFocus.focus === 'function') {
+            langLastFocus.focus({ preventScroll: true });
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest && event.target.closest('[data-lang-menu]')) {
+            event.preventDefault();
+            openLangModal();
+            return;
+        }
+
+        if (event.target.closest && event.target.closest('[data-lang-close]')) {
+            closeLangModal();
+            return;
+        }
+
+        var pick = event.target.closest && event.target.closest('[data-select-lang]');
+        if (pick) {
+            var nextLang = pick.getAttribute('data-select-lang') || 'zh-CN';
+            closeLangModal();
+            if (window.SiteFont && typeof window.SiteFont.setLang === 'function') {
+                window.SiteFont.setLang(nextLang);
+            } else {
+                try { window.localStorage.setItem('mlmzy-appearance-lang', nextLang); } catch (e) {}
+                window.location.reload();
+            }
+            syncLangUI();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        var current = getLangModal();
+        if (event.key === 'Escape' && current && !current.hidden) closeLangModal();
+    });
+
+    if (!syncLangUI() && typeof window.MutationObserver === 'function') {
+        var langSyncObserver = new window.MutationObserver(function () {
+            if (syncLangUI()) langSyncObserver.disconnect();
+        });
+        langSyncObserver.observe(document.body || document.documentElement, {
+            childList: true,
+            subtree: true
+        });
+    }
 })();

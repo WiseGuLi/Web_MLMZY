@@ -432,9 +432,11 @@
         opacity: 1;
     }
 
-    /* 外观下拉在宽屏和窄屏使用同一宽度 */
+    /* 外观下拉默认 200px，遇较长语言名自动延展且不超出视口 */
     .nav-sub.nav-appearance-menu {
-        width: 200px;
+        min-width: 200px;
+        width: max-content;
+        max-width: min(320px, calc(100vw - 24px));
     }
 
     .nav-sub a.nav-install {
@@ -597,10 +599,16 @@
 
     .appearance-label {
         display: inline-block;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .appearance-hint {
         margin-left: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
         color: var(--muted, #9a9082);
         font-size: 14px;
         font-weight: 400;
@@ -2180,14 +2188,14 @@
                         </button>
                     </li>
                     <li>
-                        <button class="appearance-toggle" type="button" data-appearance-toggle="lang" data-value="zh-CN" disabled aria-disabled="true" title="语言切换暂未开放">
+                        <button class="appearance-toggle" type="button" data-lang-menu>
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9"></circle>
                                 <path d="M3 12h18"></path>
                                 <path d="M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3Z"></path>
                             </svg>
-                            <span class="appearance-label">简体中文</span>
-                            <span class="appearance-hint" aria-hidden="true">暂未开放</span>
+                            <span class="appearance-label" data-lang-label>简体中文</span>
+                            <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
                 </ul>
@@ -2312,14 +2320,14 @@
             <span class="appearance-label" data-appearance-label>动画效果</span>
             <span class="appearance-switch" aria-hidden="true"><span></span></span>
         </button>
-        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="lang" data-value="zh-CN" disabled aria-disabled="true" title="语言切换暂未开放">
+        <button class="appearance-toggle mobile-appearance-item" type="button" data-lang-menu>
             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M3 12h18"></path>
                 <path d="M12 3a13.5 13.5 0 0 1 3.5 9 13.5 13.5 0 0 1-3.5 9 13.5 13.5 0 0 1-3.5-9A13.5 13.5 0 0 1 12 3Z"></path>
             </svg>
-            <span class="appearance-label">简体中文</span>
-            <span class="appearance-hint" aria-hidden="true">暂未开放</span>
+            <span class="appearance-label" data-lang-label>简体中文</span>
+            <span class="appearance-hint" aria-hidden="true">单击切换</span>
         </button>
     </div>
 </header>
@@ -2355,6 +2363,114 @@
         <p class="download-status" id="downloadStatus" hidden></p>
     </section>
 </div>
+
+<div class="download-modal" id="langModal" hidden>
+    <div class="download-modal-backdrop" data-lang-close></div>
+    <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+        <header class="download-modal-head">
+            <div>
+                <p class="download-modal-kicker">语言设置</p>
+                <h2 class="download-modal-title" id="langModalTitle">选择界面语言</h2>
+            </div>
+            <button class="download-modal-close" type="button" aria-label="关闭语言弹窗" data-lang-close>×</button>
+        </header>
+        <p class="download-modal-note">仅切换网站界面文字，不影响文章、文库书目等动态内容。</p>
+        <div class="download-options" role="radiogroup" aria-label="界面语言选项">
+            <button class="download-option lang-option" type="button" role="radio" aria-checked="true" data-select-lang="zh-CN">
+                <span class="lang-option-badge" aria-hidden="true" data-no-i18n>简</span>
+                <span class="lang-option-name" data-no-i18n>
+                    <strong>简体中文</strong>
+                    <span class="lang-default-tag">默认</span>
+                </span>
+                <span class="lang-option-current" aria-hidden="true">当前使用</span>
+            </button>
+            <button class="download-option lang-option" type="button" role="radio" aria-checked="false" data-select-lang="zh-TW">
+                <span class="lang-option-badge" aria-hidden="true" data-no-i18n>繁</span>
+                <span class="lang-option-name" data-no-i18n>
+                    <strong>繁體中文（中國臺灣）</strong>
+                </span>
+                <span class="lang-option-current" aria-hidden="true">当前使用</span>
+            </button>
+            <button class="download-option lang-option" type="button" role="radio" aria-checked="false" data-select-lang="zh-HK">
+                <span class="lang-option-badge" aria-hidden="true" data-no-i18n>繁</span>
+                <span class="lang-option-name" data-no-i18n>
+                    <strong>繁體中文（中國香港）</strong>
+                </span>
+                <span class="lang-option-current" aria-hidden="true">当前使用</span>
+            </button>
+        </div>
+    </section>
+</div>
+
+<style>
+    .lang-option {
+        position: relative;
+        align-items: center;
+    }
+
+    .lang-option[aria-checked="true"] {
+        border-color: var(--red, #9e1414);
+        background: var(--red-soft, rgba(158, 20, 20, 0.08));
+    }
+
+    .lang-option-name {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .lang-default-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 8px;
+        border: 1px solid var(--line, #e2ddd2);
+        border-radius: 999px;
+        background: var(--paper, #faf9f5);
+        color: var(--muted, #68625b);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    .lang-option-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 6px;
+        border: 1px solid var(--line, #e2ddd2);
+        background: var(--paper, #faf9f5);
+        color: var(--red, #9e1414);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .lang-option[aria-checked="true"] .lang-option-badge {
+        border-color: var(--red-fill, #9e1414);
+        background: var(--red-fill, #9e1414);
+        color: var(--on-red, #fffaf2);
+    }
+
+    .lang-option-current {
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--red-fill, #9e1414);
+        color: var(--on-red, #fffaf2);
+        font-size: 14px;
+        font-weight: 600;
+        display: none;
+    }
+
+    .lang-option[aria-checked="true"] .lang-option-current {
+        display: inline-flex;
+        align-items: center;
+    }
+</style>
 
 <button class="site-back-to-top" type="button" data-back-to-top aria-label="回到顶部">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
