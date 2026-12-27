@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="纪念毛泽东逝世50周年（1976—2026）专题：生平介绍、纪念诗词、主题音乐与歌词、五十周年纪念词与毛泽东的故事文库。" />
     <title>纪念毛泽东逝世50周年 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=141" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=142" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <script>
@@ -33,9 +33,9 @@
             }
         </style>
     </noscript>
-    <link rel="stylesheet" href="/components/mao-50.css?v=141" />
-    <script src="/components/site-font.js?v=141"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=141" />
+    <link rel="stylesheet" href="/components/mao-50.css?v=142" />
+    <script src="/components/site-font.js?v=142"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=142" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -278,7 +278,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=141')
+        fetch('/components/nav.html?v=142')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -286,7 +286,7 @@
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=141')
+        fetch('/components/footer.html?v=142')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -294,7 +294,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/mao-50.js?v=141"></script>
-    <script src="/components/nav.js?v=141"></script>
+    <script src="/components/mao-50.js?v=142"></script>
+    <script src="/components/nav.js?v=142"></script>
 </body>
 </html>
