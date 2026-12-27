@@ -182,7 +182,7 @@ export async function onRequestPost(context) {
 
         await db
             .prepare(
-                "INSERT INTO name_submissions (nickname, site_name, note, status, ip_hash, created_at) VALUES (?, ?, ?, 'hidden', ?, datetime('now', '+8 hours'))"
+                "INSERT INTO name_submissions (nickname, site_name, note, status, ip_hash, created_at) VALUES (?, ?, ?, 'pending', ?, datetime('now', '+8 hours'))"
             )
             .bind(nickname, siteName, note, ipHash)
             .run();

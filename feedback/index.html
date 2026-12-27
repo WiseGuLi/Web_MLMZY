@@ -765,13 +765,13 @@
                 <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交；也可以切换到“站点投票”参与站务表决，或切换到“征集”为本站投稿网站名称。如需直接联系站长，请前往<a href="/about/#contact" style="color: var(--red);">关于本站 · 联系本站</a>。</p>
 
                 <div class="feedback-switch" role="tablist" aria-label="切换反馈、投票与征集">
-                    <button class="feedback-switch-btn" type="button" role="tab" id="tabFeedback" aria-controls="panelFeedback" aria-selected="true" data-panel="feedback">匿名反馈</button>
+                    <button class="feedback-switch-btn" type="button" role="tab" id="tabCollect" aria-controls="panelCollect" aria-selected="true" data-panel="collect">征集</button>
+                    <button class="feedback-switch-btn" type="button" role="tab" id="tabFeedback" aria-controls="panelFeedback" aria-selected="false" data-panel="feedback">匿名反馈</button>
                     <button class="feedback-switch-btn" type="button" role="tab" id="tabVote" aria-controls="panelVote" aria-selected="false" data-panel="vote">站点投票</button>
-                    <button class="feedback-switch-btn" type="button" role="tab" id="tabCollect" aria-controls="panelCollect" aria-selected="false" data-panel="collect">征集</button>
                 </div>
             </header>
 
-            <div class="feedback-panel" id="panelFeedback" role="tabpanel" aria-labelledby="tabFeedback">
+            <div class="feedback-panel" id="panelFeedback" role="tabpanel" aria-labelledby="tabFeedback" hidden>
             <section class="section" aria-labelledby="submitHeading">
                 <div class="section-head">
                     <h2 id="submitHeading">提交反馈</h2>
@@ -833,7 +833,7 @@
                 </section>
             </div>
 
-            <div class="feedback-panel" id="panelCollect" role="tabpanel" aria-labelledby="tabCollect" hidden>
+            <div class="feedback-panel" id="panelCollect" role="tabpanel" aria-labelledby="tabCollect">
                 <section class="section" aria-labelledby="collectIntroHeading">
                     <div class="section-head">
                         <h2 id="collectIntroHeading">网站名称征集</h2>
@@ -874,7 +874,7 @@
                                 name="site_name"
                                 type="text"
                                 maxlength="20"
-                                placeholder="例如：新天社、中流社、长缨社、朝夕社"
+                                placeholder="请输入你构想的网站名称"
                                 required
                             />
                             <p class="collect-preview">组合效果预览：<strong id="collectNamePreview">「**** · 马列毛主义学习站」</strong></p>
@@ -1192,9 +1192,15 @@
                     });
             });
 
-            loadFeedbackList();
+            var feedbackLoaded = false;
 
-            /* ===== 胶囊切换（匿名反馈 / 站点投票，不跳转网页） ===== */
+            function ensureFeedbackLoaded() {
+                if (feedbackLoaded) return;
+                feedbackLoaded = true;
+                loadFeedbackList();
+            }
+
+            /* ===== 胶囊切换（征集 / 匿名反馈 / 站点投票，支持 /feedback/... 路径跳转） ===== */
             var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.feedback-switch-btn'));
             var panelFeedback = document.getElementById('panelFeedback');
             var panelVote = document.getElementById('panelVote');
@@ -1446,17 +1452,48 @@
                     });
             }
 
-            function switchPanel(target) {
-                var isVote = target === 'vote';
-                var isCollect = target === 'collect';
+            function resolvePanelFromPath() {
+                var raw = '';
+                try {
+                    var parts = window.location.pathname.split('/').filter(Boolean);
+                    if (parts[0] === 'feedback' && parts[1]) {
+                        raw = decodeURIComponent(parts[1]).trim().toLowerCase();
+                    }
+                } catch (e) {}
+                if (raw === 'feedback' || raw === '匿名反馈' || raw === '反馈') return 'feedback';
+                if (raw === 'vote' || raw === 'votes' || raw === '站点投票' || raw === '投票') return 'vote';
+                if (raw === 'collect' || raw === '征集' || raw === '名称征集') return 'collect';
+                return 'collect';
+            }
+
+            function syncFeedbackUrl(target, push) {
+                var nextPath = '/feedback/' + target + '/';
+                try {
+                    if (window.location.pathname !== nextPath) {
+                        if (push && window.history.pushState) {
+                            window.history.pushState({ panel: target }, '', nextPath);
+                        } else if (window.history.replaceState) {
+                            window.history.replaceState({ panel: target }, '', nextPath);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function switchPanel(target, updateUrl) {
+                var normalized = (target === 'feedback' || target === 'vote' || target === 'collect') ? target : 'collect';
+                var isVote = normalized === 'vote';
+                var isCollect = normalized === 'collect';
                 panelFeedback.hidden = isVote || isCollect;
                 panelVote.hidden = !isVote;
                 panelCollect.hidden = !isCollect;
                 tabButtons.forEach(function (btn) {
-                    btn.setAttribute('aria-selected', String(btn.getAttribute('data-panel') === target));
+                    btn.setAttribute('aria-selected', String(btn.getAttribute('data-panel') === normalized));
                 });
+                if (updateUrl === 'push') syncFeedbackUrl(normalized, true);
+                else if (updateUrl === 'replace') syncFeedbackUrl(normalized, false);
                 if (isVote) loadVotes();
-                if (isCollect) loadCollectList();
+                else if (isCollect) loadCollectList();
+                else ensureFeedbackLoaded();
             }
 
             /* ===== 网站名称征集（匿名投稿 + 审核展示列表） ===== */
@@ -1705,9 +1742,15 @@
 
             tabButtons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    switchPanel(btn.getAttribute('data-panel') || 'feedback');
+                    switchPanel(btn.getAttribute('data-panel') || 'collect', 'push');
                 });
             });
+
+            window.addEventListener('popstate', function () {
+                switchPanel(resolvePanelFromPath(), false);
+            });
+
+            switchPanel(resolvePanelFromPath(), 'replace');
         })();
     </script>
     <script src="/components/nav.js?v=100"></script>

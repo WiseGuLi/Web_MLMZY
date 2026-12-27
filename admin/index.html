@@ -210,6 +210,10 @@
             gap: 8px;
         }
 
+        .status-tabs[hidden] {
+            display: none;
+        }
+
         .status-tab {
             display: inline-flex;
             align-items: center;
@@ -522,8 +526,9 @@
                     <button class="status-tab" type="button" data-status="all" aria-pressed="false">全部 <span id="cntAll">0</span></button>
                 </div>
                 <div class="status-tabs" id="collectStatusTabs" role="group" aria-label="按显示状态筛选" hidden>
-                    <button class="status-tab" type="button" data-collect-status="hidden" aria-pressed="true">不显示 <span id="cntCollectHidden">0</span></button>
+                    <button class="status-tab" type="button" data-collect-status="pending" aria-pressed="true">待审核 <span id="cntCollectPending">0</span></button>
                     <button class="status-tab" type="button" data-collect-status="shown" aria-pressed="false">显示 <span id="cntCollectShown">0</span></button>
+                    <button class="status-tab" type="button" data-collect-status="hidden" aria-pressed="false">不显示 <span id="cntCollectHidden">0</span></button>
                     <button class="status-tab" type="button" data-collect-status="all" aria-pressed="false">全部 <span id="cntCollectAll">0</span></button>
                 </div>
                 <button class="admin-link-btn" id="refreshBtn" type="button">实时刷新</button>
@@ -565,13 +570,14 @@
             var cntDone = document.getElementById('cntDone');
             var cntRejected = document.getElementById('cntRejected');
             var cntAll = document.getElementById('cntAll');
+            var cntCollectPending = document.getElementById('cntCollectPending');
             var cntCollectHidden = document.getElementById('cntCollectHidden');
             var cntCollectShown = document.getElementById('cntCollectShown');
             var cntCollectAll = document.getElementById('cntCollectAll');
 
             var currentModule = 'feedback';
             var currentStatus = 'pending';
-            var currentCollectStatus = 'hidden';
+            var currentCollectStatus = 'pending';
             var toastTimer = 0;
 
             var STATUS_LABELS = {
@@ -834,9 +840,10 @@
                     meta.className = 'admin-card-meta';
 
                     var isShown = item.status === 'shown';
+                    var isHidden = item.status === 'hidden';
                     var badge = document.createElement('span');
-                    badge.className = 'admin-badge ' + (isShown ? 'is-shown' : 'is-hidden');
-                    badge.textContent = isShown ? '显示' : '不显示';
+                    badge.className = 'admin-badge ' + (isShown ? 'is-shown' : (isHidden ? 'is-hidden' : 'is-pending'));
+                    badge.textContent = isShown ? '显示' : (isHidden ? '不显示' : '待审核');
 
                     var idText = document.createElement('span');
                     idText.textContent = '#' + item.id;
@@ -885,9 +892,9 @@
 
                     var hideBtn = document.createElement('button');
                     hideBtn.type = 'button';
-                    hideBtn.className = 'act-btn is-reject' + (!isShown ? ' is-active' : '');
+                    hideBtn.className = 'act-btn is-reject' + (isHidden ? ' is-active' : '');
                     hideBtn.textContent = '不显示';
-                    hideBtn.disabled = !isShown;
+                    hideBtn.disabled = isHidden;
                     hideBtn.addEventListener('click', function () {
                         hideBtn.disabled = true;
                         updateCollectItem(item.id, 'hidden').finally(function () { hideBtn.disabled = false; });
@@ -922,6 +929,7 @@
                         }
                         showLoggedIn();
                         var c = res.data.counts || {};
+                        cntCollectPending.textContent = String(c.pending || 0);
                         cntCollectHidden.textContent = String(c.hidden || 0);
                         cntCollectShown.textContent = String(c.shown || 0);
                         cntCollectAll.textContent = String(c.all || 0);

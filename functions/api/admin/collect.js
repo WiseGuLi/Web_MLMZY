@@ -4,7 +4,8 @@
 //   - COLLECT_DB      (D1 数据库 web_mlm_collect)
 //   - ADMIN_PASSWORD  (Cloudflare Pages 后台配置的 Secret 密码)
 
-const VALID_STATUSES = ['shown', 'hidden'];
+const VALID_STATUSES = ['pending', 'shown', 'hidden'];
+const PATCH_STATUSES = ['shown', 'hidden'];
 
 function jsonResponse(payload, status) {
     return new Response(JSON.stringify(payload), {
@@ -73,7 +74,7 @@ export async function onRequestGet(context) {
     }
 
     const url = new URL(context.request.url);
-    const statusParam = (url.searchParams.get('status') || 'hidden').trim();
+    const statusParam = (url.searchParams.get('status') || 'pending').trim();
     const filterValid = VALID_STATUSES.includes(statusParam);
 
     try {
@@ -81,7 +82,7 @@ export async function onRequestGet(context) {
             .prepare('SELECT status, COUNT(*) AS cnt FROM name_submissions GROUP BY status')
             .all();
 
-        const counts = { all: 0, hidden: 0, shown: 0 };
+        const counts = { all: 0, pending: 0, hidden: 0, shown: 0 };
         const countRows = Array.isArray(countsResult && countsResult.results) ? countsResult.results : [];
         for (const row of countRows) {
             const key = String(row.status || '');
@@ -134,7 +135,7 @@ export async function onRequestPatch(context) {
     if (!Number.isInteger(id) || id <= 0) {
         return jsonResponse({ ok: false, error: '无效的记录 ID。' }, 400);
     }
-    if (!VALID_STATUSES.includes(status)) {
+    if (!PATCH_STATUSES.includes(status)) {
         return jsonResponse({ ok: false, error: '状态仅支持显示（shown）或不显示（hidden）。' }, 400);
     }
 
