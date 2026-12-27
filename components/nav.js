@@ -980,6 +980,7 @@ var closeNavDetailsAnimated = null;
 
     var modal = null;
     var lastFocus = null;
+    var autoCloseTimer = 0;
 
     function getModal() {
         return document.getElementById('downloadModal');
@@ -990,9 +991,54 @@ var closeNavDetailsAnimated = null;
         return current ? current.querySelector('#downloadStatus') : null;
     }
 
+    function getConfirmBox() {
+        var current = getModal();
+        return current ? current.querySelector('#downloadApkConfirm') : null;
+    }
+
+    function getConfirmText() {
+        var current = getModal();
+        return current ? current.querySelector('#downloadApkConfirmText') : null;
+    }
+
+    function getAndroidAppVersion() {
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+        var match = ua.match(/MLMZYApp\/(\d+(?:\.\d+)*)/i);
+        if (match && match[1]) return match[1];
+        if (document.documentElement.getAttribute('data-app') === 'android') return '0';
+        return '';
+    }
+
+    function compareVersions(a, b) {
+        var pa = String(a || '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+        var pb = String(b || '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+        var len = Math.max(pa.length, pb.length);
+        for (var i = 0; i < len; i++) {
+            var va = i < pa.length ? pa[i] : 0;
+            var vb = i < pb.length ? pb[i] : 0;
+            if (va < vb) return -1;
+            if (va > vb) return 1;
+        }
+        return 0;
+    }
+
+    function triggerApkDownload(url) {
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = url.split('/').pop() || 'web_mlmzy.apk';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+
     function openModal() {
         var current = getModal();
         if (!current) return;
+        if (autoCloseTimer) {
+            clearTimeout(autoCloseTimer);
+            autoCloseTimer = 0;
+        }
         lastFocus = document.activeElement;
         document.querySelectorAll('.nav-more details[open]').forEach(function (details) {
             if (details.navAnimations) {
@@ -1006,6 +1052,8 @@ var closeNavDetailsAnimated = null;
         document.documentElement.classList.add('download-modal-open');
         var status = getStatus();
         if (status) status.hidden = true;
+        var confirmBox = getConfirmBox();
+        if (confirmBox) confirmBox.hidden = true;
         var closeButton = current.querySelector('.download-modal-close');
         if (closeButton) closeButton.focus({ preventScroll: true });
     }
@@ -1013,8 +1061,14 @@ var closeNavDetailsAnimated = null;
     function closeModal() {
         var current = getModal();
         if (!current || current.hidden) return;
+        if (autoCloseTimer) {
+            clearTimeout(autoCloseTimer);
+            autoCloseTimer = 0;
+        }
         current.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        var confirmBox = getConfirmBox();
+        if (confirmBox) confirmBox.hidden = true;
         if (lastFocus && typeof lastFocus.focus === 'function') {
             lastFocus.focus({ preventScroll: true });
         }
@@ -1040,23 +1094,65 @@ var closeNavDetailsAnimated = null;
             return;
         }
 
+        if (event.target.closest && event.target.closest('[data-download-confirm-cancel]') && current.contains(event.target)) {
+            var cancelBox = getConfirmBox();
+            if (cancelBox) cancelBox.hidden = true;
+            return;
+        }
+
+        if (event.target.closest && event.target.closest('[data-download-confirm-ok]') && current.contains(event.target)) {
+            var confirmUrl = current.getAttribute('data-android-url') || '';
+            if (confirmUrl) {
+                triggerApkDownload(confirmUrl);
+                closeModal();
+            }
+            return;
+        }
+
         if (event.target.closest && event.target.closest('[data-download-android]')) {
             var url = current.getAttribute('data-android-url') || '';
-            if (url) {
-                var link = document.createElement('a');
-                link.href = url;
-                link.download = url.split('/').pop() || 'web_mlmzy.apk';
-                link.rel = 'noopener';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
+            var status = getStatus();
+            var confirmBox = getConfirmBox();
+            var confirmText = getConfirmText();
+            if (!url) {
+                if (confirmBox) confirmBox.hidden = true;
+                if (status) {
+                    status.hidden = false;
+                    status.textContent = '安卓版安装包正在整理中，暂未提供下载。可以先选择“安装到桌面”，或到关于页面联系本站。';
+                }
+                return;
+            }
+
+            var currentVer = getAndroidAppVersion();
+            var latestVer = (current.getAttribute('data-android-version') || '').trim();
+
+            if (!currentVer) {
+                triggerApkDownload(url);
                 closeModal();
                 return;
             }
-            var status = getStatus();
-            if (status) {
-                status.hidden = false;
-                status.textContent = '安卓版安装包正在整理中，暂未提供下载。可以先选择“安装到桌面”，或到关于页面联系本站。';
+
+            if (latestVer && compareVersions(currentVer, latestVer) < 0) {
+                if (confirmBox) confirmBox.hidden = true;
+                if (status) {
+                    status.hidden = false;
+                    status.textContent = '检测到更新版本（v' + latestVer + '，当前 v' + currentVer + '），正在开始下载…';
+                }
+                triggerApkDownload(url);
+                autoCloseTimer = setTimeout(function () {
+                    autoCloseTimer = 0;
+                    closeModal();
+                }, 1800);
+                return;
+            }
+
+            if (status) status.hidden = true;
+            if (confirmBox && confirmText) {
+                confirmText.textContent = '您当前已是最新版本（v' + (latestVer || currentVer) + '），是否仍要重新下载安装包？';
+                confirmBox.hidden = false;
+            } else {
+                triggerApkDownload(url);
+                closeModal();
             }
         }
     });

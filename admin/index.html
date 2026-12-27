@@ -321,9 +321,46 @@
             color: #7ee2a8;
         }
 
-        .admin-badge.is-rejected {
+        .admin-badge.is-rejected,
+        .admin-badge.is-hidden {
             background: var(--paper-deep);
             color: var(--muted);
+        }
+
+        .admin-badge.is-shown {
+            background: rgba(46, 157, 91, 0.14);
+            color: #1e7a43;
+        }
+
+        html[data-theme="dark"] .admin-badge.is-shown {
+            color: #7ee2a8;
+        }
+
+        .admin-collect-title {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        .admin-collect-title strong {
+            color: var(--red);
+        }
+
+        .admin-collect-sub {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .act-btn.is-active {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
         }
 
         .admin-card-content {
@@ -472,17 +509,22 @@
 
         <section class="admin-panel" id="adminPanel" hidden>
             <div class="module-tabs" role="tablist" aria-label="数据模块">
-                <button class="module-tab" type="button" role="tab" aria-selected="true">反馈与建议（web_mlm_feedback）</button>
-                <button class="module-tab" type="button" role="tab" aria-selected="false" disabled title="后续接入第二个数据库后开放">其他数据库（预留）</button>
+                <button class="module-tab" type="button" role="tab" data-module="feedback" aria-selected="true">反馈与建议（web_mlm_feedback）</button>
+                <button class="module-tab" type="button" role="tab" data-module="collect" aria-selected="false">网站名称征集（web_mlm_collect）</button>
             </div>
 
             <div class="status-bar">
-                <div class="status-tabs" role="group" aria-label="按状态筛选">
+                <div class="status-tabs" id="feedbackStatusTabs" role="group" aria-label="按状态筛选">
                     <button class="status-tab" type="button" data-status="pending" aria-pressed="true">待审核 <span id="cntPending">0</span></button>
                     <button class="status-tab" type="button" data-status="considering" aria-pressed="false">将会考虑 <span id="cntConsidering">0</span></button>
                     <button class="status-tab" type="button" data-status="done" aria-pressed="false">已完成 <span id="cntDone">0</span></button>
                     <button class="status-tab" type="button" data-status="rejected" aria-pressed="false">不采纳 <span id="cntRejected">0</span></button>
                     <button class="status-tab" type="button" data-status="all" aria-pressed="false">全部 <span id="cntAll">0</span></button>
+                </div>
+                <div class="status-tabs" id="collectStatusTabs" role="group" aria-label="按显示状态筛选" hidden>
+                    <button class="status-tab" type="button" data-collect-status="hidden" aria-pressed="true">不显示 <span id="cntCollectHidden">0</span></button>
+                    <button class="status-tab" type="button" data-collect-status="shown" aria-pressed="false">显示 <span id="cntCollectShown">0</span></button>
+                    <button class="status-tab" type="button" data-collect-status="all" aria-pressed="false">全部 <span id="cntCollectAll">0</span></button>
                 </div>
                 <button class="admin-link-btn" id="refreshBtn" type="button">实时刷新</button>
             </div>
@@ -499,6 +541,7 @@
 
             var SESSION_KEY = 'mlmzy_admin_pass_v1';
             var PUBLIC_CACHE_KEY = 'mlmzy_feedback_list_cache_v1';
+            var PUBLIC_COLLECT_CACHE_KEY = 'mlmzy_collect_list_cache_v1';
 
             var loginCard = document.getElementById('loginCard');
             var loginForm = document.getElementById('loginForm');
@@ -511,15 +554,24 @@
             var adminToast = document.getElementById('adminToast');
             var adminEmpty = document.getElementById('adminEmpty');
             var adminList = document.getElementById('adminList');
-            var statusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab'));
+            var moduleTabs = Array.prototype.slice.call(document.querySelectorAll('.module-tab[data-module]'));
+            var feedbackStatusTabsEl = document.getElementById('feedbackStatusTabs');
+            var collectStatusTabsEl = document.getElementById('collectStatusTabs');
+            var statusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab[data-status]'));
+            var collectStatusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab[data-collect-status]'));
 
             var cntPending = document.getElementById('cntPending');
             var cntConsidering = document.getElementById('cntConsidering');
             var cntDone = document.getElementById('cntDone');
             var cntRejected = document.getElementById('cntRejected');
             var cntAll = document.getElementById('cntAll');
+            var cntCollectHidden = document.getElementById('cntCollectHidden');
+            var cntCollectShown = document.getElementById('cntCollectShown');
+            var cntCollectAll = document.getElementById('cntCollectAll');
 
+            var currentModule = 'feedback';
             var currentStatus = 'pending';
+            var currentCollectStatus = 'hidden';
             var toastTimer = 0;
 
             var STATUS_LABELS = {
@@ -542,6 +594,10 @@
 
             function clearLocalPublicCache() {
                 try { window.localStorage.removeItem(PUBLIC_CACHE_KEY); } catch (e) {}
+            }
+
+            function clearLocalCollectCache() {
+                try { window.localStorage.removeItem(PUBLIC_COLLECT_CACHE_KEY); } catch (e) {}
             }
 
             function showToast(ok, text) {
@@ -757,6 +813,161 @@
                 });
             }
 
+            function renderCollectAdminItems(items) {
+                adminList.innerHTML = '';
+                if (!items.length) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '当前分类下暂无名称投稿记录。';
+                    return;
+                }
+                adminEmpty.hidden = true;
+                var frag = document.createDocumentFragment();
+
+                items.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.className = 'admin-card';
+
+                    var head = document.createElement('div');
+                    head.className = 'admin-card-head';
+
+                    var meta = document.createElement('div');
+                    meta.className = 'admin-card-meta';
+
+                    var isShown = item.status === 'shown';
+                    var badge = document.createElement('span');
+                    badge.className = 'admin-badge ' + (isShown ? 'is-shown' : 'is-hidden');
+                    badge.textContent = isShown ? '显示' : '不显示';
+
+                    var idText = document.createElement('span');
+                    idText.textContent = '#' + item.id;
+
+                    var authorText = document.createElement('span');
+                    authorText.textContent = '投稿人：' + ((item.nickname && String(item.nickname).trim()) ? String(item.nickname).trim() : '匿名');
+
+                    var timeText = document.createElement('span');
+                    timeText.textContent = String(item.created_at || '').slice(0, 16);
+
+                    meta.appendChild(badge);
+                    meta.appendChild(idText);
+                    meta.appendChild(authorText);
+                    meta.appendChild(timeText);
+                    head.appendChild(meta);
+                    li.appendChild(head);
+
+                    var title = document.createElement('p');
+                    title.className = 'admin-collect-title';
+                    var strong = document.createElement('strong');
+                    strong.textContent = item.site_name || '';
+                    title.appendChild(document.createTextNode('「'));
+                    title.appendChild(strong);
+                    title.appendChild(document.createTextNode(' · 马列毛主义学习站」'));
+                    li.appendChild(title);
+
+                    if (item.note && String(item.note).trim()) {
+                        var note = document.createElement('p');
+                        note.className = 'admin-collect-sub';
+                        note.textContent = '说明 / 备注：' + String(item.note).trim();
+                        li.appendChild(note);
+                    }
+
+                    var actions = document.createElement('div');
+                    actions.className = 'admin-card-actions';
+
+                    var showBtn = document.createElement('button');
+                    showBtn.type = 'button';
+                    showBtn.className = 'act-btn is-done' + (isShown ? ' is-active' : '');
+                    showBtn.textContent = '显示';
+                    showBtn.disabled = isShown;
+                    showBtn.addEventListener('click', function () {
+                        showBtn.disabled = true;
+                        updateCollectItem(item.id, 'shown').finally(function () { showBtn.disabled = false; });
+                    });
+
+                    var hideBtn = document.createElement('button');
+                    hideBtn.type = 'button';
+                    hideBtn.className = 'act-btn is-reject' + (!isShown ? ' is-active' : '');
+                    hideBtn.textContent = '不显示';
+                    hideBtn.disabled = !isShown;
+                    hideBtn.addEventListener('click', function () {
+                        hideBtn.disabled = true;
+                        updateCollectItem(item.id, 'hidden').finally(function () { hideBtn.disabled = false; });
+                    });
+
+                    actions.appendChild(showBtn);
+                    actions.appendChild(hideBtn);
+                    li.appendChild(actions);
+                    frag.appendChild(li);
+                });
+
+                adminList.appendChild(frag);
+            }
+
+            function loadCollectAdminList(silent) {
+                if (!silent) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '正在实时读取…';
+                }
+                return apiFetch('GET', '/api/admin/collect?status=' + encodeURIComponent(currentCollectStatus))
+                    .then(function (res) {
+                        if (res.status === 401) {
+                            showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
+                            return false;
+                        }
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            adminList.innerHTML = '';
+                            adminEmpty.hidden = false;
+                            adminEmpty.textContent = (res.data && res.data.error) || '读取征集数据失败。';
+                            showToast(false, (res.data && res.data.error) || '读取征集数据失败。');
+                            return false;
+                        }
+                        showLoggedIn();
+                        var c = res.data.counts || {};
+                        cntCollectHidden.textContent = String(c.hidden || 0);
+                        cntCollectShown.textContent = String(c.shown || 0);
+                        cntCollectAll.textContent = String(c.all || 0);
+                        renderCollectAdminItems(Array.isArray(res.data.items) ? res.data.items : []);
+                        return true;
+                    })
+                    .catch(function () {
+                        showToast(false, '网络异常，无法连接后台接口。');
+                        return false;
+                    });
+            }
+
+            function updateCollectItem(id, status) {
+                return apiFetch('PATCH', '/api/admin/collect', { id: id, status: status }).then(function (res) {
+                    if (res.status === 401) {
+                        showLoggedOut('登录已失效，请重新输入密码。');
+                        return;
+                    }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        showToast(false, (res.data && res.data.error) || '操作失败。');
+                        return;
+                    }
+                    clearLocalCollectCache();
+                    showToast(true, '已将 #' + id + ' 设为「' + (status === 'shown' ? '显示' : '不显示') + '」，并已刷新公开页缓存。');
+                    return loadCollectAdminList(true);
+                });
+            }
+
+            function loadCurrentModule(silent) {
+                return currentModule === 'collect' ? loadCollectAdminList(silent) : loadList(silent);
+            }
+
+            moduleTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var nextMod = tab.getAttribute('data-module') || 'feedback';
+                    if (nextMod === currentModule) return;
+                    currentModule = nextMod;
+                    moduleTabs.forEach(function (other) {
+                        other.setAttribute('aria-selected', String(other === tab));
+                    });
+                    feedbackStatusTabsEl.hidden = currentModule !== 'feedback';
+                    collectStatusTabsEl.hidden = currentModule !== 'collect';
+                    loadCurrentModule(false);
+                });
+            });
+
             statusTabs.forEach(function (tab) {
                 tab.addEventListener('click', function () {
                     currentStatus = tab.getAttribute('data-status') || 'pending';
@@ -767,8 +978,18 @@
                 });
             });
 
+            collectStatusTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    currentCollectStatus = tab.getAttribute('data-collect-status') || 'hidden';
+                    collectStatusTabs.forEach(function (other) {
+                        other.setAttribute('aria-pressed', String(other === tab));
+                    });
+                    loadCollectAdminList(false);
+                });
+            });
+
             refreshBtn.addEventListener('click', function () {
-                loadList(false);
+                loadCurrentModule(false);
             });
 
             logoutBtn.addEventListener('click', function () {

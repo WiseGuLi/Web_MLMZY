@@ -23,6 +23,7 @@
         '#articleSearchResults',
         '#feedbackList',
         '#voteList',
+        '#collectList',
         '.resource-list',
         '.video-list',
         '.music-list',

@@ -1088,25 +1088,66 @@
         overflow: hidden;
     }
 
-    html[data-app="android"] [data-download-menu],
-    html[data-app="android"] #downloadModal .download-options {
+    html[data-app="android"] #downloadModal [data-install-app] {
         display: none;
     }
 
-    .download-android-hint {
-        display: none;
+    .download-confirm {
         margin-top: 14px;
-        padding: 12px 14px;
-        border: 1px solid var(--line, #e2ddd2);
-        border-radius: 5px;
+        padding: 14px;
+        border: 1px solid rgba(158, 20, 20, 0.28);
+        border-radius: 6px;
         background: var(--paper-deep, #f1efe9);
-        color: var(--ink-soft, #302d2a);
+    }
+
+    .download-confirm[hidden] {
+        display: none;
+    }
+
+    .download-confirm-text {
+        color: var(--ink, #1d1b19);
         font-size: 14px;
         line-height: 1.7;
     }
 
-    html[data-app="android"] .download-android-hint {
-        display: block;
+    .download-confirm-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .download-confirm-btn {
+        padding: 7px 16px;
+        border: 1px solid var(--line, #e2ddd2);
+        border-radius: 5px;
+        background: var(--card, #fffefb);
+        color: var(--ink-soft, #302d2a);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .download-confirm-btn:hover,
+    .download-confirm-btn:focus-visible {
+        border-color: var(--red, #9e1414);
+        color: var(--red, #9e1414);
+        outline: none;
+    }
+
+    .download-confirm-btn.is-primary {
+        border-color: var(--red-fill, #9e1414);
+        background: var(--red-fill, #9e1414);
+        color: var(--on-red, #fffaf2);
+    }
+
+    .download-confirm-btn.is-primary:hover,
+    .download-confirm-btn.is-primary:focus-visible {
+        border-color: var(--red-fill-hover, #1d1b19);
+        background: var(--red-fill-hover, #1d1b19);
+        color: var(--on-red, #fffaf2);
     }
 
     .download-status[hidden] {
@@ -2335,7 +2376,7 @@
     </div>
 </header>
 
-<div class="download-modal" id="downloadModal" data-android-url="https://files.mlmzy.org/web_mlmzy_v1.0.1.apk" hidden>
+<div class="download-modal" id="downloadModal" data-android-url="https://files.mlmzy.org/web_mlmzy_v1.0.1.apk" data-android-version="1.0.1" hidden>
     <div class="download-modal-backdrop" data-download-close></div>
     <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
         <header class="download-modal-head">
@@ -2362,7 +2403,13 @@
                 </span>
             </button>
         </div>
-        <p class="download-android-hint">你当前正在使用官方安卓客户端，无需重复下载安装包。</p>
+        <div class="download-confirm" id="downloadApkConfirm" hidden>
+            <p class="download-confirm-text" id="downloadApkConfirmText"></p>
+            <div class="download-confirm-actions">
+                <button class="download-confirm-btn is-primary" type="button" data-download-confirm-ok>确认下载</button>
+                <button class="download-confirm-btn" type="button" data-download-confirm-cancel>取消</button>
+            </div>
+        </div>
         <p class="download-status" id="downloadStatus" hidden></p>
     </section>
 </div>

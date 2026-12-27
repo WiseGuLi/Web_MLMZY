@@ -617,6 +617,119 @@
             display: none;
         }
 
+        /* ===== 网站名称征集面板 ===== */
+        .collect-intro {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--red);
+            border-radius: 6px;
+            background: var(--card);
+        }
+
+        .collect-intro p {
+            color: var(--ink-soft);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .collect-intro p + p {
+            margin-top: 8px;
+        }
+
+        .collect-format-sample {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 4px;
+            background: var(--red-soft, rgba(158, 20, 20, 0.1));
+            color: var(--red);
+            font-family: var(--serif);
+            font-weight: 700;
+        }
+
+        .collect-deadline {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--red-soft, rgba(158, 20, 20, 0.1));
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .collect-field + .collect-field {
+            margin-top: 16px;
+        }
+
+        .collect-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 15px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .collect-input:focus {
+            outline: none;
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px var(--red-soft, rgba(158, 20, 20, 0.1));
+        }
+
+        .collect-preview {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .collect-preview strong {
+            color: var(--red);
+            font-family: var(--serif);
+        }
+
+        .collect-textarea {
+            min-height: 92px;
+        }
+
+        .collect-name-title {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .collect-name-highlight {
+            color: var(--red);
+        }
+
+        .collect-author {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--paper-deep);
+            color: var(--ink-soft);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .collect-note {
+            margin-top: 8px;
+            color: var(--ink-soft);
+            font-size: 15px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
         @media (max-width: 640px) {
             .main-content {
                 padding: 32px 1.15rem 64px;
@@ -647,13 +760,14 @@
     <main class="main-content">
         <div class="feedback-wrap">
             <header class="page-head">
-                <p class="page-kicker">调查 · 问卷 · 反馈 · 投票</p>
-                <h1>反馈与投票</h1>
-                <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交；也可以切换到“站点投票”参与站长发起的站务表决。如需直接联系站长，请前往<a href="/about/#contact" style="color: var(--red);">关于本站 · 联系本站</a>。</p>
+                <p class="page-kicker">调查 · 问卷 · 反馈 · 投票 · 征集</p>
+                <h1>反馈、投票与征集</h1>
+                <p class="lead">如果你在使用本站过程中遇到页面错位、链接失效、功能异常，或有改进建议，欢迎直接在此匿名提交；也可以切换到“站点投票”参与站务表决，或切换到“征集”为本站投稿网站名称。如需直接联系站长，请前往<a href="/about/#contact" style="color: var(--red);">关于本站 · 联系本站</a>。</p>
 
-                <div class="feedback-switch" role="tablist" aria-label="切换反馈与投票">
+                <div class="feedback-switch" role="tablist" aria-label="切换反馈、投票与征集">
                     <button class="feedback-switch-btn" type="button" role="tab" id="tabFeedback" aria-controls="panelFeedback" aria-selected="true" data-panel="feedback">匿名反馈</button>
                     <button class="feedback-switch-btn" type="button" role="tab" id="tabVote" aria-controls="panelVote" aria-selected="false" data-panel="vote">站点投票</button>
+                    <button class="feedback-switch-btn" type="button" role="tab" id="tabCollect" aria-controls="panelCollect" aria-selected="false" data-panel="collect">征集</button>
                 </div>
             </header>
 
@@ -716,6 +830,84 @@
 
                     <p class="feedback-state is-loading" id="voteStatus">正在加载投票列表…</p>
                     <ul class="vote-list" id="voteList" aria-live="polite"></ul>
+                </section>
+            </div>
+
+            <div class="feedback-panel" id="panelCollect" role="tabpanel" aria-labelledby="tabCollect" hidden>
+                <section class="section" aria-labelledby="collectIntroHeading">
+                    <div class="section-head">
+                        <h2 id="collectIntroHeading">网站名称征集</h2>
+                        <span class="section-note">无需登录即可投稿，每 10 分钟限提交 1 条</span>
+                    </div>
+
+                    <div class="collect-intro">
+                        <p>现面向各位同志公开征集本站名称，最终名称格式为 <span class="collect-format-sample">「**** · 马列毛主义学习站」</span>。</p>
+                        <p>示例参考：新天社、中流社、长缨社、朝夕社（建议 5 个字以内，不一定要带“社”字，庄重简洁即可）。</p>
+                        <span class="collect-deadline">目前征集截止至 2027 年 2 月 1 日</span>
+                    </div>
+                </section>
+
+                <section class="section" aria-labelledby="collectSubmitHeading">
+                    <div class="section-head">
+                        <h2 id="collectSubmitHeading">投稿网站名称</h2>
+                        <span class="section-note">投稿需经站长审核通过后展示在下方列表中</span>
+                    </div>
+
+                    <form class="feedback-card" id="collectForm" novalidate>
+                        <div class="collect-field">
+                            <label class="feedback-label" for="collectNickname">姓名 / 昵称（可选）</label>
+                            <input
+                                class="collect-input"
+                                id="collectNickname"
+                                name="nickname"
+                                type="text"
+                                maxlength="30"
+                                placeholder="留空则显示为匿名同志"
+                            />
+                        </div>
+
+                        <div class="collect-field">
+                            <label class="feedback-label" for="collectSiteName">投稿的网站名称（必填，20 字以内）</label>
+                            <input
+                                class="collect-input"
+                                id="collectSiteName"
+                                name="site_name"
+                                type="text"
+                                maxlength="20"
+                                placeholder="例如：新天社、中流社、长缨社、朝夕社"
+                                required
+                            />
+                            <p class="collect-preview">组合效果预览：<strong id="collectNamePreview">「**** · 马列毛主义学习站」</strong></p>
+                        </div>
+
+                        <div class="collect-field">
+                            <label class="feedback-label" for="collectNote">说明 / 备注（可选）</label>
+                            <textarea
+                                class="feedback-textarea collect-textarea"
+                                id="collectNote"
+                                name="note"
+                                maxlength="200"
+                                placeholder="可简要说明名称出处、寓意或补充想法（200 字以内）"
+                            ></textarea>
+                        </div>
+
+                        <div class="feedback-form-bar">
+                            <span class="feedback-meta-tip" id="collectCharCount">名称 0 / 20 字</span>
+                            <button class="feedback-submit" id="collectSubmitBtn" type="submit">提交投稿</button>
+                        </div>
+
+                        <div class="feedback-alert" id="collectAlert" role="status" aria-live="polite" hidden></div>
+                    </form>
+                </section>
+
+                <section class="section" aria-labelledby="collectListHeading">
+                    <div class="section-head">
+                        <h2 id="collectListHeading">目前已征集的同志们的网站名称投稿</h2>
+                        <span class="section-note" id="collectCacheNote">目前征集截止至 2027 年 2 月 1 日 · 仅展示审核通过的投稿</span>
+                    </div>
+
+                    <p class="feedback-state is-loading" id="collectStatus">正在加载征集列表…</p>
+                    <ul class="feedback-list" id="collectList" aria-live="polite"></ul>
                 </section>
             </div>
         </div>
@@ -1256,13 +1448,260 @@
 
             function switchPanel(target) {
                 var isVote = target === 'vote';
-                panelFeedback.hidden = isVote;
+                var isCollect = target === 'collect';
+                panelFeedback.hidden = isVote || isCollect;
                 panelVote.hidden = !isVote;
+                panelCollect.hidden = !isCollect;
                 tabButtons.forEach(function (btn) {
                     btn.setAttribute('aria-selected', String(btn.getAttribute('data-panel') === target));
                 });
                 if (isVote) loadVotes();
+                if (isCollect) loadCollectList();
             }
+
+            /* ===== 网站名称征集（匿名投稿 + 审核展示列表） ===== */
+            var panelCollect = document.getElementById('panelCollect');
+            var collectForm = document.getElementById('collectForm');
+            var collectNickname = document.getElementById('collectNickname');
+            var collectSiteName = document.getElementById('collectSiteName');
+            var collectNote = document.getElementById('collectNote');
+            var collectNamePreview = document.getElementById('collectNamePreview');
+            var collectCharCount = document.getElementById('collectCharCount');
+            var collectSubmitBtn = document.getElementById('collectSubmitBtn');
+            var collectAlert = document.getElementById('collectAlert');
+            var collectStatusEl = document.getElementById('collectStatus');
+            var collectListEl = document.getElementById('collectList');
+            var collectCacheNote = document.getElementById('collectCacheNote');
+
+            var COLLECT_CACHE_KEY = 'mlmzy_collect_list_cache_v1';
+            var COLLECT_COOLDOWN_KEY = 'mlmzy_collect_last_submit_v1';
+            var collectLoaded = false;
+
+            function showCollectAlert(type, text) {
+                collectAlert.hidden = false;
+                collectAlert.className = 'feedback-alert ' + (type === 'success' ? 'is-success' : 'is-error');
+                collectAlert.textContent = text;
+            }
+
+            function hideCollectAlert() {
+                collectAlert.hidden = true;
+                collectAlert.textContent = '';
+            }
+
+            function readCollectCache() {
+                try {
+                    var raw = window.localStorage.getItem(COLLECT_CACHE_KEY);
+                    if (!raw) return null;
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || !Array.isArray(parsed.items) || typeof parsed.ts !== 'number') return null;
+                    if (Date.now() - parsed.ts >= LIST_CACHE_TTL) return null;
+                    return parsed;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function writeCollectCache(items) {
+                try {
+                    window.localStorage.setItem(
+                        COLLECT_CACHE_KEY,
+                        JSON.stringify({ ts: Date.now(), items: items })
+                    );
+                } catch (e) {}
+            }
+
+            function getCollectCooldownSeconds() {
+                try {
+                    var last = Number(window.localStorage.getItem(COLLECT_COOLDOWN_KEY) || 0);
+                    if (!last) return 0;
+                    var diff = SUBMIT_COOLDOWN_MS - (Date.now() - last);
+                    return diff > 0 ? Math.ceil(diff / 1000) : 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            function markCollectSubmittedNow() {
+                try {
+                    window.localStorage.setItem(COLLECT_COOLDOWN_KEY, String(Date.now()));
+                } catch (e) {}
+            }
+
+            function renderCollectItems(items, configured) {
+                collectListEl.innerHTML = '';
+                collectStatusEl.classList.remove('is-loading');
+
+                if (!configured) {
+                    collectStatusEl.hidden = false;
+                    collectStatusEl.textContent = '征集数据库尚未配置或暂未建表，待站长完成 D1 数据库配置后将在此展示投稿。';
+                    return;
+                }
+
+                if (!items || !items.length) {
+                    collectStatusEl.hidden = false;
+                    collectStatusEl.textContent = '目前暂无已公开展示的网站名称投稿，欢迎在上方率先投稿！';
+                    return;
+                }
+
+                collectStatusEl.hidden = true;
+                var frag = document.createDocumentFragment();
+
+                items.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.className = 'feedback-item';
+
+                    var top = document.createElement('div');
+                    top.className = 'feedback-item-top';
+
+                    var author = document.createElement('span');
+                    author.className = 'collect-author';
+                    author.textContent = (item.nickname && String(item.nickname).trim())
+                        ? String(item.nickname).trim()
+                        : '匿名同志';
+
+                    var dateEl = document.createElement('span');
+                    dateEl.className = 'feedback-date';
+                    dateEl.textContent = formatDate(item.created_at);
+
+                    top.appendChild(author);
+                    top.appendChild(dateEl);
+                    li.appendChild(top);
+
+                    var nameEl = document.createElement('p');
+                    nameEl.className = 'collect-name-title';
+                    var hl = document.createElement('span');
+                    hl.className = 'collect-name-highlight';
+                    hl.textContent = item.site_name || '';
+                    nameEl.appendChild(document.createTextNode('「'));
+                    nameEl.appendChild(hl);
+                    nameEl.appendChild(document.createTextNode(' · 马列毛主义学习站」'));
+                    li.appendChild(nameEl);
+
+                    if (item.note && String(item.note).trim()) {
+                        var noteEl = document.createElement('p');
+                        noteEl.className = 'collect-note';
+                        noteEl.textContent = String(item.note).trim();
+                        li.appendChild(noteEl);
+                    }
+
+                    frag.appendChild(li);
+                });
+
+                collectListEl.appendChild(frag);
+            }
+
+            function loadCollectList() {
+                if (collectLoaded) return;
+                collectLoaded = true;
+
+                var cached = readCollectCache();
+                if (cached) {
+                    var remainMin = Math.max(1, Math.ceil((LIST_CACHE_TTL - (Date.now() - cached.ts)) / 60000));
+                    collectCacheNote.textContent = '目前征集截止至 2027 年 2 月 1 日（本地缓存中，约 ' + remainMin + ' 分钟后刷新）';
+                    renderCollectItems(cached.items, true);
+                    return;
+                }
+
+                fetch('/api/collect')
+                    .then(function (res) {
+                        return parseResponseJson(res).then(function (data) {
+                            if (!res.ok || !data || !data.ok) {
+                                throw new Error((data && data.error) || ('征集服务暂时不可用（HTTP ' + res.status + '）'));
+                            }
+                            return data;
+                        });
+                    })
+                    .then(function (data) {
+                        var configured = data.configured !== false;
+                        var items = Array.isArray(data.items) ? data.items : [];
+                        if (configured) {
+                            writeCollectCache(items);
+                            collectCacheNote.textContent = '目前征集截止至 2027 年 2 月 1 日 · 仅展示审核通过的投稿';
+                        }
+                        renderCollectItems(items, configured);
+                    })
+                    .catch(function (err) {
+                        collectLoaded = false;
+                        collectStatusEl.classList.remove('is-loading');
+                        collectStatusEl.hidden = false;
+                        collectStatusEl.textContent = (err && err.message) ? err.message : '征集列表暂时无法加载，请稍后再试。';
+                    });
+            }
+
+            collectSiteName.addEventListener('input', function () {
+                var val = collectSiteName.value.trim();
+                var len = Array.from(collectSiteName.value).length;
+                collectCharCount.textContent = '名称 ' + len + ' / 20 字';
+                collectNamePreview.textContent = '「' + (val || '****') + ' · 马列毛主义学习站」';
+                if (!collectAlert.hidden) hideCollectAlert();
+            });
+
+            collectForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                hideCollectAlert();
+
+                var siteName = collectSiteName.value.trim();
+                var nickname = collectNickname.value.trim();
+                var note = collectNote.value.trim();
+
+                if (!siteName) {
+                    showCollectAlert('error', '请填写投稿的网站名称。');
+                    collectSiteName.focus();
+                    return;
+                }
+
+                if (Array.from(siteName).length > 20) {
+                    showCollectAlert('error', '投稿的网站名称不能超过 20 个字。');
+                    collectSiteName.focus();
+                    return;
+                }
+
+                var remainSec = getCollectCooldownSeconds();
+                if (remainSec > 0) {
+                    var mins = Math.ceil(remainSec / 60);
+                    showCollectAlert('error', '您刚刚已经投稿过了，每 10 分钟最多提交 1 条，请约 ' + mins + ' 分钟后再试。');
+                    return;
+                }
+
+                collectSubmitBtn.disabled = true;
+                collectSubmitBtn.textContent = '提交中…';
+
+                fetch('/api/collect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nickname: nickname,
+                        site_name: siteName,
+                        note: note
+                    })
+                })
+                    .then(function (res) {
+                        return parseResponseJson(res).then(function (data) {
+                            return { ok: res.ok, status: res.status, data: data };
+                        });
+                    })
+                    .then(function (result) {
+                        if (!result.ok || !result.data || !result.data.ok) {
+                            if (result.status === 429) markCollectSubmittedNow();
+                            showCollectAlert('error', (result.data && result.data.error) || '投稿失败，请稍后重试。');
+                            return;
+                        }
+                        markCollectSubmittedNow();
+                        collectNickname.value = '';
+                        collectSiteName.value = '';
+                        collectNote.value = '';
+                        collectCharCount.textContent = '名称 0 / 20 字';
+                        collectNamePreview.textContent = '「**** · 马列毛主义学习站」';
+                        showCollectAlert('success', result.data.message || '投稿成功！感谢同志的建议。');
+                    })
+                    .catch(function () {
+                        showCollectAlert('error', '网络异常，投稿失败，请稍后再试。');
+                    })
+                    .finally(function () {
+                        collectSubmitBtn.disabled = false;
+                        collectSubmitBtn.textContent = '提交投稿';
+                    });
+            });
 
             tabButtons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
