@@ -1125,6 +1125,7 @@ var closeNavDetailsAnimated = null;
 
             var currentVer = getAndroidAppVersion();
             var latestVer = (current.getAttribute('data-android-version') || '').trim();
+            var latestLabel = (current.getAttribute('data-android-version-label') || (latestVer ? 'v' + latestVer : '')).trim();
 
             if (!currentVer) {
                 triggerApkDownload(url);
@@ -1136,7 +1137,7 @@ var closeNavDetailsAnimated = null;
                 if (confirmBox) confirmBox.hidden = true;
                 if (status) {
                     status.hidden = false;
-                    status.textContent = '检测到更新版本（v' + latestVer + '，当前 v' + currentVer + '），正在开始下载…';
+                    status.textContent = '检测到更新版本（' + latestLabel + '，当前 v' + currentVer + '），正在开始下载…';
                 }
                 triggerApkDownload(url);
                 autoCloseTimer = setTimeout(function () {
@@ -1148,7 +1149,7 @@ var closeNavDetailsAnimated = null;
 
             if (status) status.hidden = true;
             if (confirmBox && confirmText) {
-                confirmText.textContent = '您当前已是最新版本（v' + (latestVer || currentVer) + '），是否仍要重新下载安装包？';
+                confirmText.textContent = '您当前已是最新版本（' + (latestLabel || ('v' + currentVer)) + '），是否仍要重新下载安装包？';
                 confirmBox.hidden = false;
             } else {
                 triggerApkDownload(url);
@@ -1156,6 +1157,127 @@ var closeNavDetailsAnimated = null;
             }
         }
     });
+
+    /* ===== 仅面向安卓 APK 客户端：进入首页自动检查新版本并弹出更新提示 ===== */
+    var APK_SKIP_KEY = 'mlmzy-apk-skipped-version';
+    var apkUpdateInfo = null;
+    var apkUpdateChecked = false;
+
+    function getApkUpdateModal() {
+        return document.getElementById('apkUpdateModal');
+    }
+
+    function closeApkUpdateModal() {
+        var m = getApkUpdateModal();
+        if (!m || m.hidden) return;
+        m.hidden = true;
+        document.documentElement.classList.remove('download-modal-open');
+    }
+
+    function openApkUpdateModal(info, currentVer) {
+        var m = getApkUpdateModal();
+        if (!m || !info) return;
+        apkUpdateInfo = info;
+        var titleEl = m.querySelector('#apkUpdateModalTitle');
+        var metaEl = m.querySelector('#apkUpdateMeta');
+        var notesEl = m.querySelector('#apkUpdateNotes');
+        var label = info.label || ('v' + info.version);
+        if (titleEl) titleEl.textContent = '发现新版本 ' + label;
+        if (metaEl) {
+            metaEl.textContent = '当前版本：v' + currentVer + ' → 最新版本：' + label + (info.size ? '（' + info.size + '）' : '');
+        }
+        if (notesEl) {
+            notesEl.innerHTML = '';
+            var list = Array.isArray(info.notes) && info.notes.length ? info.notes : ['修复已知问题并优化使用体验'];
+            list.forEach(function (line) {
+                var li = document.createElement('li');
+                li.textContent = String(line || '');
+                notesEl.appendChild(li);
+            });
+        }
+        m.hidden = false;
+        document.documentElement.classList.add('download-modal-open');
+    }
+
+    function syncDownloadModalFromInfo(info) {
+        var dm = getModal();
+        if (!dm || !info) return;
+        if (info.url) dm.setAttribute('data-android-url', info.url);
+        if (info.version) dm.setAttribute('data-android-version', info.version);
+        if (info.label) dm.setAttribute('data-android-version-label', info.label);
+        var small = dm.querySelector('[data-download-android] small');
+        if (small && info.label) {
+            small.textContent = '下载官方安卓安装包（' + info.label + (info.size ? '，' + info.size : '') + '）';
+        }
+    }
+
+    function checkApkUpdateOnHomepage() {
+        if (apkUpdateChecked) return;
+        var currentVer = getAndroidAppVersion();
+        if (!currentVer) return;
+        var path = (window.location && window.location.pathname) || '/';
+        if (path !== '/' && path !== '/index.html') return;
+        if (!getApkUpdateModal()) return;
+        apkUpdateChecked = true;
+
+        fetch('/data/apk-version.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .catch(function () { return null; })
+            .then(function (data) {
+                var dm = getModal();
+                var info = (data && data.version && data.url) ? data : (dm ? {
+                    version: (dm.getAttribute('data-android-version') || '').trim(),
+                    label: (dm.getAttribute('data-android-version-label') || '').trim(),
+                    url: (dm.getAttribute('data-android-url') || '').trim(),
+                    size: '',
+                    notes: []
+                } : null);
+                if (!info || !info.version || !info.url) return;
+                syncDownloadModalFromInfo(info);
+                if (compareVersions(currentVer, info.version) >= 0) return;
+                var skipped = '';
+                try { skipped = window.localStorage.getItem(APK_SKIP_KEY) || ''; } catch (e) {}
+                if (skipped === info.version) return;
+                openApkUpdateModal(info, currentVer);
+            });
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest && event.target.closest('[data-apk-update-close]')) {
+            closeApkUpdateModal();
+            return;
+        }
+        if (event.target.closest && event.target.closest('[data-apk-update-skip]')) {
+            if (apkUpdateInfo && apkUpdateInfo.version) {
+                try { window.localStorage.setItem(APK_SKIP_KEY, apkUpdateInfo.version); } catch (e) {}
+            }
+            closeApkUpdateModal();
+            return;
+        }
+        if (event.target.closest && event.target.closest('[data-apk-update-download]')) {
+            if (apkUpdateInfo && apkUpdateInfo.url) {
+                triggerApkDownload(apkUpdateInfo.url);
+            }
+            closeApkUpdateModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        var m = getApkUpdateModal();
+        if (event.key === 'Escape' && m && !m.hidden) closeApkUpdateModal();
+    });
+
+    checkApkUpdateOnHomepage();
+    if (!apkUpdateChecked && typeof window.MutationObserver === 'function') {
+        var navPh = document.getElementById('nav-placeholder');
+        if (navPh) {
+            var apkObs = new window.MutationObserver(function () {
+                checkApkUpdateOnHomepage();
+                if (apkUpdateChecked) apkObs.disconnect();
+            });
+            apkObs.observe(navPh, { childList: true, subtree: true });
+        }
+    }
 
     document.addEventListener('keydown', function (event) {
         var current = getModal();

@@ -1154,6 +1154,47 @@
         display: none;
     }
 
+    .apk-update-meta {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line, #e2ddd2);
+        border-radius: 6px;
+        background: var(--paper-deep, #f1efe9);
+        color: var(--ink-soft, #302d2a);
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .apk-update-notes {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        color: var(--ink-soft, #302d2a);
+        font-size: 14px;
+        line-height: 1.75;
+    }
+
+    .apk-update-notes li + li {
+        margin-top: 4px;
+    }
+
+    .apk-update-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .apk-update-actions .download-confirm-btn.is-primary {
+        flex: 1 1 100%;
+        padding: 10px 16px;
+        font-size: 15px;
+    }
+
+    .apk-update-actions .download-confirm-btn:not(.is-primary) {
+        flex: 1 1 calc(50% - 5px);
+        padding: 9px 12px;
+    }
+
     @media (max-width: 640px) {
         .download-modal {
             padding: 14px;
@@ -2376,7 +2417,7 @@
     </div>
 </header>
 
-<div class="download-modal" id="downloadModal" data-android-url="https://files.mlmzy.org/web_mlmzy_v1.0.1.apk" data-android-version="1.0.1" hidden>
+<div class="download-modal" id="downloadModal" data-android-url="https://files.mlmzy.org/web_mlmzy_v26.12-1.apk" data-android-version="26.12.1" data-android-version-label="v26.12-1" hidden>
     <div class="download-modal-backdrop" data-download-close></div>
     <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
         <header class="download-modal-head">
@@ -2399,7 +2440,7 @@
                 <img class="download-option-icon" src="/icons/顶栏/下载/手机.svg?v=100" alt="" aria-hidden="true">
                 <span>
                     <strong>下载安卓版</strong>
-                    <small>下载官方安卓安装包（v1.0.1，约 2.7 MB）</small>
+                    <small>下载官方安卓安装包（v26.12-1，约 2.7 MB）</small>
                 </span>
             </button>
         </div>
@@ -2411,6 +2452,26 @@
             </div>
         </div>
         <p class="download-status" id="downloadStatus" hidden></p>
+    </section>
+</div>
+
+<div class="download-modal" id="apkUpdateModal" hidden>
+    <div class="download-modal-backdrop" data-apk-update-close></div>
+    <section class="download-modal-panel" role="dialog" aria-modal="true" aria-labelledby="apkUpdateModalTitle">
+        <header class="download-modal-head">
+            <div>
+                <p class="download-modal-kicker">客户端更新提示</p>
+                <h2 class="download-modal-title" id="apkUpdateModalTitle">发现新版本</h2>
+            </div>
+            <button class="download-modal-close" type="button" aria-label="关闭更新弹窗" data-apk-update-close>×</button>
+        </header>
+        <p class="apk-update-meta" id="apkUpdateMeta"></p>
+        <ul class="apk-update-notes" id="apkUpdateNotes"></ul>
+        <div class="apk-update-actions">
+            <button class="download-confirm-btn is-primary" type="button" data-apk-update-download>立即下载更新</button>
+            <button class="download-confirm-btn" type="button" data-apk-update-skip>跳过此版本</button>
+            <button class="download-confirm-btn" type="button" data-apk-update-close>暂不更新</button>
+        </div>
     </section>
 </div>
 
