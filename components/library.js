@@ -3,6 +3,13 @@
             'use strict';
 
             var R2_BASE = 'https://files.mlmzy.org/';
+            /* ===== 保密书籍双密码密钥下载总开关 =====
+               当前保持 false（暂未启用）：点击保密书籍仅弹“正在审核中”提示，不改动网站现有效果。
+               后续在 Cloudflare 绑定 PRIVATE_R2、设置 PRIVATE_BOOK_KEY 并将 private-download.js 开关打开后，
+               把此处改为 true 即可启用双密码验证弹窗。 */
+            var ENABLE_PRIVATE_KEY_DOWNLOAD = true;
+            var PRIVATE_KEY_COOLDOWN_MS = 10000; // 每 10 秒最多向 CF 验证 1 次
+            var PRIVATE_KEY_COOLDOWN_STORAGE = 'mlmzy_private_dl_last_ts';
             var LIBRARIES = {
                 classic: {
                     title: '马列毛经典文库',
@@ -713,11 +720,22 @@
                 return name.slice(dot + 1).toLowerCase();
             }
 
+            function buildBookR2Path(book, format) {
+                var parts = ['文库', LIB.dir];
+                if (LIB.useCategory && book.downloadDir) parts.push(book.downloadDir);
+                parts.push(book.fileName + format);
+                return parts.join('/');
+            }
+
             function buildBookFileUrl(book, format) {
                 var parts = ['文库', LIB.dir];
                 if (LIB.useCategory && book.downloadDir) parts.push(book.downloadDir);
                 parts.push(book.fileName + format);
                 return R2_BASE + parts.map(encodeURIComponent).join('/');
+            }
+
+            function buildCollectionR2Path(collectionName, fileName, format) {
+                return ['文库', LIB.dir, '全集', collectionName, fileName + format].join('/');
             }
 
             function buildCollectionFileUrl(collectionName, fileName, format) {
@@ -774,6 +792,258 @@
                     ? '這本書正在審核中，暫不提供下載。'
                     : '这本书正在审核中，暂不提供下载。';
                 window.alert(msg);
+            }
+
+            /* ===== 保密文献双密码验证弹窗（仅 ENABLE_PRIVATE_KEY_DOWNLOAD === true 时启用） ===== */
+            var secretModalState = {
+                el: null,
+                titleEl: null,
+                formatRowEl: null,
+                formatSelectEl: null,
+                step1Input: null,
+                step1Hint: null,
+                step2Input: null,
+                submitBtn: null,
+                statusEl: null,
+                lastFocus: null,
+                files: []
+            };
+
+            function verifyFirstPasscode(raw) {
+                var clean = String(raw || '').trim();
+                if (!/^\d{3}$/.test(clean)) return false;
+                var n = parseInt(clean, 10);
+                return (n * 37 + 19) === 26622;
+            }
+
+            function getPrivateVerifyRemainingSec() {
+                try {
+                    var last = Number(window.sessionStorage.getItem(PRIVATE_KEY_COOLDOWN_STORAGE) || 0);
+                    if (!last) return 0;
+                    var diff = PRIVATE_KEY_COOLDOWN_MS - (Date.now() - last);
+                    return diff > 0 ? Math.ceil(diff / 1000) : 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            function markPrivateVerifyAttempt() {
+                try {
+                    window.sessionStorage.setItem(PRIVATE_KEY_COOLDOWN_STORAGE, String(Date.now()));
+                } catch (e) {}
+            }
+
+            function closeSecretModal() {
+                if (!secretModalState.el || secretModalState.el.hidden) return;
+                secretModalState.el.hidden = true;
+                document.documentElement.classList.remove('secret-modal-open');
+                if (secretModalState.lastFocus && typeof secretModalState.lastFocus.focus === 'function') {
+                    secretModalState.lastFocus.focus({ preventScroll: true });
+                }
+            }
+
+            function ensureSecretModal() {
+                if (secretModalState.el) return secretModalState.el;
+                var wrap = document.createElement('div');
+                wrap.className = 'secret-modal';
+                wrap.id = 'secretDownloadModal';
+                wrap.hidden = true;
+                wrap.innerHTML =
+                    '<div class="secret-modal-backdrop" data-secret-close></div>' +
+                    '<section class="secret-modal-panel" role="dialog" aria-modal="true" aria-labelledby="secretModalTitle">' +
+                        '<header class="secret-modal-head">' +
+                            '<div>' +
+                                '<p class="secret-modal-kicker">保密文献下载验证</p>' +
+                                '<h2 class="secret-modal-title" id="secretModalTitle">请输入下载密钥</h2>' +
+                            '</div>' +
+                            '<button class="secret-modal-close" type="button" aria-label="关闭密钥验证弹窗" data-secret-close>×</button>' +
+                        '</header>' +
+                        '<p class="secret-modal-book" id="secretModalBook"></p>' +
+                        '<form class="secret-modal-form" id="secretModalForm" novalidate>' +
+                            '<div class="secret-field" id="secretFormatRow" hidden>' +
+                                '<label class="secret-label" for="secretFormatSelect">选择下载格式</label>' +
+                                '<select class="secret-input" id="secretFormatSelect"></select>' +
+                            '</div>' +
+                            '<div class="secret-field">' +
+                                '<label class="secret-label" for="secretStep1Input">第一步：前置口令（3 位数字）</label>' +
+                                '<input class="secret-input" id="secretStep1Input" type="password" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="请输入 3 位前置口令以解锁密钥框" />' +
+                                '<p class="secret-hint" id="secretStep1Hint">通过第一重口令后，方可输入下载密钥并提交验证。</p>' +
+                            '</div>' +
+                            '<div class="secret-field">' +
+                                '<label class="secret-label" for="secretStep2Input">第二步：下载密钥</label>' +
+                                '<input class="secret-input" id="secretStep2Input" type="password" autocomplete="off" placeholder="请先通过第一步前置口令" disabled />' +
+                            '</div>' +
+                            '<div class="secret-modal-actions">' +
+                                '<button class="secret-submit-btn" id="secretSubmitBtn" type="submit" disabled>验证并下载</button>' +
+                            '</div>' +
+                            '<p class="secret-status" id="secretModalStatus" role="status" aria-live="polite" hidden></p>' +
+                        '</form>' +
+                        '<div class="secret-help-box">' +
+                            '<strong>如何获取密钥？</strong>' +
+                            '<p>请加入交流 QQ 群：1033427048，查看群公告或向群管理员获取下载密钥（前置 3 位口令与下载密钥均在群内同步）。</p>' +
+                        '</div>' +
+                    '</section>';
+
+                document.body.appendChild(wrap);
+                secretModalState.el = wrap;
+                secretModalState.titleEl = wrap.querySelector('#secretModalBook');
+                secretModalState.formatRowEl = wrap.querySelector('#secretFormatRow');
+                secretModalState.formatSelectEl = wrap.querySelector('#secretFormatSelect');
+                secretModalState.step1Input = wrap.querySelector('#secretStep1Input');
+                secretModalState.step1Hint = wrap.querySelector('#secretStep1Hint');
+                secretModalState.step2Input = wrap.querySelector('#secretStep2Input');
+                secretModalState.submitBtn = wrap.querySelector('#secretSubmitBtn');
+                secretModalState.statusEl = wrap.querySelector('#secretModalStatus');
+
+                wrap.addEventListener('click', function (event) {
+                    if (event.target && event.target.closest && event.target.closest('[data-secret-close]')) {
+                        closeSecretModal();
+                    }
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && secretModalState.el && !secretModalState.el.hidden) {
+                        closeSecretModal();
+                    }
+                });
+
+                function syncStep2Lock() {
+                    var ok = verifyFirstPasscode(secretModalState.step1Input.value);
+                    secretModalState.step2Input.disabled = !ok;
+                    secretModalState.submitBtn.disabled = !ok;
+                    if (ok) {
+                        secretModalState.step2Input.placeholder = '请输入真正的下载密钥';
+                        secretModalState.step1Hint.textContent = '第一重口令已通过，请输入下载密钥。';
+                        secretModalState.step1Hint.classList.add('is-ok');
+                    } else {
+                        secretModalState.step2Input.value = '';
+                        secretModalState.step2Input.placeholder = '请先通过第一步前置口令';
+                        secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入下载密钥并提交验证。';
+                        secretModalState.step1Hint.classList.remove('is-ok');
+                    }
+                }
+
+                secretModalState.step1Input.addEventListener('input', function () {
+                    secretModalState.statusEl.hidden = true;
+                    syncStep2Lock();
+                });
+
+                wrap.querySelector('#secretModalForm').addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    var statusEl = secretModalState.statusEl;
+                    statusEl.hidden = true;
+                    statusEl.className = 'secret-status';
+
+                    if (!verifyFirstPasscode(secretModalState.step1Input.value)) {
+                        statusEl.textContent = '请先正确输入第一重 3 位口令。';
+                        statusEl.className = 'secret-status is-err';
+                        statusEl.hidden = false;
+                        secretModalState.step1Input.focus();
+                        return;
+                    }
+
+                    var key = secretModalState.step2Input.value.trim();
+                    if (!key) {
+                        statusEl.textContent = '请输入下载密钥。';
+                        statusEl.className = 'secret-status is-err';
+                        statusEl.hidden = false;
+                        secretModalState.step2Input.focus();
+                        return;
+                    }
+
+                    var remainSec = getPrivateVerifyRemainingSec();
+                    if (remainSec > 0) {
+                        statusEl.textContent = '验证次数太快，请 ' + remainSec + ' 秒后再试。';
+                        statusEl.className = 'secret-status is-err';
+                        statusEl.hidden = false;
+                        return;
+                    }
+
+                    var chosenPath = secretModalState.files.length > 1
+                        ? secretModalState.formatSelectEl.value
+                        : (secretModalState.files[0] ? secretModalState.files[0].r2Path : '');
+                    if (!chosenPath) return;
+
+                    markPrivateVerifyAttempt();
+                    secretModalState.submitBtn.disabled = true;
+                    secretModalState.submitBtn.textContent = '验证中…';
+
+                    fetch('/api/private-download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path: chosenPath, key: key })
+                    })
+                        .then(function (res) {
+                            if (res.status === 429) {
+                                return { ok: false, status: 429, data: { error: '验证次数太快，请 10 秒后再试。' } };
+                            }
+                            return res.text().then(function (txt) {
+                                var data = null;
+                                try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+                                return { ok: res.ok, status: res.status, data: data };
+                            });
+                        })
+                        .then(function (result) {
+                            if (!result.ok || !result.data || !result.data.ok || !result.data.downloadUrl) {
+                                statusEl.textContent = (result.data && result.data.error) || '验证失败，请稍后重试。';
+                                statusEl.className = 'secret-status is-err';
+                                statusEl.hidden = false;
+                                return;
+                            }
+                            statusEl.textContent = '验证通过，正在开始下载…（链接 10 分钟内有效）';
+                            statusEl.className = 'secret-status is-ok';
+                            statusEl.hidden = false;
+                            openDownload(result.data.downloadUrl);
+                        })
+                        .catch(function () {
+                            statusEl.textContent = '网络异常，请稍后再试。';
+                            statusEl.className = 'secret-status is-err';
+                            statusEl.hidden = false;
+                        })
+                        .finally(function () {
+                            secretModalState.submitBtn.textContent = '验证并下载';
+                            secretModalState.submitBtn.disabled = !verifyFirstPasscode(secretModalState.step1Input.value);
+                        });
+                });
+
+                return wrap;
+            }
+
+            function handleSecretDownloadClick(title, files) {
+                if (!ENABLE_PRIVATE_KEY_DOWNLOAD) {
+                    showSecretBookAlert();
+                    return;
+                }
+                ensureSecretModal();
+                secretModalState.lastFocus = document.activeElement;
+                secretModalState.files = files || [];
+                secretModalState.titleEl.textContent = '当前文献：《' + title + '》';
+
+                if (secretModalState.files.length > 1) {
+                    secretModalState.formatSelectEl.innerHTML = '';
+                    secretModalState.files.forEach(function (f) {
+                        var opt = document.createElement('option');
+                        opt.value = f.r2Path;
+                        opt.textContent = f.format + ' 版本';
+                        secretModalState.formatSelectEl.appendChild(opt);
+                    });
+                    secretModalState.formatRowEl.hidden = false;
+                } else {
+                    secretModalState.formatRowEl.hidden = true;
+                }
+
+                secretModalState.step1Input.value = '';
+                secretModalState.step2Input.value = '';
+                secretModalState.step2Input.disabled = true;
+                secretModalState.step2Input.placeholder = '请先通过第一步前置口令';
+                secretModalState.submitBtn.disabled = true;
+                secretModalState.submitBtn.textContent = '验证并下载';
+                secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入下载密钥并提交验证。';
+                secretModalState.step1Hint.classList.remove('is-ok');
+                secretModalState.statusEl.hidden = true;
+                secretModalState.el.hidden = false;
+                document.documentElement.classList.add('secret-modal-open');
+                secretModalState.step1Input.focus({ preventScroll: true });
             }
 
             function openDownload(url) {
@@ -963,7 +1233,8 @@
                 var files = book.formats.map(function (format) {
                     return {
                         format: format,
-                        url: buildBookFileUrl(book, format)
+                        url: buildBookFileUrl(book, format),
+                        r2Path: buildBookR2Path(book, format)
                     };
                 });
 
@@ -973,7 +1244,9 @@
                     blockedBtn.className = 'book-btn book-btn-primary';
                     blockedBtn.textContent = '下载';
                     blockedBtn.setAttribute('aria-label', '下载' + book.title);
-                    blockedBtn.addEventListener('click', showSecretBookAlert);
+                    blockedBtn.addEventListener('click', function () {
+                        handleSecretDownloadClick(book.title, files);
+                    });
                     actions.appendChild(blockedBtn);
                 } else if (files.length === 1) {
                     var view = document.createElement('a');
@@ -1071,7 +1344,12 @@
                         download.className = 'book-btn book-btn-primary';
                         download.textContent = '下载';
                         download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
-                        download.addEventListener('click', showSecretBookAlert);
+                        download.addEventListener('click', function () {
+                            handleSecretDownloadClick(file.fileName, [{
+                                format: file.format,
+                                r2Path: buildCollectionR2Path(collection.name, file.fileName, file.format)
+                            }]);
+                        });
                     } else {
                         download = document.createElement('a');
                         download.className = 'book-btn book-btn-primary';
