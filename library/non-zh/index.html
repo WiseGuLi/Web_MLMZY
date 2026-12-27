@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-library="non-zh">
 <head>
+    <script id="mlmzy-antiflash">(function(){try{var t=localStorage.getItem("mlmzy-appearance-theme")||"system";var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(navigator.userAgent&&navigator.userAgent.indexOf("MLMZYApp/")!==-1)r.setAttribute("data-app","android");if(d){r.setAttribute("data-theme","dark");r.style.backgroundColor="#121214";r.style.colorScheme="dark";}}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta http-equiv="content-language" content="zh-CN" />
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=140" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>非汉语文库 | 马列毛主义学习站</title>
-    <link rel="stylesheet" href="/components/library.css?v=2612181748" />
-    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
-    <script src="/components/site-font.js?v=2612181705"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612181705" />
+    <link rel="stylesheet" href="/components/library.css?v=140" />
+    <link rel="stylesheet" href="/components/loading.css?v=140" />
+    <script src="/components/site-font.js?v=140"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=140" />
 </head>
 <body>
 
@@ -118,14 +119,14 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=2612181705')
+        fetch('/components/nav.html?v=140')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
             })
             .catch(error => console.error('导航栏加载失败:', error));
 
-        fetch('/components/footer.html?v=2612181705')
+        fetch('/components/footer.html?v=140')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('footer-placeholder').innerHTML = data;
@@ -134,8 +135,8 @@
     </script>
 
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
-    <script src="/components/library.js?v=2612181705"></script>
+    <script src="/components/library.js?v=140"></script>
 
-    <script src="/components/nav.js?v=2612181705"></script>
+    <script src="/components/nav.js?v=140"></script>
 </body>
 </html>

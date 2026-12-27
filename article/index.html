@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+    <script id="mlmzy-antiflash">(function(){try{var t=localStorage.getItem("mlmzy-appearance-theme")||"system";var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(navigator.userAgent&&navigator.userAgent.indexOf("MLMZYApp/")!==-1)r.setAttribute("data-app","android");if(d){r.setAttribute("data-theme","dark");r.style.backgroundColor="#121214";r.style.colorScheme="dark";}}catch(e){}})();</script>
     <meta charset="UTF-8" />
     <meta http-equiv="content-language" content="zh-CN" />
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=2612181705" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=140" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>文章 | 马列毛主义学习站</title>
@@ -1081,10 +1082,10 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=2612181705" />
-    <link rel="stylesheet" href="/components/katex/katex.min.css?v=2612181705" />
-    <script src="/components/site-font.js?v=2612181705"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=2612181728" />
+    <link rel="stylesheet" href="/components/loading.css?v=140" />
+    <link rel="stylesheet" href="/components/katex/katex.min.css?v=140" />
+    <script src="/components/site-font.js?v=140"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=140" />
 </head>
 <body>
 
@@ -1143,15 +1144,15 @@
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
 
-    <script src="/components/markdown-it/markdown-it.min.js?v=2612181705"></script>
-    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=2612181705"></script>
-    <script src="/components/markdown-it/texmath.js?v=2612181705"></script>
-    <script src="/components/katex/katex.min.js?v=2612181705"></script>
+    <script src="/components/markdown-it/markdown-it.min.js?v=140"></script>
+    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=140"></script>
+    <script src="/components/markdown-it/texmath.js?v=140"></script>
+    <script src="/components/katex/katex.min.js?v=140"></script>
     <script src="/article-page.js?v=2612241625"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=2612181728')
+        fetch('/components/nav.html?v=140')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1163,7 +1164,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=2612181705')
+        fetch('/components/footer.html?v=140')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1176,6 +1177,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=2612181705"></script>
+    <script src="/components/nav.js?v=140"></script>
 </body>
 </html>

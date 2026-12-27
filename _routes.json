@@ -1,15 +1,10 @@
 {
   "version": 1,
   "include": [
-    "/*"
+    "/api/*",
+    "/library/*",
+    "/article/*",
+    "/feedback/*"
   ],
-  "exclude": [
-    "/icons/*",
-    "/pictures/*",
-    "/favicon.ico",
-    "/manifest.json",
-    "/manifest.webmanifest",
-    "/sw.js",
-    "/components/katex/*"
-  ]
+  "exclude": []
 }

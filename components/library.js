@@ -853,34 +853,34 @@
                     '<section class="secret-modal-panel" role="dialog" aria-modal="true" aria-labelledby="secretModalTitle">' +
                         '<header class="secret-modal-head">' +
                             '<div>' +
-                                '<p class="secret-modal-kicker">保密文献下载验证</p>' +
-                                '<h2 class="secret-modal-title" id="secretModalTitle">请输入下载密钥</h2>' +
+                                '<p class="secret-modal-kicker">保密文献获取验证</p>' +
+                                '<h2 class="secret-modal-title" id="secretModalTitle">请输入获取密钥</h2>' +
                             '</div>' +
                             '<button class="secret-modal-close" type="button" aria-label="关闭密钥验证弹窗" data-secret-close>×</button>' +
                         '</header>' +
                         '<p class="secret-modal-book" id="secretModalBook"></p>' +
                         '<form class="secret-modal-form" id="secretModalForm" novalidate>' +
                             '<div class="secret-field" id="secretFormatRow" hidden>' +
-                                '<label class="secret-label" for="secretFormatSelect">选择下载格式</label>' +
+                                '<label class="secret-label" for="secretFormatSelect">选择获取格式</label>' +
                                 '<select class="secret-input" id="secretFormatSelect"></select>' +
                             '</div>' +
                             '<div class="secret-field">' +
                                 '<label class="secret-label" for="secretStep1Input">第一步：前置口令（3 位数字）</label>' +
                                 '<input class="secret-input" id="secretStep1Input" type="password" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="请输入 3 位前置口令以解锁密钥框" />' +
-                                '<p class="secret-hint" id="secretStep1Hint">通过第一重口令后，方可输入下载密钥并提交验证。</p>' +
+                                '<p class="secret-hint" id="secretStep1Hint">通过第一重口令后，方可输入获取密钥并提交验证。</p>' +
                             '</div>' +
                             '<div class="secret-field">' +
-                                '<label class="secret-label" for="secretStep2Input">第二步：下载密钥</label>' +
+                                '<label class="secret-label" for="secretStep2Input">第二步：获取密钥</label>' +
                                 '<input class="secret-input" id="secretStep2Input" type="password" autocomplete="off" placeholder="请先通过第一步前置口令" disabled />' +
                             '</div>' +
                             '<div class="secret-modal-actions">' +
-                                '<button class="secret-submit-btn" id="secretSubmitBtn" type="submit" disabled>验证并下载</button>' +
+                                '<button class="secret-submit-btn" id="secretSubmitBtn" type="submit" disabled>验证并获取</button>' +
                             '</div>' +
                             '<p class="secret-status" id="secretModalStatus" role="status" aria-live="polite" hidden></p>' +
                         '</form>' +
                         '<div class="secret-help-box">' +
                             '<strong>如何获取密钥？</strong>' +
-                            '<p>请加入交流 QQ 群：1033427048，查看群公告或向群管理员获取下载密钥（前置 3 位口令与下载密钥均在群内同步）。</p>' +
+                            '<p>为保障站点长期稳定运行，个别文献采用口令验证方式提供。请加入交流 QQ 群：1033427048，查看群公告或联系管理员获取（前置 3 位口令与密钥均在群内同步，本站承诺<strong style="display:inline;margin:0;color:var(--red);">不收取任何费用</strong>）。</p>' +
                         '</div>' +
                     '</section>';
 
@@ -912,13 +912,13 @@
                     secretModalState.step2Input.disabled = !ok;
                     secretModalState.submitBtn.disabled = !ok;
                     if (ok) {
-                        secretModalState.step2Input.placeholder = '请输入真正的下载密钥';
-                        secretModalState.step1Hint.textContent = '第一重口令已通过，请输入下载密钥。';
+                        secretModalState.step2Input.placeholder = '请输入真正的获取密钥';
+                        secretModalState.step1Hint.textContent = '第一重口令已通过，请输入获取密钥。';
                         secretModalState.step1Hint.classList.add('is-ok');
                     } else {
                         secretModalState.step2Input.value = '';
                         secretModalState.step2Input.placeholder = '请先通过第一步前置口令';
-                        secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入下载密钥并提交验证。';
+                        secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入获取密钥并提交验证。';
                         secretModalState.step1Hint.classList.remove('is-ok');
                     }
                 }
@@ -944,7 +944,7 @@
 
                     var key = secretModalState.step2Input.value.trim();
                     if (!key) {
-                        statusEl.textContent = '请输入下载密钥。';
+                        statusEl.textContent = '请输入获取密钥。';
                         statusEl.className = 'secret-status is-err';
                         statusEl.hidden = false;
                         secretModalState.step2Input.focus();
@@ -990,7 +990,7 @@
                                 statusEl.hidden = false;
                                 return;
                             }
-                            statusEl.textContent = '验证通过，正在开始下载…（链接 10 分钟内有效）';
+                            statusEl.textContent = '验证通过，正在开始获取…（链接 10 分钟内有效）';
                             statusEl.className = 'secret-status is-ok';
                             statusEl.hidden = false;
                             openDownload(result.data.downloadUrl);
@@ -1001,7 +1001,7 @@
                             statusEl.hidden = false;
                         })
                         .finally(function () {
-                            secretModalState.submitBtn.textContent = '验证并下载';
+                            secretModalState.submitBtn.textContent = '验证并获取';
                             secretModalState.submitBtn.disabled = !verifyFirstPasscode(secretModalState.step1Input.value);
                         });
                 });
@@ -1037,8 +1037,8 @@
                 secretModalState.step2Input.disabled = true;
                 secretModalState.step2Input.placeholder = '请先通过第一步前置口令';
                 secretModalState.submitBtn.disabled = true;
-                secretModalState.submitBtn.textContent = '验证并下载';
-                secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入下载密钥并提交验证。';
+                secretModalState.submitBtn.textContent = '验证并获取';
+                secretModalState.step1Hint.textContent = '通过第一重口令后，方可输入获取密钥并提交验证。';
                 secretModalState.step1Hint.classList.remove('is-ok');
                 secretModalState.statusEl.hidden = true;
                 secretModalState.el.hidden = false;
@@ -1242,8 +1242,8 @@
                     var blockedBtn = document.createElement('button');
                     blockedBtn.type = 'button';
                     blockedBtn.className = 'book-btn book-btn-primary';
-                    blockedBtn.textContent = '下载';
-                    blockedBtn.setAttribute('aria-label', '下载' + book.title);
+                    blockedBtn.textContent = '获取';
+                    blockedBtn.setAttribute('aria-label', '获取' + book.title);
                     blockedBtn.addEventListener('click', function () {
                         handleSecretDownloadClick(book.title, files);
                     });
@@ -1342,8 +1342,8 @@
                         download = document.createElement('button');
                         download.type = 'button';
                         download.className = 'book-btn book-btn-primary';
-                        download.textContent = '下载';
-                        download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+                        download.textContent = '获取';
+                        download.setAttribute('aria-label', '获取' + collection.name + '的' + file.fileName + file.format);
                         download.addEventListener('click', function () {
                             handleSecretDownloadClick(file.fileName, [{
                                 format: file.format,

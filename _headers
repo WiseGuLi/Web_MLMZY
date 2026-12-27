@@ -1,6 +1,9 @@
 /*
   Content-Language: zh-CN
 
+/components/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /manifest.json
   Content-Type: application/manifest+json
   Cache-Control: no-cache

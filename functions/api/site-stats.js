@@ -46,5 +46,18 @@ export async function onRequestGet(context) {
         return jsonResponse({ error: 'Invalid stats response' }, 502);
     }
 
+    // 合并带/不带末尾斜杠的页面路径统计（例如 /library 与 /library/ 合并为 /library/）
+    if (payload && payload.byPage && typeof payload.byPage === 'object' && !Array.isArray(payload.byPage)) {
+        const merged = Object.create(null);
+        for (const [rawKey, rawVal] of Object.entries(payload.byPage)) {
+            const key = String(rawKey || '/').trim() || '/';
+            const normalized = key === '/'
+                ? '/'
+                : (key.endsWith('/') || /\.[a-z0-9]+$/i.test(key) ? key : key + '/');
+            merged[normalized] = (merged[normalized] || 0) + (Number(rawVal) || 0);
+        }
+        payload.byPage = merged;
+    }
+
     return jsonResponse(payload, 200, 'public, max-age=300, s-maxage=300');
 }
