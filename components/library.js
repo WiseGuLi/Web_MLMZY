@@ -681,6 +681,9 @@
                     : (String(cells[columns.description] || '').trim() || '暂无简介。');
                 var quote = LIB.showDescription === false ? '' : stripOuterQuotes(cells[columns.quote]);
                 var featuredValue = String(cells[columns.featured] || '').trim();
+                var secretValue = columns.secret !== -1
+                    ? String(cells[columns.secret] || '').trim()
+                    : '';
 
                 return {
                     fileName: fileName,
@@ -691,6 +694,7 @@
                     categories: categories,
                     downloadDir: getDownloadDir(category),
                     formats: formats,
+                    secret: /^(true|1|yes|是)$/i.test(secretValue),
                     featured: /^(true|1|yes|是)$/i.test(featuredValue),
                     description: description,
                     quote: quote,
@@ -762,6 +766,14 @@
                     mark.textContent = piece;
                     element.appendChild(mark);
                 });
+            }
+
+            function showSecretBookAlert() {
+                var lang = document.documentElement.getAttribute('data-lang') || 'zh-CN';
+                var msg = (lang === 'zh-TW' || lang === 'zh-HK')
+                    ? '這本書正在審核中，暫不提供下載。'
+                    : '这本书正在审核中，暂不提供下载。';
+                window.alert(msg);
             }
 
             function openDownload(url) {
@@ -955,7 +967,15 @@
                     };
                 });
 
-                if (files.length === 1) {
+                if (book.secret) {
+                    var blockedBtn = document.createElement('button');
+                    blockedBtn.type = 'button';
+                    blockedBtn.className = 'book-btn book-btn-primary';
+                    blockedBtn.textContent = '下载';
+                    blockedBtn.setAttribute('aria-label', '下载' + book.title);
+                    blockedBtn.addEventListener('click', showSecretBookAlert);
+                    actions.appendChild(blockedBtn);
+                } else if (files.length === 1) {
                     var view = document.createElement('a');
                     view.className = 'book-btn book-btn-primary';
                     view.href = files[0].url;
@@ -1044,13 +1064,23 @@
                     format.className = 'collection-file-format';
                     format.textContent = file.format;
 
-                    var download = document.createElement('a');
-                    download.className = 'book-btn book-btn-primary';
-                    download.href = buildCollectionFileUrl(collection.name, file.fileName, file.format);
-                    download.target = '_blank';
-                    download.rel = 'noopener noreferrer';
-                    download.textContent = '下载';
-                    download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+                    var download;
+                    if (file.secret) {
+                        download = document.createElement('button');
+                        download.type = 'button';
+                        download.className = 'book-btn book-btn-primary';
+                        download.textContent = '下载';
+                        download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+                        download.addEventListener('click', showSecretBookAlert);
+                    } else {
+                        download = document.createElement('a');
+                        download.className = 'book-btn book-btn-primary';
+                        download.href = buildCollectionFileUrl(collection.name, file.fileName, file.format);
+                        download.target = '_blank';
+                        download.rel = 'noopener noreferrer';
+                        download.textContent = '下载';
+                        download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+                    }
 
                     row.appendChild(name);
                     row.appendChild(format);
@@ -1257,14 +1287,15 @@
                     authors: findColumn(headers, ['作者']),
                     formats: findColumn(headers, ['格式']),
                     category: findColumn(headers, ['分类']),
+                    secret: findColumn(headers, ['是否保密', '保密']),
                     featured: findColumn(headers, ['推荐']),
                     description: findColumn(headers, ['简介']),
                     quote: findColumn(headers, ['引用'])
                 };
 
-                /* “分类”列可以缺省；隐藏简介/引用的文库也允许缺这两列。 */
+                /* “分类”“是否保密”列可以缺省；隐藏简介/引用的文库也允许缺这两列。 */
                 Object.keys(columns).forEach(function (key) {
-                    if (key === 'category') return;
+                    if (key === 'category' || key === 'secret') return;
                     if (LIB.showDescription === false && (key === 'description' || key === 'quote')) return;
                     if (columns[key] === -1) {
                         throw new Error('文库 CSV 缺少列：' + key);
@@ -1294,6 +1325,7 @@
                 var nameIndex = findColumn(headers, ['全集名']);
                 var fileNameIndex = findColumn(headers, ['文件名']);
                 var formatIndex = findColumn(headers, ['后缀', '格式']);
+                var secretIndex = findColumn(headers, ['是否保密', '保密']);
                 if (nameIndex === -1 || fileNameIndex === -1 || formatIndex === -1) {
                     throw new Error('全集 CSV 缺少列：全集名、文件名或后缀');
                 }
@@ -1329,7 +1361,9 @@
                         return file.fileName === fileName && file.format === format;
                     });
                     if (!duplicate) {
-                        collection.files.push({ fileName: fileName, format: format });
+                        var isSecret = secretIndex !== -1 &&
+                            /^(true|1|yes|是)$/i.test(String(cells[secretIndex] || '').trim());
+                        collection.files.push({ fileName: fileName, format: format, secret: isSecret });
                     }
                 });
 
