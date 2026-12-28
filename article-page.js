@@ -151,6 +151,13 @@
             }
         });
 
+        /* 阻止遮罩层上的触控/滚轮穿透到后方文章，同时避免切换 body overflow 引发整页重排卡顿 */
+        var backdropEl = drawer.querySelector('.toc-drawer-backdrop');
+        if (backdropEl) {
+            backdropEl.addEventListener('touchmove', function (event) { event.preventDefault(); }, { passive: false });
+            backdropEl.addEventListener('wheel', function (event) { event.preventDefault(); }, { passive: false });
+        }
+
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && tocState.drawerEl && tocState.drawerEl.classList.contains('is-open')) {
                 setTocDrawerOpen(false);

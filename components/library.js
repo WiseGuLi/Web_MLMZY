@@ -1076,10 +1076,18 @@
                                 statusEl.hidden = false;
                                 return;
                             }
-                            statusEl.textContent = '验证通过，正在开始获取…（链接 10 分钟内有效）';
+                            /* 使用同页导航触发 attachment 下载，彻底避免 iOS / macOS Safari 拦截异步弹窗；
+                               同时在状态栏提供可点击直链作为兜底。 */
+                            statusEl.textContent = '';
+                            statusEl.appendChild(document.createTextNode('验证通过，正在开始获取…（链接 10 分钟内有效）'));
+                            var directLink = document.createElement('a');
+                            directLink.className = 'secret-direct-link';
+                            directLink.href = result.data.downloadUrl;
+                            directLink.textContent = '若未自动开始，请点此手动获取';
+                            statusEl.appendChild(directLink);
                             statusEl.className = 'secret-status is-ok';
                             statusEl.hidden = false;
-                            openDownload(result.data.downloadUrl);
+                            window.location.assign(result.data.downloadUrl);
                         })
                         .catch(function () {
                             statusEl.textContent = '网络异常，请稍后再试。';

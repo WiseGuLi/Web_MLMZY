@@ -206,9 +206,11 @@ export async function onRequestGet(context) {
     }
 
     const fileName = fileKey.split('/').pop() || 'download';
+    const extMatch = fileName.match(/\.[a-zA-Z0-9]+$/);
+    const asciiFallback = 'download' + (extMatch ? extMatch[0] : '');
     const headers = new Headers();
     object.writeHttpMetadata(headers);
-    headers.set('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(fileName));
+    headers.set('Content-Disposition', 'attachment; filename="' + asciiFallback + '"; filename*=UTF-8\'\'' + encodeURIComponent(fileName));
     headers.set('Cache-Control', 'private, no-store');
     if (typeof object.size === 'number') {
         headers.set('Content-Length', String(object.size));

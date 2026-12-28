@@ -172,7 +172,28 @@ var closeNavDetailsAnimated = null;
         deferredInstallPrompt = null;
     });
 
+    function getApplePlatform() {
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+        var isIOS = /iPhone|iPod|iPad/i.test(ua)
+            || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) return 'ios';
+        var isMacSafari = /Macintosh/i.test(ua)
+            && /Safari/i.test(ua)
+            && !/Chrome|Chromium|Edg|OPR|Firefox|CriOS|FxiOS/i.test(ua);
+        if (isMacSafari) return 'mac-safari';
+        return '';
+    }
+
     function showInstallHelp() {
+        var apple = getApplePlatform();
+        if (apple === 'ios') {
+            window.alert('苹果手机 / iPad 安装方法：请用 Safari 浏览器打开本站，点击底部（或右上角）的「分享」图标，再选择「添加到主屏幕」即可像普通应用一样打开。');
+            return;
+        }
+        if (apple === 'mac-safari') {
+            window.alert('Mac Safari 安装方法：点击顶部菜单栏「文件 → 添加到程序坞…」（或地址栏右侧「分享 → 添加到程序坞」），即可在程序坞中独立打开本站。');
+            return;
+        }
         window.alert('当前浏览器没有给出安装提示。请使用 Chrome、Edge 等 Chromium 内核的浏览器，并确认本站尚未安装到桌面。你也可以点击浏览器地址栏右侧的“安装应用程序”图标，或使用浏览器菜单中的“保存和共享 → 安装页面为应用”。');
     }
 
@@ -187,12 +208,33 @@ var closeNavDetailsAnimated = null;
         var details = trigger.closest('details');
         if (details) details.open = false;
 
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-            window.alert('本站已经安装到桌面。');
+        var isStandalone = window.matchMedia('(display-mode: standalone)').matches
+            || (typeof window.navigator !== 'undefined' && window.navigator.standalone === true);
+        if (isStandalone) {
+            var modalInDom = trigger.closest('#downloadModal');
+            var statusInDom = modalInDom ? modalInDom.querySelector('#downloadStatus') : null;
+            if (statusInDom) {
+                statusInDom.hidden = false;
+                statusInDom.textContent = '本站已经安装到桌面。';
+            } else {
+                window.alert('本站已经安装到桌面。');
+            }
             return;
         }
 
         if (!deferredInstallPrompt) {
+            var apple = getApplePlatform();
+            var dm = trigger.closest('#downloadModal');
+            var statusEl = dm ? dm.querySelector('#downloadStatus') : null;
+            if (apple && statusEl) {
+                var confirmEl = dm.querySelector('#downloadApkConfirm');
+                if (confirmEl) confirmEl.hidden = true;
+                statusEl.hidden = false;
+                statusEl.textContent = apple === 'ios'
+                    ? '苹果手机 / iPad 安装方法：请用 Safari 打开本站，点击底部（或右上角）的「分享」图标，选择「添加到主屏幕」即可像应用一样使用。'
+                    : 'Mac Safari 安装方法：点击顶部菜单栏「文件 → 添加到程序坞…」（或地址栏「分享 → 添加到程序坞」），即可在程序坞中独立打开本站。';
+                return;
+            }
             showInstallHelp();
             return;
         }
@@ -1087,7 +1129,13 @@ var closeNavDetailsAnimated = null;
         if (!current) return;
 
         if (event.target.closest && event.target.closest('[data-install-app]') && current.contains(event.target)) {
-            closeModal();
+            var uaInstall = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+            var isAppleInstall = /iPhone|iPod|iPad/i.test(uaInstall)
+                || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+                || (/Macintosh/i.test(uaInstall) && /Safari/i.test(uaInstall) && !/Chrome|Chromium|Edg|OPR|Firefox|CriOS|FxiOS/i.test(uaInstall));
+            if (!isAppleInstall) {
+                closeModal();
+            }
             return;
         }
 
@@ -1111,6 +1159,17 @@ var closeNavDetailsAnimated = null;
             var status = getStatus();
             var confirmBox = getConfirmBox();
             var confirmText = getConfirmText();
+            var uaApk = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+            var isIOSDevice = /iPhone|iPod|iPad/i.test(uaApk)
+                || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIOSDevice) {
+                if (confirmBox) confirmBox.hidden = true;
+                if (status) {
+                    status.hidden = false;
+                    status.textContent = '安卓安装包（.apk）仅适用于安卓设备，苹果手机 / iPad 无法直接安装。请点击上方「安装到桌面」，按提示通过 Safari「添加到主屏幕」即可使用。';
+                }
+                return;
+            }
             if (!url) {
                 if (confirmBox) confirmBox.hidden = true;
                 if (status) {

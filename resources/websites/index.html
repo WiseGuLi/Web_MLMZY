@@ -9,14 +9,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="马列毛主义相关网站索引，标注中国大陆可访问性。" />
     <title>网站 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=149" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=150" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/resource-tabs.css?v=149" />
-    <link rel="stylesheet" href="/components/resource-list.css?v=149" />
-    <link rel="stylesheet" href="/components/loading.css?v=149" />
-    <script src="/components/site-font.js?v=149"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=149" />
+    <link rel="stylesheet" href="/components/resource-tabs.css?v=150" />
+    <link rel="stylesheet" href="/components/resource-list.css?v=150" />
+    <link rel="stylesheet" href="/components/loading.css?v=150" />
+    <script src="/components/site-font.js?v=150"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=150" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -40,18 +40,18 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=149')
+        fetch('/components/nav.html?v=150')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=149')
+        fetch('/components/footer.html?v=150')
             .then(function (res) { return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=149"></script>
-    <script src="/components/resource-tabs.js?v=149"></script>
-    <script src="/components/resource-list.js?v=149"></script>
+    <script src="/components/nav.js?v=150"></script>
+    <script src="/components/resource-tabs.js?v=150"></script>
+    <script src="/components/resource-list.js?v=150"></script>
 </body>
 </html>

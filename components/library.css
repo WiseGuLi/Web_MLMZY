@@ -1710,6 +1710,16 @@
             color: #7ee2a8;
         }
 
+        .secret-direct-link {
+            display: inline-block;
+            margin-top: 6px;
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
         .secret-help-box {
             margin-top: 18px;
             padding: 12px 14px;
