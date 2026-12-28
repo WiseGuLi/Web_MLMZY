@@ -9,12 +9,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="从“0”学习马列毛主义：准备期、奠基期、第一轮十篇、历史背景与进阶分流。" />
     <title>从“0”学习马列毛主义 | 马列毛主义学习站</title>
-    <link rel="manifest" href="/manifest.json?v=151" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=152" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <link rel="stylesheet" href="/components/learning-path.css?v=151" />
-    <script src="/components/site-font.js?v=151"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=151" />
+    <link rel="stylesheet" href="/components/learning-path.css?v=152" />
+    <script src="/components/site-font.js?v=152"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=152" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -180,7 +180,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=151')
+        fetch('/components/nav.html?v=152')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -188,7 +188,7 @@
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=151')
+        fetch('/components/footer.html?v=152')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -196,7 +196,7 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/learning-path.js?v=151"></script>
-    <script src="/components/nav.js?v=151"></script>
+    <script src="/components/learning-path.js?v=152"></script>
+    <script src="/components/nav.js?v=152"></script>
 </body>
 </html>

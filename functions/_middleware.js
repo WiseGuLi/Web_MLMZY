@@ -3,7 +3,7 @@
 // 普通静态页面、/components/* 与 /data/* 均不经过 Worker（0 Worker 消耗）；
 // 暗色防闪屏与组件版本号已直接静态内联至各页面 <head>。
 
-const SHARED_VER = '151';
+const SHARED_VER = '152';
 
 export async function onRequest(context) {
     const response = await context.next();

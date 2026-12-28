@@ -7,13 +7,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=151" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=152" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：公益开源的理论学习资料站，整理马恩列斯毛经典著作免费阅读与下载、理论文章、国际共运编年史、革命文艺与多媒体学习资源。" />
-    <script src="/components/site-font.js?v=151"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=151" />
+    <script src="/components/site-font.js?v=152"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=152" />
     <style>
         :root {
             --serif: 'MLMZY-Num', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
@@ -334,6 +334,9 @@
 
         .hero-title {
             margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 1.5vw, 18px);
             font-family: var(--serif);
             font-size: clamp(2.15rem, 5vw, 3.85rem);
             font-weight: 800;
@@ -341,6 +344,79 @@
             letter-spacing: 0.03em;
             color: var(--red);
             overflow-wrap: break-word;
+        }
+
+        .hero-title-text {
+            min-width: 0;
+        }
+
+        .hero-brand-icon {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(50px, 5vw, 72px);
+            height: clamp(50px, 5vw, 72px);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transform-origin: center 72%;
+            will-change: transform;
+            transition: transform 0.09s cubic-bezier(0.3, 0, 0.2, 1), filter 0.2s ease;
+        }
+
+        .hero-brand-icon:focus-visible {
+            outline: 2px solid var(--red);
+            outline-offset: 4px;
+            border-radius: 10px;
+        }
+
+        .hero-brand-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            filter: drop-shadow(0 3px 8px rgba(158, 20, 20, 0.16));
+        }
+
+        .hero-brand-icon.is-squished {
+            animation: none !important;
+            transform: scale3d(1.32, 0.68, 1) translateY(4px) rotate(-6deg);
+        }
+
+        .hero-brand-icon.is-hover-jelly {
+            animation: hero-icon-jelly-hover 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hero-brand-icon.is-boing {
+            animation: hero-icon-jelly-boing 0.86s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes hero-icon-jelly-hover {
+            0%   { transform: scale3d(1, 1, 1) rotate(0deg); }
+            18%  { transform: scale3d(1.26, 0.76, 1) rotate(-9deg); }
+            36%  { transform: scale3d(0.82, 1.24, 1) translateY(-5px) rotate(8deg); }
+            54%  { transform: scale3d(1.15, 0.88, 1) rotate(-5deg); }
+            72%  { transform: scale3d(0.94, 1.08, 1) rotate(3deg); }
+            86%  { transform: scale3d(1.05, 0.96, 1) rotate(-1.5deg); }
+            100% { transform: scale3d(1.06, 1.06, 1) rotate(0deg); }
+        }
+
+        @keyframes hero-icon-jelly-boing {
+            0%   { transform: scale3d(1.32, 0.68, 1) translateY(4px) rotate(-6deg); }
+            18%  { transform: scale3d(0.76, 1.32, 1) translateY(-9px) rotate(11deg); }
+            34%  { transform: scale3d(1.22, 0.80, 1) translateY(2px) rotate(-8deg); }
+            50%  { transform: scale3d(0.88, 1.16, 1) translateY(-4px) rotate(5deg); }
+            66%  { transform: scale3d(1.10, 0.92, 1) translateY(1px) rotate(-3deg); }
+            80%  { transform: scale3d(0.96, 1.05, 1) rotate(1.5deg); }
+            91%  { transform: scale3d(1.02, 0.98, 1) rotate(-0.5deg); }
+            100% { transform: scale3d(1, 1, 1) translateY(0) rotate(0deg); }
         }
 
         .hero-title-sub {
@@ -1772,6 +1848,12 @@
 
             .hero-title {
                 font-size: clamp(1.95rem, 8.8vw, 2.65rem);
+                gap: 10px;
+            }
+
+            .hero-brand-icon {
+                width: clamp(40px, 11vw, 54px);
+                height: clamp(40px, 11vw, 54px);
             }
 
             .hero-manifesto {
@@ -1953,7 +2035,7 @@
     <!-- ===== 首页公告横幅（内容读取 data/公告.csv，显示最新一条） ===== -->
     <div class="notice-banner" id="noticeBanner" role="region" aria-label="网站公告" hidden>
         <a class="notice-banner-link" id="noticeBannerLink" href="/announcement/" aria-label="查看网站公告">
-            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=151" alt="" width="17" height="17" />
+            <img class="notice-banner-icon" src="/icons/顶栏/更多/公告.svg?v=152" alt="" width="17" height="17" />
             <span class="notice-banner-tag">【公告】</span>
             <span class="notice-banner-title" id="noticeBannerTitle"></span>
             <span class="notice-banner-hint">点击查看详情</span>
@@ -1976,7 +2058,12 @@
                             <span>理论学习 · 思想武装 · 实践斗争</span>
                         </p>
                     </div>
-                    <h1 class="hero-title">马列毛主义<span class="hero-title-sub">学习站</span></h1>
+                    <h1 class="hero-title">
+                        <button class="hero-brand-icon" id="heroBrandIcon" type="button" aria-label="马列毛主义学习站">
+                            <img src="/favicon.ico?v=152" alt="" draggable="false" />
+                        </button>
+                        <span class="hero-title-text">马列毛主义<span class="hero-title-sub">学习站</span></span>
+                    </h1>
                     <p class="hero-manifesto">理论不是少数人的装饰，而是劳动者认识世界、改造世界的武器。</p>
                     <p class="hero-lead">
                         整理马克思、恩格斯、列宁、斯大林、毛泽东经典著作与六大分类文库，汇集理论文章、国际共运编年史、革命文艺与免费多媒体资料——公益开源，零基础可读。
@@ -2053,7 +2140,7 @@
                     <div class="thinker-meta"><span class="thinker-years">1818–1883</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">马克思</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=151#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=152#svgView(viewBox(-0.88,-0.86,38.65,52.39))" alt="马克思头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">科学社会主义奠基</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2062,7 +2149,7 @@
                     <div class="thinker-meta"><span class="thinker-years">1820–1895</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">恩格斯</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=151#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=152#svgView(viewBox(50.56,-0.86,36.56,54.78))" alt="恩格斯头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">辩证唯物主义阐发</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2071,7 +2158,7 @@
                     <div class="thinker-meta"><span class="thinker-years">1870–1924</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">列宁</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=151#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=152#svgView(viewBox(96.30,-0.91,36.98,54.38))" alt="列宁头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">帝国主义时代革命论</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2080,7 +2167,7 @@
                     <div class="thinker-meta"><span class="thinker-years">1878–1953</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">斯大林</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=151#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=152#svgView(viewBox(145.35,-0.89,33.98,49.09))" alt="斯大林头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">社会主义建设与辩证法</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2089,7 +2176,7 @@
                     <div class="thinker-meta"><span class="thinker-years">1893–1976</span></div>
                     <div class="thinker-main">
                         <span class="thinker-name">毛泽东</span>
-                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=151#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
+                        <img class="thinker-avatar" src="/pictures/used/5.svg?v=152#svgView(viewBox(193.08,-0.86,33.85,48.43))" alt="毛泽东头像" width="36" height="46" loading="lazy" decoding="async" />
                     </div>
                     <p class="thinker-desc">矛盾论实践论与继续革命</p>
                     <span class="thinker-arrow-mobile" aria-hidden="true">→</span>
@@ -2975,12 +3062,12 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=151')
+        fetch('/components/nav.html?v=152')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=151')
+        fetch('/components/footer.html?v=152')
             .then(function (res) { if (!res.ok) throw new Error('页脚加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -3007,6 +3094,37 @@
                 });
                 heroSection.addEventListener('pointercancel', function () {
                     heroSection.classList.remove('is-glow-active');
+                });
+            }
+
+            /* 首页大标题左侧图标：Q 弹果冻按压回弹与悬停微弹动效（鼠标 / 触屏通用） */
+            var brandIcon = document.getElementById('heroBrandIcon');
+            if (brandIcon) {
+                var triggerBrandAnim = function (cls) {
+                    brandIcon.classList.remove('is-squished', 'is-hover-jelly', 'is-boing');
+                    void brandIcon.offsetWidth;
+                    brandIcon.classList.add(cls);
+                };
+                brandIcon.addEventListener('pointerenter', function (event) {
+                    if (event.pointerType === 'touch') return;
+                    if (brandIcon.classList.contains('is-squished')) return;
+                    triggerBrandAnim('is-hover-jelly');
+                });
+                brandIcon.addEventListener('pointerleave', function () {
+                    if (brandIcon.classList.contains('is-squished')) {
+                        triggerBrandAnim('is-boing');
+                    } else {
+                        brandIcon.classList.remove('is-hover-jelly');
+                    }
+                });
+                brandIcon.addEventListener('pointerdown', function () {
+                    brandIcon.classList.remove('is-hover-jelly', 'is-boing');
+                    brandIcon.classList.add('is-squished');
+                });
+                brandIcon.addEventListener('pointerup', function () { triggerBrandAnim('is-boing'); });
+                brandIcon.addEventListener('pointercancel', function () { triggerBrandAnim('is-boing'); });
+                brandIcon.addEventListener('animationend', function (event) {
+                    if (event.animationName === 'hero-icon-jelly-boing') brandIcon.classList.remove('is-boing');
                 });
             }
 
@@ -3045,6 +3163,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=151"></script>
+    <script src="/components/nav.js?v=152"></script>
 </body>
 </html>
