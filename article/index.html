@@ -7,7 +7,7 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=142" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=143" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>文章 | 马列毛主义学习站</title>
@@ -626,8 +626,10 @@
         }
 
         .article-body {
+            --article-fs: 17px;
+            --article-lh: 1.8;
             max-width: 100%;
-            margin-top: 26px;
+            margin-top: 22px;
             padding-top: 22px;
             border-top: 1px solid var(--line);
         }
@@ -635,8 +637,95 @@
         .article-body p {
             color: var(--ink-soft);
             font-family: var(--serif);
-            font-size: 17px;
-            line-height: 1.8;
+            font-size: var(--article-fs, 17px);
+            line-height: var(--article-lh, 1.8);
+        }
+
+        /* ----- 阅读排版调节栏（字号与行距） ----- */
+        .article-reader-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+            margin-top: 16px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--card);
+            font-family: var(--sans);
+            font-size: 14px;
+        }
+
+        .reader-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reader-label {
+            color: var(--muted);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .reader-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 30px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            background: var(--paper);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .reader-btn:hover:not(:disabled),
+        .reader-btn:focus-visible:not(:disabled) {
+            border-color: var(--red);
+            color: var(--red);
+            outline: none;
+        }
+
+        .reader-btn[aria-pressed="true"] {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .reader-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .reader-value {
+            min-width: 44px;
+            color: var(--ink);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+        }
+
+        .reader-reset {
+            margin-left: auto;
+        }
+
+        @media (max-width: 640px) {
+            .article-reader-bar {
+                padding: 10px 12px;
+                gap: 8px 12px;
+            }
+
+            .reader-reset {
+                margin-left: 0;
+            }
         }
 
         .article-body p + p {
@@ -707,8 +796,8 @@
             padding-left: 1.55em;
             color: var(--ink-soft);
             font-family: var(--serif);
-            font-size: 17px;
-            line-height: 1.8;
+            font-size: var(--article-fs, 17px);
+            line-height: var(--article-lh, 1.8);
         }
 
         .article-body li + li {
@@ -1082,10 +1171,10 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=142" />
-    <link rel="stylesheet" href="/components/katex/katex.min.css?v=142" />
-    <script src="/components/site-font.js?v=142"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=142" />
+    <link rel="stylesheet" href="/components/loading.css?v=143" />
+    <link rel="stylesheet" href="/components/katex/katex.min.css?v=143" />
+    <script src="/components/site-font.js?v=143"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=143" />
 </head>
 <body>
 
@@ -1144,15 +1233,15 @@
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
 
-    <script src="/components/markdown-it/markdown-it.min.js?v=142"></script>
-    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=142"></script>
-    <script src="/components/markdown-it/texmath.js?v=142"></script>
-    <script src="/components/katex/katex.min.js?v=142"></script>
+    <script src="/components/markdown-it/markdown-it.min.js?v=143"></script>
+    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=143"></script>
+    <script src="/components/markdown-it/texmath.js?v=143"></script>
+    <script src="/components/katex/katex.min.js?v=143"></script>
     <script src="/article-page.js?v=2612241625"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=142')
+        fetch('/components/nav.html?v=143')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1164,7 +1253,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=142')
+        fetch('/components/footer.html?v=143')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1177,6 +1266,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=142"></script>
+    <script src="/components/nav.js?v=143"></script>
 </body>
 </html>

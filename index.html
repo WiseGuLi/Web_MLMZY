@@ -7,13 +7,13 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=142" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=143" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：公益开源的理论学习资料站，整理马恩列斯毛经典著作免费阅读与下载、理论文章、国际共运编年史、革命文艺与多媒体学习资源。" />
-    <script src="/components/site-font.js?v=142"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=142" />
+    <script src="/components/site-font.js?v=143"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=143" />
     <style>
         :root {
             --serif: 'MLMZY-Num', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
@@ -2975,12 +2975,12 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=142')
+        fetch('/components/nav.html?v=143')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=142')
+        fetch('/components/footer.html?v=143')
             .then(function (res) { if (!res.ok) throw new Error('页脚加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -3045,6 +3045,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=142"></script>
+    <script src="/components/nav.js?v=143"></script>
 </body>
 </html>
