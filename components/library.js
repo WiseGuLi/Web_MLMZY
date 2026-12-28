@@ -3,6 +3,7 @@
             'use strict';
 
             var R2_BASE = 'https://files.mlmzy.org/';
+            var PDF_READER_BASE = 'https://files.mlmzy.org/PDFreader/index.html';
             /* ===== 保密书籍双密码密钥下载总开关 =====
                当前保持 false（暂未启用）：点击保密书籍仅弹“正在审核中”提示，不改动网站现有效果。
                后续在 Cloudflare 绑定 PRIVATE_R2、设置 PRIVATE_BOOK_KEY 并将 private-download.js 开关打开后，
@@ -143,12 +144,6 @@
                 detailToggle.type = 'button';
                 detailToggle.className = 'library-subtool-btn library-detail-toggle';
                 detailToggle.setAttribute('aria-pressed', 'false');
-                detailToggle.textContent = '隐藏详细信息';
-                detailToggle.addEventListener('click', function () {
-                    var hidden = document.body.classList.toggle('library-hide-details');
-                    detailToggle.setAttribute('aria-pressed', String(hidden));
-                    detailToggle.textContent = hidden ? '显示详细信息' : '隐藏详细信息';
-                });
 
                 subtools.appendChild(allLibLink);
                 subtools.appendChild(detailToggle);
@@ -162,6 +157,70 @@
             var bottomSpaceBase = bottomSpace ? Math.round(bottomSpace.getBoundingClientRect().height) : 180;
             var activeBookItem = null;
             var hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
+            /* 详细信息模式：宽屏 3 态（auto / show / hide）、窄屏 2 态（show / hide），分别持久化至 localStorage；对多列模式不起效果 */
+            var DETAIL_WIDE_KEY = 'mlmzy-library-detail-wide';
+            var DETAIL_NARROW_KEY = 'mlmzy-library-detail-narrow';
+
+            function isWideDetailMode() {
+                return !narrowMedia.matches && hoverMedia.matches;
+            }
+
+            function readDetailPref(isWide) {
+                try {
+                    if (isWide) {
+                        var w = window.localStorage.getItem(DETAIL_WIDE_KEY);
+                        return (w === 'auto' || w === 'show' || w === 'hide') ? w : 'auto';
+                    }
+                    var n = window.localStorage.getItem(DETAIL_NARROW_KEY);
+                    return (n === 'show' || n === 'hide') ? n : 'show';
+                } catch (e) {
+                    return isWide ? 'auto' : 'show';
+                }
+            }
+
+            function saveDetailPref(isWide, val) {
+                try {
+                    window.localStorage.setItem(isWide ? DETAIL_WIDE_KEY : DETAIL_NARROW_KEY, val);
+                } catch (e) {}
+            }
+
+            var detailMode = readDetailPref(isWideDetailMode());
+
+            function syncDetailToggleUI() {
+                var btn = document.querySelector('.library-detail-toggle');
+                var isWide = isWideDetailMode();
+                detailMode = readDetailPref(isWide);
+                document.body.classList.toggle('library-detail-hide', detailMode === 'hide');
+                document.body.classList.toggle('library-detail-show', detailMode === 'show');
+                if (detailMode !== 'auto') resetBottomSpace();
+                if (!btn) return;
+                if (isWide) {
+                    var labels = { auto: '详细信息：自动', show: '详细信息：显示', hide: '详细信息：隐藏' };
+                    btn.textContent = labels[detailMode] || '详细信息：自动';
+                    btn.setAttribute('aria-pressed', String(detailMode !== 'auto'));
+                } else {
+                    var isHidden = detailMode === 'hide';
+                    btn.textContent = isHidden ? '显示详细信息' : '隐藏详细信息';
+                    btn.setAttribute('aria-pressed', String(isHidden));
+                }
+            }
+
+            var detailToggleBtn = document.querySelector('.library-detail-toggle');
+            if (detailToggleBtn) {
+                detailToggleBtn.addEventListener('click', function () {
+                    var isWide = isWideDetailMode();
+                    var next;
+                    if (isWide) {
+                        next = detailMode === 'auto' ? 'show' : (detailMode === 'show' ? 'hide' : 'auto');
+                    } else {
+                        next = detailMode === 'hide' ? 'show' : 'hide';
+                    }
+                    saveDetailPref(isWide, next);
+                    syncDetailToggleUI();
+                    window.requestAnimationFrame(rememberBookHeights);
+                });
+                syncDetailToggleUI();
+            }
             var progressSection = document.getElementById('libraryProgress');
             var progressTrack = document.getElementById('downloadTrack');
             var progressFill = document.getElementById('downloadFill');
@@ -880,7 +939,7 @@
                         '</form>' +
                         '<div class="secret-help-box">' +
                             '<strong>如何获取密钥？</strong>' +
-                            '<p>为保障站点长期稳定运行，个别文献采用口令验证方式提供。请加入交流 QQ 群：1033427048，查看群公告或联系管理员获取（前置 3 位口令与密钥均在群内同步，本站承诺<strong style="display:inline;margin:0;color:var(--red);">不收取任何费用</strong>）。</p>' +
+                            '<p>为保障站点长期稳定运行，个别文献采用口令验证方式提供。请加入交流 QQ 群：<button class="secret-qq-copy" type="button" data-copy-qq="1033427048" title="点击复制 QQ 群号">1033427048</button>，查看群公告或联系管理员获取（前置 3 位口令与密钥均在群内同步，本站承诺<strong style="display:inline;margin:0;color:var(--red);">不收取任何费用</strong>）。</p>' +
                         '</div>' +
                     '</section>';
 
@@ -896,6 +955,33 @@
                 secretModalState.statusEl = wrap.querySelector('#secretModalStatus');
 
                 wrap.addEventListener('click', function (event) {
+                    var qqBtn = event.target && event.target.closest ? event.target.closest('[data-copy-qq]') : null;
+                    if (qqBtn) {
+                        var qq = qqBtn.getAttribute('data-copy-qq') || '1033427048';
+                        var done = function () {
+                            var orig = qqBtn.getAttribute('data-copy-qq') || qq;
+                            qqBtn.textContent = '已复制 ✓';
+                            window.setTimeout(function () { qqBtn.textContent = orig; }, 1600);
+                        };
+                        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                            navigator.clipboard.writeText(qq).then(done, function () { window.prompt('请复制 QQ 群号：', qq); });
+                        } else {
+                            try {
+                                var ta = document.createElement('textarea');
+                                ta.value = qq;
+                                ta.style.position = 'fixed';
+                                ta.style.opacity = '0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                document.execCommand('copy');
+                                ta.remove();
+                                done();
+                            } catch (e) {
+                                window.prompt('请复制 QQ 群号：', qq);
+                            }
+                        }
+                        return;
+                    }
                     if (event.target && event.target.closest && event.target.closest('[data-secret-close]')) {
                         closeSecretModal();
                     }
@@ -1056,17 +1142,32 @@
                 link.remove();
             }
 
+            function buildPdfReaderUrl(r2Path, title) {
+                var themePref = document.documentElement.getAttribute('data-theme-pref') || '';
+                if (themePref !== 'dark' && themePref !== 'light' && themePref !== 'system') {
+                    themePref = 'system';
+                    try {
+                        var saved = window.localStorage.getItem('mlmzy-appearance-theme');
+                        if (saved === 'dark' || saved === 'light' || saved === 'system') themePref = saved;
+                    } catch (e) {}
+                }
+                return PDF_READER_BASE +
+                    '?file=' + encodeURIComponent(r2Path) +
+                    '&title=' + encodeURIComponent(title || '') +
+                    '&theme=' + encodeURIComponent(themePref);
+            }
+
             function createDownloadDropdown(book, files) {
-                /* 多格式书籍使用 details 实现无依赖的下载菜单。 */
+                /* 公开书籍统一使用“获取”下拉菜单：.pdf 提供「在线阅读 .pdf」与「下载 .pdf」，其余格式提供「获取 .xxx」 */
                 var details = document.createElement('details');
                 details.className = 'book-download';
 
                 var summary = document.createElement('summary');
                 summary.className = 'book-btn book-btn-primary';
-                summary.setAttribute('aria-label', '选择' + book.title + '的下载格式');
+                summary.setAttribute('aria-label', '获取' + book.title);
 
                 var summaryText = document.createElement('span');
-                summaryText.textContent = '下载';
+                summaryText.textContent = '获取';
                 summary.appendChild(summaryText);
                 summary.insertAdjacentHTML('beforeend',
                     '<svg class="book-download-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>'
@@ -1075,21 +1176,43 @@
                 var menu = document.createElement('div');
                 menu.className = 'book-download-menu';
 
-                files.forEach(function (file) {
+                function addOption(labelText, ariaText, targetUrlOrFn) {
                     var option = document.createElement('button');
                     option.type = 'button';
-                    option.setAttribute('aria-label', '下载' + book.title + '的 ' + file.format + ' 版本');
+                    option.setAttribute('aria-label', ariaText);
 
                     var ext = document.createElement('span');
                     ext.className = 'download-ext';
-                    ext.textContent = file.format + '版本';
+                    ext.textContent = labelText;
                     option.appendChild(ext);
 
                     option.addEventListener('click', function () {
                         details.removeAttribute('open');
-                        openDownload(file.url);
+                        var url = typeof targetUrlOrFn === 'function' ? targetUrlOrFn() : targetUrlOrFn;
+                        openDownload(url);
                     });
                     menu.appendChild(option);
+                }
+
+                files.forEach(function (file) {
+                    if (file.format === '.pdf') {
+                        addOption(
+                            '在线阅读 .pdf',
+                            '在线阅读' + book.title + '的 .pdf 版本',
+                            function () { return buildPdfReaderUrl(file.r2Path, book.title); }
+                        );
+                        addOption(
+                            '下载 .pdf',
+                            '下载' + book.title + '的 .pdf 版本',
+                            file.url
+                        );
+                    } else {
+                        addOption(
+                            '获取 ' + file.format,
+                            '获取' + book.title + '的 ' + file.format + ' 版本',
+                            file.url
+                        );
+                    }
                 });
 
                 details.appendChild(summary);
@@ -1248,15 +1371,15 @@
                         handleSecretDownloadClick(book.title, files);
                     });
                     actions.appendChild(blockedBtn);
-                } else if (files.length === 1) {
-                    var view = document.createElement('a');
-                    view.className = 'book-btn book-btn-primary';
-                    view.href = files[0].url;
-                    view.target = '_blank';
-                    view.rel = 'noopener noreferrer';
-                    view.textContent = '下载';
-                    view.setAttribute('aria-label', '下载' + book.title);
-                    actions.appendChild(view);
+                } else if (files.length === 1 && files[0].format !== '.pdf') {
+                    var directLink = document.createElement('a');
+                    directLink.className = 'book-btn book-btn-primary';
+                    directLink.href = files[0].url;
+                    directLink.target = '_blank';
+                    directLink.rel = 'noopener noreferrer';
+                    directLink.textContent = '获取';
+                    directLink.setAttribute('aria-label', '获取' + book.title);
+                    actions.appendChild(directLink);
                 } else {
                     actions.appendChild(createDownloadDropdown(book, files));
                 }
@@ -1265,7 +1388,7 @@
                 li.appendChild(actions);
 
                 li.addEventListener('mouseenter', function () {
-                    if (!hoverMedia.matches || bookList.classList.contains('view-double')) return;
+                    if (!hoverMedia.matches || bookList.classList.contains('view-double') || detailMode !== 'auto') return;
                     activeBookItem = li;
                     li.classList.add('is-expanded');
                     updateBottomSpace();
@@ -1350,14 +1473,23 @@
                                 r2Path: buildCollectionR2Path(collection.name, file.fileName, file.format)
                             }]);
                         });
-                    } else {
+                    } else if (file.format !== '.pdf') {
                         download = document.createElement('a');
                         download.className = 'book-btn book-btn-primary';
                         download.href = buildCollectionFileUrl(collection.name, file.fileName, file.format);
                         download.target = '_blank';
                         download.rel = 'noopener noreferrer';
-                        download.textContent = '下载';
-                        download.setAttribute('aria-label', '下载' + collection.name + '的' + file.fileName + file.format);
+                        download.textContent = '获取';
+                        download.setAttribute('aria-label', '获取' + collection.name + '的' + file.fileName + file.format);
+                    } else {
+                        download = createDownloadDropdown(
+                            { title: file.fileName },
+                            [{
+                                format: file.format,
+                                url: buildCollectionFileUrl(collection.name, file.fileName, file.format),
+                                r2Path: buildCollectionR2Path(collection.name, file.fileName, file.format)
+                            }]
+                        );
                     }
 
                     row.appendChild(name);
@@ -1449,6 +1581,8 @@
                 bookList.innerHTML = '';
                 bookList.classList.toggle('is-collection-list', category === '全集');
                 viewSwitch.hidden = category === '全集';
+                var dtBtn = document.querySelector('.library-detail-toggle');
+                if (dtBtn) dtBtn.hidden = (category === '全集');
                 searchInput.placeholder = category === '全集'
                     ? '搜索全集名'
                     : '搜索书名、简介或引用 (可用空格分割关键词)';
@@ -1912,14 +2046,7 @@
             window.addEventListener('wheel', closeDownloadMenus, { passive: true });
 
             function syncDetailVisibilityOnModeChange() {
-                if (!narrowMedia.matches && hoverMedia.matches && document.body.classList.contains('library-hide-details')) {
-                    document.body.classList.remove('library-hide-details');
-                    var toggleBtn = document.querySelector('.library-detail-toggle');
-                    if (toggleBtn) {
-                        toggleBtn.setAttribute('aria-pressed', 'false');
-                        toggleBtn.textContent = '隐藏详细信息';
-                    }
-                }
+                syncDetailToggleUI();
             }
 
             if (hoverMedia.addEventListener) {

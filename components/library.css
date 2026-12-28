@@ -954,8 +954,9 @@
         }
 
         .book-download[open] > summary {
-            background: var(--red-dark);
-            border-color: var(--red-dark);
+            background: var(--red-fill-hover);
+            border-color: var(--red-fill-hover);
+            color: var(--on-red);
         }
 
         .book-download-caret {
@@ -1244,6 +1245,10 @@
         }
 
         .library-detail-toggle {
+            display: inline-flex;
+        }
+
+        .library-detail-toggle[hidden] {
             display: none;
         }
 
@@ -1253,11 +1258,15 @@
             color: var(--red);
         }
 
-        body.library-hide-details .book-desc,
-        body.library-hide-details .book-list.view-double .book-desc,
-        body.library-hide-details .book-quote,
-        body.library-hide-details .book-list.view-double .book-quote {
+        /* 仅对单列模式生效，对多列模式 (.view-double) 不起效果 */
+        body.library-detail-hide .book-list:not(.view-double) .book-desc,
+        body.library-detail-hide .book-list:not(.view-double) .book-quote {
             display: none !important;
+        }
+
+        body.library-detail-show .book-list:not(.view-double) .book-desc,
+        body.library-detail-show .book-list:not(.view-double) .book-quote {
+            display: block !important;
         }
 
         @media (hover: none) {
@@ -1717,4 +1726,31 @@
             margin-bottom: 4px;
             color: var(--ink);
             font-size: 14px;
+        }
+
+        .secret-qq-copy {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 1px 8px;
+            margin: 0 2px;
+            border: 1px solid var(--red);
+            border-radius: 4px;
+            background: var(--card);
+            color: var(--red);
+            font-family: var(--sans);
+            font-variant-numeric: tabular-nums;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .secret-qq-copy:hover,
+        .secret-qq-copy:focus-visible {
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
+            outline: none;
         }

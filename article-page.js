@@ -86,12 +86,19 @@
         scrollRaf: 0
     };
 
+    function setTocDrawerOpen(open) {
+        if (!tocState.drawerEl) return;
+        tocState.drawerEl.classList.toggle('is-open', open);
+        tocState.drawerEl.setAttribute('aria-hidden', String(!open));
+        document.documentElement.classList.toggle('toc-drawer-open', open);
+    }
+
     function clearArticleToc() {
         tocState.headings = [];
         tocState.activeId = '';
         if (tocState.railEl) tocState.railEl.hidden = true;
         if (tocState.fabEl) tocState.fabEl.hidden = true;
-        if (tocState.drawerEl) tocState.drawerEl.hidden = true;
+        setTocDrawerOpen(false);
     }
 
     function ensureTocDom() {
@@ -101,9 +108,7 @@
         rail.className = 'article-toc-rail';
         rail.setAttribute('aria-label', '文章目录');
         rail.hidden = true;
-        rail.innerHTML =
-            '<div class="toc-rail-bars" aria-hidden="true"></div>' +
-            '<div class="toc-rail-card"><ul class="toc-card-list"></ul></div>';
+        rail.innerHTML = '<ul class="toc-card-list"></ul>';
         document.body.appendChild(rail);
         tocState.railEl = rail;
 
@@ -123,7 +128,7 @@
 
         var drawer = document.createElement('div');
         drawer.className = 'article-toc-drawer';
-        drawer.hidden = true;
+        drawer.setAttribute('aria-hidden', 'true');
         drawer.innerHTML =
             '<div class="toc-drawer-backdrop" data-toc-close></div>' +
             '<div class="toc-drawer-panel" role="dialog" aria-modal="true" aria-label="文章目录">' +
@@ -137,18 +142,18 @@
         tocState.drawerEl = drawer;
 
         fab.addEventListener('click', function () {
-            drawer.hidden = false;
+            setTocDrawerOpen(true);
         });
 
         drawer.addEventListener('click', function (event) {
             if (event.target && event.target.closest && event.target.closest('[data-toc-close]')) {
-                drawer.hidden = true;
+                setTocDrawerOpen(false);
             }
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && tocState.drawerEl && !tocState.drawerEl.hidden) {
-                tocState.drawerEl.hidden = true;
+            if (event.key === 'Escape' && tocState.drawerEl && tocState.drawerEl.classList.contains('is-open')) {
+                setTocDrawerOpen(false);
             }
         });
 
@@ -158,7 +163,7 @@
             var targetId = btn.getAttribute('data-toc-target');
             var el = targetId ? document.getElementById(targetId) : null;
             if (!el) return;
-            if (tocState.drawerEl) tocState.drawerEl.hidden = true;
+            setTocDrawerOpen(false);
             setActiveTocId(targetId);
             el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -178,10 +183,6 @@
     function setActiveTocId(id) {
         if (!id || tocState.activeId === id) return;
         tocState.activeId = id;
-        var bars = tocState.railEl ? tocState.railEl.querySelectorAll('.toc-bar-item') : [];
-        for (var i = 0; i < bars.length; i++) {
-            bars[i].classList.toggle('is-active', bars[i].getAttribute('data-toc-bar') === id);
-        }
         var links = document.querySelectorAll('.toc-card-link[data-toc-target]');
         for (var j = 0; j < links.length; j++) {
             links[j].classList.toggle('is-active', links[j].getAttribute('data-toc-target') === id);
@@ -222,20 +223,14 @@
         if (list.length < 2) return;
 
         tocState.headings = list;
-        var barsHtml = list.map(function (item) {
-            var cls = item.level <= minLevel ? 'is-h2' : 'is-h3';
-            return '<span class="toc-bar-item ' + cls + '" data-toc-bar="' + item.id + '"></span>';
-        }).join('');
-
         var linksHtml = list.map(function (item) {
-            var subCls = item.level > minLevel ? ' is-sub' : '';
-            return '<li><button type="button" class="toc-card-link' + subCls + '" data-toc-target="' + item.id + '" title="' + escapeHtml(item.text) + '">' +
+            var levelCls = item.level <= minLevel ? ' is-top' : ' is-sub';
+            return '<li><button type="button" class="toc-card-link' + levelCls + '" data-toc-target="' + item.id + '" title="' + escapeHtml(item.text) + '">' +
                 '<span class="toc-card-text">' + escapeHtml(item.text) + '</span>' +
                 '<span class="toc-card-dash" aria-hidden="true"></span>' +
             '</button></li>';
         }).join('');
 
-        tocState.railEl.querySelector('.toc-rail-bars').innerHTML = barsHtml;
         tocState.railEl.querySelector('.toc-card-list').innerHTML = linksHtml;
         tocState.drawerEl.querySelector('.toc-card-list').innerHTML = linksHtml;
         tocState.railEl.hidden = false;
