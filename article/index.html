@@ -7,7 +7,7 @@
     <meta name="application-name" content="马列毛主义学习站" />
     <meta name="apple-mobile-web-app-title" content="马列毛主义学习站" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="/manifest.json?v=143" crossorigin="use-credentials" />
+    <link rel="manifest" href="/manifest.json?v=145" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>文章 | 马列毛主义学习站</title>
@@ -766,6 +766,246 @@
             font-family: var(--serif);
             font-weight: 700;
             line-height: 1.55;
+            scroll-margin-top: 86px;
+        }
+
+        /* ----- 文章自动目录（宽屏仿 DeepSeek 右侧悬浮线，窄屏悬浮目录抽屉） ----- */
+        .article-toc-rail {
+            position: fixed;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 420;
+            display: flex;
+            align-items: center;
+        }
+
+        .article-toc-rail[hidden] {
+            display: none;
+        }
+
+        .toc-rail-bars {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 11px;
+            padding: 12px 6px 12px 16px;
+            cursor: pointer;
+        }
+
+        .toc-bar-item {
+            display: block;
+            width: 14px;
+            height: 3px;
+            border-radius: 999px;
+            background: var(--line);
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        .toc-bar-item.is-h2,
+        .toc-bar-item.is-h1 {
+            width: 20px;
+        }
+
+        .toc-bar-item.is-active {
+            width: 24px;
+            background: var(--red);
+        }
+
+        .toc-rail-card {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            width: min(300px, calc(100vw - 48px));
+            max-height: min(68vh, 520px);
+            overflow-y: auto;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-50%) translateX(8px) scale(0.98);
+            transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s;
+        }
+
+        .article-toc-rail:hover .toc-rail-card,
+        .article-toc-rail:focus-within .toc-rail-card {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(-50%) translateX(0) scale(1);
+        }
+
+        .toc-card-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toc-card-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 7px 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.45;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .toc-card-link.is-sub {
+            padding-left: 20px;
+        }
+
+        .toc-card-link:hover,
+        .toc-card-link:focus-visible {
+            background: var(--surface-hover);
+            color: var(--ink);
+            outline: none;
+        }
+
+        .toc-card-link.is-active {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        .toc-card-text {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .toc-card-dash {
+            flex-shrink: 0;
+            width: 12px;
+            height: 3px;
+            border-radius: 999px;
+            background: var(--line);
+            transition: width 0.15s ease, background-color 0.15s ease;
+        }
+
+        .toc-card-link.is-active .toc-card-dash {
+            width: 18px;
+            background: var(--red);
+        }
+
+        /* 窄屏悬浮目录按钮与底部抽屉 */
+        .article-toc-fab {
+            display: none;
+            position: fixed;
+            right: 18px;
+            bottom: 84px;
+            z-index: 430;
+            align-items: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+            cursor: pointer;
+        }
+
+        .article-toc-fab[hidden] {
+            display: none !important;
+        }
+
+        .article-toc-drawer {
+            position: fixed;
+            inset: 0;
+            z-index: 1250;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .article-toc-drawer[hidden] {
+            display: none;
+        }
+
+        .toc-drawer-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 16, 14, 0.48);
+        }
+
+        .toc-drawer-panel {
+            position: relative;
+            z-index: 1;
+            width: min(520px, 100%);
+            max-height: 70dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+            border-radius: 16px 16px 0 0;
+            background: var(--card);
+            border-top: 2px solid var(--red);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .toc-drawer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .toc-drawer-title {
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .toc-drawer-close {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .toc-drawer-body {
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1080px) {
+            .article-toc-rail {
+                display: none !important;
+            }
+
+            .article-toc-fab {
+                display: inline-flex;
+            }
+        }
+
+        html[data-nav-position="bottom"] .article-toc-fab {
+            bottom: 132px;
         }
 
         .article-body h1 {
@@ -1171,10 +1411,10 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/components/loading.css?v=143" />
-    <link rel="stylesheet" href="/components/katex/katex.min.css?v=143" />
-    <script src="/components/site-font.js?v=143"></script>
-    <link rel="stylesheet" href="/components/site-font.css?v=143" />
+    <link rel="stylesheet" href="/components/loading.css?v=145" />
+    <link rel="stylesheet" href="/components/katex/katex.min.css?v=145" />
+    <script src="/components/site-font.js?v=145"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=145" />
 </head>
 <body>
 
@@ -1233,15 +1473,15 @@
     <!-- 页脚占位 -->
     <div id="footer-placeholder"></div>
 
-    <script src="/components/markdown-it/markdown-it.min.js?v=143"></script>
-    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=143"></script>
-    <script src="/components/markdown-it/texmath.js?v=143"></script>
-    <script src="/components/katex/katex.min.js?v=143"></script>
-    <script src="/article-page.js?v=2612241625"></script>
+    <script src="/components/markdown-it/markdown-it.min.js?v=145"></script>
+    <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=145"></script>
+    <script src="/components/markdown-it/texmath.js?v=145"></script>
+    <script src="/components/katex/katex.min.js?v=145"></script>
+    <script src="/article-page.js?v=145"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=143')
+        fetch('/components/nav.html?v=145')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1253,7 +1493,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=143')
+        fetch('/components/footer.html?v=145')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1266,6 +1506,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=143"></script>
+    <script src="/components/nav.js?v=145"></script>
 </body>
 </html>

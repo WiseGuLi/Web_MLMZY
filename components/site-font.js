@@ -104,7 +104,7 @@
         if (document.getElementById('mlmzy-i18n-script')) return;
         var script = document.createElement('script');
         script.id = 'mlmzy-i18n-script';
-        script.src = '/components/i18n.js?v=143';
+        script.src = '/components/i18n.js?v=145';
         script.defer = true;
         (document.head || document.documentElement).appendChild(script);
     }
@@ -177,12 +177,6 @@
         }
     }
 
-    function writeThemeCookie(resolved) {
-        try {
-            document.cookie = 'mlmzy_theme=' + resolved + '; path=/; max-age=31536000; SameSite=Lax';
-        } catch (error) {}
-    }
-
     function applyTheme(value) {
         var pref = normalizeThemePref(value);
         var resolved = resolveTheme(pref);
@@ -196,7 +190,6 @@
             root.style.backgroundColor = '';
             root.style.colorScheme = 'light';
         }
-        writeThemeCookie(resolved);
         syncThemeColor(resolved);
         return pref;
     }

@@ -368,9 +368,6 @@ var closeNavDetailsAnimated = null;
                 : theme;
             document.documentElement.setAttribute('data-theme-pref', theme);
             document.documentElement.setAttribute('data-theme', resolved);
-            try {
-                document.cookie = 'mlmzy_theme=' + resolved + '; path=/; max-age=31536000; SameSite=Lax';
-            } catch (error) {}
         }
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);

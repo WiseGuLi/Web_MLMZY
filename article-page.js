@@ -76,6 +76,174 @@
         '</div>';
     }
 
+    /* ===== 文章自动目录（宽屏仿 DeepSeek 右侧悬浮线 + 窄屏悬浮抽屉） ===== */
+    var tocState = {
+        railEl: null,
+        fabEl: null,
+        drawerEl: null,
+        headings: [],
+        activeId: '',
+        scrollRaf: 0
+    };
+
+    function clearArticleToc() {
+        tocState.headings = [];
+        tocState.activeId = '';
+        if (tocState.railEl) tocState.railEl.hidden = true;
+        if (tocState.fabEl) tocState.fabEl.hidden = true;
+        if (tocState.drawerEl) tocState.drawerEl.hidden = true;
+    }
+
+    function ensureTocDom() {
+        if (tocState.railEl) return;
+
+        var rail = document.createElement('nav');
+        rail.className = 'article-toc-rail';
+        rail.setAttribute('aria-label', '文章目录');
+        rail.hidden = true;
+        rail.innerHTML =
+            '<div class="toc-rail-bars" aria-hidden="true"></div>' +
+            '<div class="toc-rail-card"><ul class="toc-card-list"></ul></div>';
+        document.body.appendChild(rail);
+        tocState.railEl = rail;
+
+        var fab = document.createElement('button');
+        fab.type = 'button';
+        fab.className = 'article-toc-fab';
+        fab.setAttribute('aria-label', '打开文章目录');
+        fab.hidden = true;
+        fab.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+                '<line x1="4" y1="6" x2="20" y2="6"></line>' +
+                '<line x1="4" y1="12" x2="16" y2="12"></line>' +
+                '<line x1="4" y1="18" x2="12" y2="18"></line>' +
+            '</svg><span>目录</span>';
+        document.body.appendChild(fab);
+        tocState.fabEl = fab;
+
+        var drawer = document.createElement('div');
+        drawer.className = 'article-toc-drawer';
+        drawer.hidden = true;
+        drawer.innerHTML =
+            '<div class="toc-drawer-backdrop" data-toc-close></div>' +
+            '<div class="toc-drawer-panel" role="dialog" aria-modal="true" aria-label="文章目录">' +
+                '<div class="toc-drawer-head">' +
+                    '<span class="toc-drawer-title">文章目录</span>' +
+                    '<button class="toc-drawer-close" type="button" aria-label="关闭目录" data-toc-close>×</button>' +
+                '</div>' +
+                '<div class="toc-drawer-body"><ul class="toc-card-list"></ul></div>' +
+            '</div>';
+        document.body.appendChild(drawer);
+        tocState.drawerEl = drawer;
+
+        fab.addEventListener('click', function () {
+            drawer.hidden = false;
+        });
+
+        drawer.addEventListener('click', function (event) {
+            if (event.target && event.target.closest && event.target.closest('[data-toc-close]')) {
+                drawer.hidden = true;
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && tocState.drawerEl && !tocState.drawerEl.hidden) {
+                tocState.drawerEl.hidden = true;
+            }
+        });
+
+        function handleTocJump(event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-toc-target]') : null;
+            if (!btn) return;
+            var targetId = btn.getAttribute('data-toc-target');
+            var el = targetId ? document.getElementById(targetId) : null;
+            if (!el) return;
+            if (tocState.drawerEl) tocState.drawerEl.hidden = true;
+            setActiveTocId(targetId);
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        rail.addEventListener('click', handleTocJump);
+        drawer.addEventListener('click', handleTocJump);
+
+        window.addEventListener('scroll', function () {
+            if (!tocState.headings.length || tocState.scrollRaf) return;
+            tocState.scrollRaf = window.requestAnimationFrame(function () {
+                tocState.scrollRaf = 0;
+                syncActiveTocOnScroll();
+            });
+        }, { passive: true });
+    }
+
+    function setActiveTocId(id) {
+        if (!id || tocState.activeId === id) return;
+        tocState.activeId = id;
+        var bars = tocState.railEl ? tocState.railEl.querySelectorAll('.toc-bar-item') : [];
+        for (var i = 0; i < bars.length; i++) {
+            bars[i].classList.toggle('is-active', bars[i].getAttribute('data-toc-bar') === id);
+        }
+        var links = document.querySelectorAll('.toc-card-link[data-toc-target]');
+        for (var j = 0; j < links.length; j++) {
+            links[j].classList.toggle('is-active', links[j].getAttribute('data-toc-target') === id);
+        }
+    }
+
+    function syncActiveTocOnScroll() {
+        if (!tocState.headings.length) return;
+        var current = tocState.headings[0].id;
+        var threshold = 120;
+        for (var i = 0; i < tocState.headings.length; i++) {
+            var rect = tocState.headings[i].el.getBoundingClientRect();
+            if (rect.top <= threshold) current = tocState.headings[i].id;
+            else break;
+        }
+        setActiveTocId(current);
+    }
+
+    function buildArticleToc(bodyEl) {
+        clearArticleToc();
+        if (!bodyEl) return;
+        var nodes = bodyEl.querySelectorAll('h1, h2, h3');
+        if (nodes.length < 2) return;
+
+        ensureTocDom();
+        var minLevel = 3;
+        var list = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            var text = (el.textContent || '').trim();
+            if (!text) continue;
+            var level = parseInt(el.tagName.charAt(1), 10) || 2;
+            if (level < minLevel) minLevel = level;
+            var id = 'article-sec-' + (list.length + 1);
+            el.id = id;
+            list.push({ id: id, text: text, level: level, el: el });
+        }
+        if (list.length < 2) return;
+
+        tocState.headings = list;
+        var barsHtml = list.map(function (item) {
+            var cls = item.level <= minLevel ? 'is-h2' : 'is-h3';
+            return '<span class="toc-bar-item ' + cls + '" data-toc-bar="' + item.id + '"></span>';
+        }).join('');
+
+        var linksHtml = list.map(function (item) {
+            var subCls = item.level > minLevel ? ' is-sub' : '';
+            return '<li><button type="button" class="toc-card-link' + subCls + '" data-toc-target="' + item.id + '" title="' + escapeHtml(item.text) + '">' +
+                '<span class="toc-card-text">' + escapeHtml(item.text) + '</span>' +
+                '<span class="toc-card-dash" aria-hidden="true"></span>' +
+            '</button></li>';
+        }).join('');
+
+        tocState.railEl.querySelector('.toc-rail-bars').innerHTML = barsHtml;
+        tocState.railEl.querySelector('.toc-card-list').innerHTML = linksHtml;
+        tocState.drawerEl.querySelector('.toc-card-list').innerHTML = linksHtml;
+        tocState.railEl.hidden = false;
+        tocState.fabEl.hidden = false;
+        setActiveTocId(list[0].id);
+        syncActiveTocOnScroll();
+    }
+
     var tabs = document.getElementById('categoryTabs');
     var view = document.getElementById('articleView');
     var backLink = document.getElementById('backLink');
@@ -656,6 +824,7 @@
             body.innerHTML = renderMarkdown(markdown);
             body.hidden = false;
             applyReaderPrefs();
+            buildArticleToc(body);
             if (state) state.remove();
         } catch (error) {
             if (token !== articleRequestToken) return;
@@ -666,6 +835,7 @@
 
     function render() {
         if (!configLoaded) return;
+        clearArticleToc();
 
         var segments = getRouteSegments();
         var category = findCategory(segments[0]);
