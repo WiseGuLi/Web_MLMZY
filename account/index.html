@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script id="mlmzy-antiflash">(function(){try{var t=localStorage.getItem("mlmzy-appearance-theme")||"system";var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(navigator.userAgent&&navigator.userAgent.indexOf("MLMZYApp/")!==-1)r.setAttribute("data-app","android");if(d){r.setAttribute("data-theme","dark");r.style.backgroundColor="#121214";r.style.colorScheme="dark";}}catch(e){}})();</script>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="icon" href="/favicon.ico?v=153" type="image/x-icon" />
+    <link rel="manifest" href="/manifest.webmanifest?v=153" />
+    <title>账号中心 | 马列毛主义学习站</title>
+    <style>
+        :root {
+            --paper: #faf9f5;
+            --paper-deep: #f1efe9;
+            --card: #fffefb;
+            --ink: #1d1b19;
+            --ink-soft: #302d2a;
+            --muted: #68625b;
+            --red: #9e1414;
+            --red-fill: #9e1414;
+            --red-fill-hover: #1d1b19;
+            --on-red: #fffaf2;
+            --line: #e2ddd2;
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .account-page {
+            flex: 1;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 36px 1.25rem 84px;
+        }
+
+        .account-header {
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .account-kicker {
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+
+        .account-title {
+            font-family: var(--serif);
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .account-sub {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .acct-card {
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+        }
+
+        .acct-card--accent {
+            border-top: 3px solid var(--red-fill);
+        }
+
+        .acct-card-title {
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .acct-card-desc {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* 游客欢迎态 */
+        .acct-guest-box {
+            text-align: center;
+            padding: 16px 8px;
+        }
+
+        .acct-guest-avatar {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            border: 1.5px solid var(--line);
+            background: var(--paper-deep);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .acct-guest-avatar svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .acct-guest-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        /* 已登录资料卡 */
+        .acct-profile-top {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .acct-avatar-lg {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid var(--line);
+            background: var(--paper-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .acct-avatar-lg.is-logged-in {
+            border-color: rgba(158, 20, 20, 0.4);
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-family: var(--serif);
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .acct-avatar-lg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .acct-profile-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .acct-username {
+            font-family: var(--serif);
+            font-size: 23px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .acct-email {
+            color: var(--muted);
+            font-size: 15px;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+
+        .acct-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .acct-meta-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        .acct-meta-label {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .acct-meta-val {
+            margin-top: 2px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* 头像管理区 */
+        .acct-avatar-editor {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .acct-avatar-preview-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .acct-avatar-preview {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--line);
+            background: var(--paper-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .acct-avatar-preview.is-logged-in {
+            border-color: rgba(158, 20, 20, 0.4);
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-family: var(--serif);
+            font-size: 38px;
+            font-weight: 700;
+        }
+
+        .acct-avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .acct-avatar-size {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .acct-avatar-controls {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .acct-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .acct-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .acct-btn:hover:not(:disabled) {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .acct-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .acct-btn.is-primary {
+            border-color: var(--red-fill);
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .acct-btn.is-primary:hover:not(:disabled) {
+            border-color: var(--red-fill-hover);
+            background: var(--red-fill-hover);
+            color: var(--on-red);
+        }
+
+        .acct-btn.is-danger {
+            border-color: rgba(158, 20, 20, 0.35);
+            color: var(--red);
+        }
+
+        .acct-note {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .acct-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .acct-status[hidden] {
+            display: none;
+        }
+
+        .acct-status.is-ok {
+            border: 1px solid rgba(30, 122, 67, 0.35);
+            background: rgba(30, 122, 67, 0.09);
+            color: #1e7a43;
+        }
+
+        html[data-theme="dark"] .acct-status.is-ok {
+            color: #7ee2a8;
+        }
+
+        .acct-status.is-err {
+            border: 1px solid rgba(158, 20, 20, 0.35);
+            background: rgba(158, 20, 20, 0.09);
+            color: var(--red);
+        }
+
+        /* 二期预告 */
+        .acct-roadmap {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+        }
+
+        .acct-roadmap li {
+            padding: 12px 14px;
+            border: 1px dashed var(--line);
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .acct-roadmap strong {
+            display: block;
+            color: var(--ink-soft);
+            margin-bottom: 2px;
+            font-size: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .account-page {
+                padding: 24px 1rem 64px;
+            }
+
+            .acct-card {
+                padding: 18px 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/components/loading.css?v=153" />
+    <script src="/components/site-font.js?v=155"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=152" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="account-page">
+        <header class="account-header">
+            <p class="account-kicker">测试版 · 个人中心</p>
+            <h1 class="account-title">账号中心</h1>
+            <p class="account-sub">管理您的登录状态与个人头像（当前处于测试版一期）。</p>
+        </header>
+
+        <p class="is-loading" id="acctLoading" role="status">正在读取账号信息…</p>
+
+        <!-- 未登录视图 -->
+        <section class="acct-card acct-card--accent" id="acctGuestCard" hidden>
+            <div class="acct-guest-box">
+                <div class="acct-guest-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8.5" r="3.8"></circle>
+                        <path d="M5 19.5c0-3.4 3.1-5.8 7-5.8s7 2.4 7 5.8"></path>
+                    </svg>
+                </div>
+                <h2 class="acct-card-title">当前为游客状态</h2>
+                <p class="acct-card-desc">注册并登录后，可设置个人专属头像并管理账号（不登录也可免费阅读全站全部文献）。</p>
+                <div class="acct-guest-actions">
+                    <button class="acct-btn is-primary" type="button" id="acctOpenLogin">立即登录</button>
+                    <button class="acct-btn" type="button" id="acctOpenRegister">注册新账号</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 已登录视图 -->
+        <div id="acctLoggedInView" hidden>
+            <section class="acct-card acct-card--accent">
+                <div class="acct-profile-top">
+                    <div class="acct-avatar-lg" id="acctProfileAvatar"></div>
+                    <div class="acct-profile-info">
+                        <h2 class="acct-username" id="acctUsername" data-no-i18n></h2>
+                        <p class="acct-email" id="acctEmail" data-no-i18n></p>
+                    </div>
+                    <button class="acct-btn is-danger" type="button" id="acctLogoutBtn">退出登录</button>
+                </div>
+
+                <div class="acct-meta-grid">
+                    <div class="acct-meta-item">
+                        <div class="acct-meta-label">账号编号</div>
+                        <div class="acct-meta-val" id="acctUserId" data-no-i18n>-</div>
+                    </div>
+                    <div class="acct-meta-item">
+                        <div class="acct-meta-label">注册时间</div>
+                        <div class="acct-meta-val" id="acctCreatedAt" data-no-i18n>-</div>
+                    </div>
+                    <div class="acct-meta-item">
+                        <div class="acct-meta-label">最近登录</div>
+                        <div class="acct-meta-val" id="acctLastLogin" data-no-i18n>-</div>
+                    </div>
+                    <div class="acct-meta-item">
+                        <div class="acct-meta-label">本次免登有效期</div>
+                        <div class="acct-meta-val" id="acctRememberDays">-</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="acct-card">
+                <h2 class="acct-card-title">个人头像设置</h2>
+                <p class="acct-card-desc">默认使用用户名首字作为头像；也可上传自定义图片，系统会自动居中裁剪并压缩为 128×128 WebP。</p>
+
+                <div class="acct-avatar-editor">
+                    <div class="acct-avatar-preview-wrap">
+                        <div class="acct-avatar-preview" id="acctAvatarPreview"></div>
+                        <span class="acct-avatar-size" id="acctAvatarMeta">默认首字头像</span>
+                    </div>
+                    <div class="acct-avatar-controls">
+                        <input id="acctAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                        <div class="acct-btn-row">
+                            <button class="acct-btn" type="button" id="acctPickAvatarBtn">选择图片</button>
+                            <button class="acct-btn is-primary" type="button" id="acctSaveAvatarBtn" hidden>确认保存头像</button>
+                            <button class="acct-btn" type="button" id="acctCancelAvatarBtn" hidden>取消</button>
+                            <button class="acct-btn is-danger" type="button" id="acctResetAvatarBtn" hidden>恢复默认首字头像</button>
+                        </div>
+                        <p class="acct-note">隐私说明：自定义头像存放在本站私有存储空间内，仅在您本人登录态与站长审核后台可见，不对外公开链接。</p>
+                        <div class="acct-status" id="acctAvatarStatus" role="status" aria-live="polite" hidden></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="acct-card">
+                <h2 class="acct-card-title">后续规划（二期即将开放）</h2>
+                <p class="acct-card-desc">以下功能已在底层数据结构中预留，待一期账号系统稳定后逐步上线：</p>
+                <ul class="acct-roadmap">
+                    <li><strong>找回与修改密码</strong>支持通过注册邮箱验证码重置密码及修改当前密码。</li>
+                    <li><strong>全站设置云同步</strong>跨设备自动同步深浅色、字体、语言、阅读字号与 AI 偏好。</li>
+                    <li><strong>个人资料编辑</strong>支持按规则修改昵称、换绑邮箱与收藏夹同步。</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="/components/nav.js?v=154"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var loadingEl = document.getElementById('acctLoading');
+            var guestCard = document.getElementById('acctGuestCard');
+            var loggedInView = document.getElementById('acctLoggedInView');
+            var profileAvatar = document.getElementById('acctProfileAvatar');
+            var usernameEl = document.getElementById('acctUsername');
+            var emailEl = document.getElementById('acctEmail');
+            var userIdEl = document.getElementById('acctUserId');
+            var createdAtEl = document.getElementById('acctCreatedAt');
+            var lastLoginEl = document.getElementById('acctLastLogin');
+            var rememberDaysEl = document.getElementById('acctRememberDays');
+            var logoutBtn = document.getElementById('acctLogoutBtn');
+
+            var avatarPreview = document.getElementById('acctAvatarPreview');
+            var avatarMeta = document.getElementById('acctAvatarMeta');
+            var fileInput = document.getElementById('acctAvatarFile');
+            var pickBtn = document.getElementById('acctPickAvatarBtn');
+            var saveBtn = document.getElementById('acctSaveAvatarBtn');
+            var cancelBtn = document.getElementById('acctCancelAvatarBtn');
+            var resetBtn = document.getElementById('acctResetAvatarBtn');
+            var avatarStatus = document.getElementById('acctAvatarStatus');
+
+            var pendingAvatar = null;
+
+            function clearPendingAvatar() {
+                if (pendingAvatar && pendingAvatar.previewUrl) {
+                    try { URL.revokeObjectURL(pendingAvatar.previewUrl); } catch (e) {}
+                }
+                pendingAvatar = null;
+                fileInput.value = '';
+                saveBtn.hidden = true;
+                cancelBtn.hidden = true;
+            }
+
+            function setAvatarStatus(ok, text) {
+                if (!text) {
+                    avatarStatus.hidden = true;
+                    avatarStatus.textContent = '';
+                    return;
+                }
+                avatarStatus.hidden = false;
+                avatarStatus.className = 'acct-status ' + (ok ? 'is-ok' : 'is-err');
+                avatarStatus.textContent = text;
+            }
+
+            function renderPage(user) {
+                loadingEl.classList.remove('is-loading');
+                loadingEl.hidden = true;
+
+                if (!user) {
+                    clearPendingAvatar();
+                    loggedInView.hidden = true;
+                    guestCard.hidden = false;
+                    return;
+                }
+
+                guestCard.hidden = true;
+                loggedInView.hidden = false;
+
+                window.MlmzyAuth.renderAvatarInto(profileAvatar, user);
+                usernameEl.textContent = user.username || '';
+                emailEl.textContent = user.email || '';
+                userIdEl.textContent = '#' + user.id;
+                createdAtEl.textContent = String(user.createdAt || '').slice(0, 16) || '-';
+                lastLoginEl.textContent = String(user.lastLoginAt || '').slice(0, 16) || '-';
+                rememberDaysEl.textContent = (user.rememberDays || 30) + ' 天';
+
+                if (!pendingAvatar) {
+                    window.MlmzyAuth.renderAvatarInto(avatarPreview, user);
+                    avatarMeta.textContent = user.hasAvatar ? '当前：自定义 128×128 头像' : '当前：默认首字头像';
+                    resetBtn.hidden = !user.hasAvatar;
+                }
+            }
+
+            function waitForAuth(cb) {
+                if (window.MlmzyAuth) { cb(window.MlmzyAuth); return; }
+                var tries = 0;
+                var timer = setInterval(function () {
+                    tries += 1;
+                    if (window.MlmzyAuth) {
+                        clearInterval(timer);
+                        cb(window.MlmzyAuth);
+                    } else if (tries > 120) {
+                        clearInterval(timer);
+                        loadingEl.classList.remove('is-loading');
+                        loadingEl.textContent = '账号模块加载失败，请刷新网页重试。';
+                    }
+                }, 50);
+            }
+
+            waitForAuth(function (auth) {
+                document.getElementById('acctOpenLogin').addEventListener('click', function () {
+                    auth.openModal('login');
+                });
+                document.getElementById('acctOpenRegister').addEventListener('click', function () {
+                    auth.openModal('register');
+                });
+                logoutBtn.addEventListener('click', function () {
+                    logoutBtn.disabled = true;
+                    logoutBtn.textContent = '正在退出…';
+                    auth.logout().finally(function () {
+                        logoutBtn.disabled = false;
+                        logoutBtn.textContent = '退出登录';
+                    });
+                });
+
+                pickBtn.addEventListener('click', function () {
+                    setAvatarStatus(false, '');
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function () {
+                    var file = fileInput.files && fileInput.files[0];
+                    if (!file) return;
+                    clearPendingAvatar();
+                    setAvatarStatus(true, '正在裁剪并压缩为 128×128 WebP…');
+                    auth.compressAvatarTo128Webp(file).then(function (result) {
+                        pendingAvatar = result;
+                        avatarPreview.innerHTML = '';
+                        avatarPreview.classList.add('is-logged-in');
+                        var img = document.createElement('img');
+                        img.src = result.previewUrl;
+                        img.alt = '头像预览';
+                        avatarPreview.appendChild(img);
+                        var kb = (result.sizeBytes / 1024).toFixed(1);
+                        avatarMeta.textContent = '预览：128×128 · ' + kb + ' KB';
+                        saveBtn.hidden = false;
+                        cancelBtn.hidden = false;
+                        setAvatarStatus(true, '已压缩为 128×128（' + kb + ' KB），点击“确认保存头像”即可生效。');
+                    }).catch(function (err) {
+                        setAvatarStatus(false, (err && err.message) || '图片处理失败。');
+                    });
+                });
+
+                cancelBtn.addEventListener('click', function () {
+                    clearPendingAvatar();
+                    setAvatarStatus(false, '');
+                    renderPage(auth.getUser());
+                });
+
+                saveBtn.addEventListener('click', function () {
+                    if (!pendingAvatar || !pendingAvatar.blob) return;
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = '正在保存…';
+                    auth.uploadAvatarBlob(pendingAvatar.blob).then(function (user) {
+                        clearPendingAvatar();
+                        setAvatarStatus(true, '头像已保存并同步至顶栏！');
+                        renderPage(user);
+                    }).catch(function (err) {
+                        setAvatarStatus(false, (err && err.message) || '上传头像失败。');
+                    }).finally(function () {
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = '确认保存头像';
+                    });
+                });
+
+                resetBtn.addEventListener('click', function () {
+                    if (!window.confirm('确定要删除自定义头像并恢复为用户名首字头像吗？')) return;
+                    resetBtn.disabled = true;
+                    auth.deleteAvatar().then(function (user) {
+                        clearPendingAvatar();
+                        setAvatarStatus(true, '已恢复为默认首字头像。');
+                        renderPage(user);
+                    }).catch(function (err) {
+                        setAvatarStatus(false, (err && err.message) || '恢复默认头像失败。');
+                    }).finally(function () {
+                        resetBtn.disabled = false;
+                    });
+                });
+
+                auth.onChange(function (user) {
+                    renderPage(user);
+                });
+
+                // 账号中心页面每次打开主动向后端核对一次最新登录态与头像版本
+                auth.refresh(true).then(function (user) {
+                    renderPage(user);
+                });
+            });
+
+            // 加载共享顶栏与页脚
+            fetch('/components/nav.html?v=154')
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    document.getElementById('nav-placeholder').innerHTML = html;
+                });
+
+            fetch('/components/footer.html?v=153')
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    document.getElementById('footer-placeholder').innerHTML = html;
+                });
+        })();
+    </script>
+</body>
+</html>

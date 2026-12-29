@@ -464,6 +464,78 @@
             display: none;
         }
 
+        .admin-user-search-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .admin-user-search-bar[hidden] {
+            display: none;
+        }
+
+        .admin-user-search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--card);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14px;
+        }
+
+        .admin-user-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .admin-user-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--red-fill);
+            color: var(--on-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .admin-user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .admin-user-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .admin-user-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            word-break: break-all;
+        }
+
+        .admin-user-sub {
+            font-size: 14px;
+            color: var(--muted);
+            word-break: break-all;
+        }
+
         @media (max-width: 640px) {
             .admin-page {
                 padding: 22px 1rem 56px;
@@ -516,6 +588,7 @@
             <div class="module-tabs" role="tablist" aria-label="数据模块">
                 <button class="module-tab" type="button" role="tab" data-module="feedback" aria-selected="true">反馈与建议（web_mlm_feedback）</button>
                 <button class="module-tab" type="button" role="tab" data-module="collect" aria-selected="false">网站名称征集（web_mlm_collect）</button>
+                <button class="module-tab" type="button" role="tab" data-module="users" aria-selected="false">注册用户（web_mlm_users）</button>
             </div>
 
             <div class="status-bar">
@@ -532,7 +605,18 @@
                     <button class="status-tab" type="button" data-collect-status="hidden" aria-pressed="false">不显示 <span id="cntCollectHidden">0</span></button>
                     <button class="status-tab" type="button" data-collect-status="all" aria-pressed="false">全部 <span id="cntCollectAll">0</span></button>
                 </div>
+                <div class="status-tabs" id="usersStatusTabs" role="group" aria-label="按用户状态筛选" hidden>
+                    <button class="status-tab" type="button" data-user-status="all" aria-pressed="true">全部 <span id="cntUserAll">0</span></button>
+                    <button class="status-tab" type="button" data-user-status="active" aria-pressed="false">正常 <span id="cntUserActive">0</span></button>
+                    <button class="status-tab" type="button" data-user-status="disabled" aria-pressed="false">已停用 <span id="cntUserDisabled">0</span></button>
+                    <button class="status-tab" type="button" data-user-status="avatar" aria-pressed="false">含自定义头像 <span id="cntUserAvatar">0</span></button>
+                </div>
                 <button class="admin-link-btn" id="refreshBtn" type="button">实时刷新</button>
+            </div>
+
+            <div class="admin-user-search-bar" id="usersSearchBar" hidden>
+                <input class="admin-user-search-input" id="usersSearchInput" type="search" placeholder="按用户名或邮箱搜索…" />
+                <button class="admin-link-btn" id="usersSearchBtn" type="button">搜索</button>
             </div>
 
             <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden></div>
@@ -563,8 +647,13 @@
             var moduleTabs = Array.prototype.slice.call(document.querySelectorAll('.module-tab[data-module]'));
             var feedbackStatusTabsEl = document.getElementById('feedbackStatusTabs');
             var collectStatusTabsEl = document.getElementById('collectStatusTabs');
+            var usersStatusTabsEl = document.getElementById('usersStatusTabs');
+            var usersSearchBarEl = document.getElementById('usersSearchBar');
+            var usersSearchInput = document.getElementById('usersSearchInput');
+            var usersSearchBtn = document.getElementById('usersSearchBtn');
             var statusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab[data-status]'));
             var collectStatusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab[data-collect-status]'));
+            var userStatusTabs = Array.prototype.slice.call(document.querySelectorAll('.status-tab[data-user-status]'));
 
             var cntPending = document.getElementById('cntPending');
             var cntConsidering = document.getElementById('cntConsidering');
@@ -575,10 +664,16 @@
             var cntCollectHidden = document.getElementById('cntCollectHidden');
             var cntCollectShown = document.getElementById('cntCollectShown');
             var cntCollectAll = document.getElementById('cntCollectAll');
+            var cntUserAll = document.getElementById('cntUserAll');
+            var cntUserActive = document.getElementById('cntUserActive');
+            var cntUserDisabled = document.getElementById('cntUserDisabled');
+            var cntUserAvatar = document.getElementById('cntUserAvatar');
 
             var currentModule = 'feedback';
             var currentStatus = 'pending';
             var currentCollectStatus = 'pending';
+            var currentUserStatus = 'all';
+            var userAvatarBlobUrls = [];
             var toastTimer = 0;
 
             var STATUS_LABELS = {
@@ -959,8 +1054,204 @@
                 });
             }
 
+            function revokeUserAvatarBlobs() {
+                userAvatarBlobUrls.forEach(function (u) {
+                    try { URL.revokeObjectURL(u); } catch (e) {}
+                });
+                userAvatarBlobUrls = [];
+            }
+
+            function renderUsersAdminItems(items) {
+                revokeUserAvatarBlobs();
+                adminList.innerHTML = '';
+                if (!items.length) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '当前条件下暂无注册用户。';
+                    return;
+                }
+                adminEmpty.hidden = true;
+                var frag = document.createDocumentFragment();
+
+                items.forEach(function (user) {
+                    var li = document.createElement('li');
+                    li.className = 'admin-card';
+
+                    var head = document.createElement('div');
+                    head.className = 'admin-card-head';
+                    var meta = document.createElement('div');
+                    meta.className = 'admin-card-meta';
+
+                    var isActive = user.status === 'active';
+                    var badge = document.createElement('span');
+                    badge.className = 'admin-badge ' + (isActive ? 'is-done' : 'is-rejected');
+                    badge.textContent = isActive ? '正常' : '已停用';
+
+                    var idText = document.createElement('span');
+                    idText.textContent = '#' + user.id;
+
+                    var regText = document.createElement('span');
+                    regText.textContent = '注册：' + String(user.created_at || '').slice(0, 16);
+
+                    var loginText = document.createElement('span');
+                    loginText.textContent = '最近登录：' + (String(user.last_login_at || '').slice(0, 16) || '暂无');
+
+                    meta.appendChild(badge);
+                    meta.appendChild(idText);
+                    meta.appendChild(regText);
+                    meta.appendChild(loginText);
+                    head.appendChild(meta);
+                    li.appendChild(head);
+
+                    var row = document.createElement('div');
+                    row.className = 'admin-user-row';
+
+                    var av = document.createElement('div');
+                    av.className = 'admin-user-avatar';
+                    var firstChar = (Array.from(String(user.username || '?'))[0] || '?').toUpperCase();
+                    av.textContent = firstChar;
+                    if (user.hasAvatar) {
+                        fetch('/api/admin/users?avatarUserId=' + encodeURIComponent(user.id) + '&v=' + encodeURIComponent(user.avatarVer || 0), {
+                            headers: { 'X-Admin-Password': getPass() },
+                            cache: 'no-store'
+                        }).then(function (r) {
+                            return r.ok ? r.blob() : null;
+                        }).then(function (blob) {
+                            if (!blob) return;
+                            var bUrl = URL.createObjectURL(blob);
+                            userAvatarBlobUrls.push(bUrl);
+                            av.textContent = '';
+                            var img = document.createElement('img');
+                            img.src = bUrl;
+                            img.alt = user.username || '头像';
+                            av.appendChild(img);
+                        }).catch(function () {});
+                    }
+
+                    var info = document.createElement('div');
+                    info.className = 'admin-user-info';
+                    var nameEl = document.createElement('div');
+                    nameEl.className = 'admin-user-name';
+                    nameEl.textContent = user.username || '';
+                    var emailEl = document.createElement('div');
+                    emailEl.className = 'admin-user-sub';
+                    emailEl.textContent = (user.email || '') + (user.hasAvatar ? ' · 已上传自定义头像' : ' · 默认首字头像');
+                    info.appendChild(nameEl);
+                    info.appendChild(emailEl);
+
+                    row.appendChild(av);
+                    row.appendChild(info);
+                    li.appendChild(row);
+
+                    var actions = document.createElement('div');
+                    actions.className = 'admin-card-actions';
+
+                    if (user.hasAvatar) {
+                        var resetAvBtn = document.createElement('button');
+                        resetAvBtn.type = 'button';
+                        resetAvBtn.className = 'act-btn is-consider';
+                        resetAvBtn.textContent = '清除头像';
+                        resetAvBtn.addEventListener('click', function () {
+                            if (!window.confirm('确定清除用户「' + user.username + '」的自定义头像并恢复为首字头像？')) return;
+                            resetAvBtn.disabled = true;
+                            updateUserAdmin(user.id, 'reset_avatar').finally(function () { resetAvBtn.disabled = false; });
+                        });
+                        actions.appendChild(resetAvBtn);
+                    }
+
+                    var toggleBtn = document.createElement('button');
+                    toggleBtn.type = 'button';
+                    toggleBtn.className = 'act-btn ' + (isActive ? 'is-reject' : 'is-done');
+                    toggleBtn.textContent = isActive ? '停用账号' : '恢复账号';
+                    toggleBtn.addEventListener('click', function () {
+                        var act = isActive ? 'disable' : 'enable';
+                        if (isActive && !window.confirm('确定停用账号「' + user.username + '」吗？停用后对方将无法登录。')) return;
+                        toggleBtn.disabled = true;
+                        updateUserAdmin(user.id, act).finally(function () { toggleBtn.disabled = false; });
+                    });
+                    actions.appendChild(toggleBtn);
+
+                    var delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'act-btn is-delete';
+                    delBtn.textContent = '删除账号';
+                    delBtn.addEventListener('click', function () {
+                        if (!window.confirm('警告：确定永久删除用户 #' + user.id + '「' + user.username + '」及其头像吗？此操作不可恢复！')) return;
+                        delBtn.disabled = true;
+                        deleteUserAdmin(user.id).finally(function () { delBtn.disabled = false; });
+                    });
+                    actions.appendChild(delBtn);
+
+                    li.appendChild(actions);
+                    frag.appendChild(li);
+                });
+
+                adminList.appendChild(frag);
+            }
+
+            function loadUsersAdminList(silent) {
+                if (!silent) {
+                    adminEmpty.hidden = false;
+                    adminEmpty.textContent = '正在实时读取用户列表…';
+                }
+                var q = usersSearchInput ? usersSearchInput.value.trim() : '';
+                var url = '/api/admin/users?status=' + encodeURIComponent(currentUserStatus);
+                if (q) url += '&q=' + encodeURIComponent(q);
+                return apiFetch('GET', url).then(function (res) {
+                    if (res.status === 401) {
+                        showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
+                        return false;
+                    }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        adminList.innerHTML = '';
+                        adminEmpty.hidden = false;
+                        adminEmpty.textContent = (res.data && res.data.error) || '读取用户列表失败。';
+                        showToast(false, (res.data && res.data.error) || '读取用户列表失败。');
+                        return false;
+                    }
+                    showLoggedIn();
+                    var c = res.data.counts || {};
+                    cntUserAll.textContent = String(c.all || 0);
+                    cntUserActive.textContent = String(c.active || 0);
+                    cntUserDisabled.textContent = String(c.disabled || 0);
+                    cntUserAvatar.textContent = String(c.avatar || 0);
+                    renderUsersAdminItems(Array.isArray(res.data.items) ? res.data.items : []);
+                    return true;
+                }).catch(function () {
+                    showToast(false, '网络异常，无法连接后台接口。');
+                    return false;
+                });
+            }
+
+            function updateUserAdmin(id, action) {
+                return apiFetch('PATCH', '/api/admin/users', { id: id, action: action }).then(function (res) {
+                    if (res.status === 401) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        showToast(false, (res.data && res.data.error) || '操作失败。');
+                        return;
+                    }
+                    var msg = action === 'reset_avatar' ? '已清除 #' + id + ' 的自定义头像。'
+                        : (action === 'disable' ? '已停用账号 #' + id + '。' : '已恢复账号 #' + id + '。');
+                    showToast(true, msg);
+                    return loadUsersAdminList(true);
+                });
+            }
+
+            function deleteUserAdmin(id) {
+                return apiFetch('DELETE', '/api/admin/users', { id: id }).then(function (res) {
+                    if (res.status === 401) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        showToast(false, (res.data && res.data.error) || '删除失败。');
+                        return;
+                    }
+                    showToast(true, '已永久删除账号 #' + id + '。');
+                    return loadUsersAdminList(true);
+                });
+            }
+
             function loadCurrentModule(silent) {
-                return currentModule === 'collect' ? loadCollectAdminList(silent) : loadList(silent);
+                if (currentModule === 'collect') return loadCollectAdminList(silent);
+                if (currentModule === 'users') return loadUsersAdminList(silent);
+                return loadList(silent);
             }
 
             moduleTabs.forEach(function (tab) {
@@ -973,9 +1264,31 @@
                     });
                     feedbackStatusTabsEl.hidden = currentModule !== 'feedback';
                     collectStatusTabsEl.hidden = currentModule !== 'collect';
+                    usersStatusTabsEl.hidden = currentModule !== 'users';
+                    usersSearchBarEl.hidden = currentModule !== 'users';
                     loadCurrentModule(false);
                 });
             });
+
+            userStatusTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    currentUserStatus = tab.getAttribute('data-user-status') || 'all';
+                    userStatusTabs.forEach(function (other) {
+                        other.setAttribute('aria-pressed', String(other === tab));
+                    });
+                    loadUsersAdminList(false);
+                });
+            });
+
+            if (usersSearchBtn && usersSearchInput) {
+                usersSearchBtn.addEventListener('click', function () { loadUsersAdminList(false); });
+                usersSearchInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        loadUsersAdminList(false);
+                    }
+                });
+            }
 
             statusTabs.forEach(function (tab) {
                 tab.addEventListener('click', function () {

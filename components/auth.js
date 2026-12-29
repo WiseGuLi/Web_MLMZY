@@ -1,0 +1,996 @@
+/* =====================================================================
+   Beta 账号系统前端模块（独立按需加载）
+   功能：顶栏游客/用户头像按钮、悬停/点击账号信息卡、登录/注册弹窗、
+         Cloudflare Turnstile 人机验证、128×128 WebP 头像压缩工具
+   ===================================================================== */
+(function () {
+    'use strict';
+
+    if (window.MlmzyAuth) return;
+
+    var CACHE_KEY = 'mlmzy_auth_cache_v1';
+    var REMEMBER_PREF_KEY = 'mlmzy_auth_remember_days_v1';
+    var CACHE_TTL_MS = 10 * 60 * 1000; // 10 分钟软缓存，正常浏览不反复消耗 Worker/D1
+    var REMEMBER_OPTIONS = [7, 14, 30, 60, 90];
+
+    var state = {
+        user: null,
+        loaded: false,
+        config: null,
+        listeners: [],
+        popoverOpen: false,
+        popoverAnchor: null,
+        hoverCloseTimer: 0,
+        modalTab: 'login',
+        turnstileWidgetId: null,
+        turnstileToken: '',
+        turnstileLoading: false,
+        cooldownSec: 0,
+        cooldownTimer: 0
+    };
+
+    var popoverEl = null;
+    var modalEl = null;
+
+    function injectStylesheet() {
+        if (document.getElementById('mlmzy-auth-css')) return;
+        var link = document.createElement('link');
+        link.id = 'mlmzy-auth-css';
+        link.rel = 'stylesheet';
+        link.href = '/components/auth.css?v=1';
+        (document.head || document.documentElement).appendChild(link);
+    }
+
+    function readRememberPref() {
+        try {
+            var n = Number(window.localStorage.getItem(REMEMBER_PREF_KEY));
+            if (REMEMBER_OPTIONS.indexOf(n) !== -1) return n;
+        } catch (e) {}
+        return 30;
+    }
+
+    function saveRememberPref(days) {
+        if (REMEMBER_OPTIONS.indexOf(days) === -1) return;
+        try { window.localStorage.setItem(REMEMBER_PREF_KEY, String(days)); } catch (e) {}
+    }
+
+    function readCache() {
+        try {
+            var raw = window.localStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            var obj = JSON.parse(raw);
+            if (!obj || typeof obj.ts !== 'number') return null;
+            return obj;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeCache(user) {
+        try {
+            window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+                ts: Date.now(),
+                user: user || null
+            }));
+        } catch (e) {}
+    }
+
+    function firstCharOf(name) {
+        var s = String(name || '').trim();
+        if (!s) return '?';
+        var chars = Array.from(s);
+        return (chars[0] || '?').toUpperCase();
+    }
+
+    function createGuestSvg(sizeClass) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.9');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', sizeClass || 'nav-user-guest-svg');
+
+        var head = document.createElementNS(ns, 'circle');
+        head.setAttribute('cx', '12');
+        head.setAttribute('cy', '8.5');
+        head.setAttribute('r', '3.8');
+        var body = document.createElementNS(ns, 'path');
+        body.setAttribute('d', 'M5 19.5c0-3.4 3.1-5.8 7-5.8s7 2.4 7 5.8');
+        svg.appendChild(head);
+        svg.appendChild(body);
+        return svg;
+    }
+
+    function renderAvatarInto(container, user, opts) {
+        if (!container) return;
+        var imgClass = (opts && opts.imgClass) || 'nav-user-img';
+        var initialClass = (opts && opts.initialClass) || 'nav-user-initial';
+        var guestClass = (opts && opts.guestClass) || 'nav-user-guest-svg';
+        container.innerHTML = '';
+
+        if (!user) {
+            container.classList.remove('is-logged-in');
+            container.appendChild(createGuestSvg(guestClass));
+            return;
+        }
+
+        container.classList.add('is-logged-in');
+        var showInitial = function () {
+            container.innerHTML = '';
+            var span = document.createElement('span');
+            span.className = initialClass;
+            span.setAttribute('data-no-i18n', '');
+            span.textContent = firstCharOf(user.username);
+            container.appendChild(span);
+        };
+
+        if (user.hasAvatar && user.avatarUrl) {
+            var img = document.createElement('img');
+            img.className = imgClass;
+            img.src = user.avatarUrl;
+            img.alt = user.username || '用户头像';
+            img.draggable = false;
+            img.onerror = showInitial;
+            container.appendChild(img);
+        } else {
+            showInitial();
+        }
+    }
+
+    function notifyListeners() {
+        syncTopBarButtons();
+        if (state.popoverOpen && popoverEl) renderPopoverContent();
+        state.listeners.forEach(function (fn) {
+            try { fn(state.user, state.loaded); } catch (e) {}
+        });
+    }
+
+    function setUser(user, persist) {
+        state.user = user || null;
+        state.loaded = true;
+        if (persist !== false) writeCache(state.user);
+        notifyListeners();
+    }
+
+    function getNavButtons() {
+        return Array.prototype.slice.call(document.querySelectorAll('[data-auth-trigger]'));
+    }
+
+    function syncTopBarButtons() {
+        var btns = getNavButtons();
+        btns.forEach(function (btn) {
+            renderAvatarInto(btn, state.user);
+            btn.setAttribute('aria-label', state.user ? ('账号：' + state.user.username) : '游客（点击登录或注册）');
+            btn.title = state.user ? state.user.username : '登录 / 注册';
+            if (!btn.dataset.authBound) {
+                btn.dataset.authBound = '1';
+                bindTriggerEvents(btn);
+            }
+        });
+        return btns.length > 0;
+    }
+
+    function isTouchMode() {
+        return document.documentElement.getAttribute('data-input') === 'touch';
+    }
+
+    function clearHoverTimer() {
+        if (state.hoverCloseTimer) {
+            clearTimeout(state.hoverCloseTimer);
+            state.hoverCloseTimer = 0;
+        }
+    }
+
+    function scheduleHoverClose() {
+        clearHoverTimer();
+        state.hoverCloseTimer = setTimeout(function () {
+            closePopover();
+        }, 200);
+    }
+
+    function bindTriggerEvents(btn) {
+        btn.addEventListener('mouseenter', function () {
+            if (isTouchMode()) return;
+            clearHoverTimer();
+            openPopover(btn);
+        });
+        btn.addEventListener('mouseleave', function () {
+            if (isTouchMode()) return;
+            scheduleHoverClose();
+        });
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (state.popoverOpen && state.popoverAnchor === btn) {
+                closePopover();
+            } else {
+                openPopover(btn);
+            }
+        });
+    }
+
+    function ensurePopover() {
+        if (popoverEl) return popoverEl;
+        popoverEl = document.createElement('div');
+        popoverEl.className = 'mlmzy-auth-popover';
+        popoverEl.id = 'mlmzyAuthPopover';
+        popoverEl.setAttribute('role', 'dialog');
+        popoverEl.setAttribute('aria-label', '账号信息');
+        popoverEl.hidden = true;
+
+        popoverEl.addEventListener('mouseenter', function () {
+            if (!isTouchMode()) clearHoverTimer();
+        });
+        popoverEl.addEventListener('mouseleave', function () {
+            if (!isTouchMode()) scheduleHoverClose();
+        });
+
+        document.body.appendChild(popoverEl);
+        return popoverEl;
+    }
+
+    function positionPopover(anchor) {
+        if (!popoverEl || !anchor) return;
+        var rect = anchor.getBoundingClientRect();
+        var isBottom = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+        var popW = popoverEl.offsetWidth || 292;
+        var popH = popoverEl.offsetHeight || 220;
+        var left = rect.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = Math.max(12, window.innerWidth - popW - 12);
+
+        var top;
+        if (isBottom || (window.innerHeight - rect.bottom < popH + 20 && rect.top > popH + 20)) {
+            top = Math.max(12, rect.top - popH - 10);
+        } else {
+            top = Math.min(window.innerHeight - popH - 12, rect.bottom + 10);
+        }
+
+        popoverEl.style.left = Math.round(left) + 'px';
+        popoverEl.style.top = Math.round(top) + 'px';
+    }
+
+    function renderPopoverContent() {
+        var pop = ensurePopover();
+        pop.innerHTML = '';
+
+        var head = document.createElement('div');
+        head.className = 'mlmzy-auth-pop-head';
+
+        var av = document.createElement('div');
+        av.className = 'mlmzy-auth-pop-avatar';
+        renderAvatarInto(av, state.user, {
+            imgClass: 'nav-user-img',
+            initialClass: 'nav-user-initial',
+            guestClass: 'nav-user-guest-svg'
+        });
+
+        var meta = document.createElement('div');
+        meta.className = 'mlmzy-auth-pop-meta';
+
+        var nameEl = document.createElement('div');
+        nameEl.className = 'mlmzy-auth-pop-name';
+        var subEl = document.createElement('div');
+        subEl.className = 'mlmzy-auth-pop-sub';
+
+        if (state.user) {
+            nameEl.setAttribute('data-no-i18n', '');
+            nameEl.textContent = state.user.username;
+            subEl.setAttribute('data-no-i18n', '');
+            subEl.textContent = state.user.email;
+        } else {
+            nameEl.textContent = '游客（未登录）';
+            subEl.textContent = '登录后可管理个人账号与头像';
+        }
+
+        meta.appendChild(nameEl);
+        meta.appendChild(subEl);
+        head.appendChild(av);
+        head.appendChild(meta);
+        pop.appendChild(head);
+
+        var actions = document.createElement('div');
+        actions.className = 'mlmzy-auth-pop-actions';
+
+        if (state.user) {
+            var acctLink = document.createElement('a');
+            acctLink.className = 'mlmzy-auth-btn is-primary';
+            acctLink.href = '/account/';
+            acctLink.textContent = '进入账号中心';
+            actions.appendChild(acctLink);
+
+            var outBtn = document.createElement('button');
+            outBtn.type = 'button';
+            outBtn.className = 'mlmzy-auth-btn is-danger';
+            outBtn.textContent = '退出登录';
+            outBtn.addEventListener('click', function () {
+                outBtn.disabled = true;
+                outBtn.textContent = '正在退出…';
+                logout().finally(function () {
+                    closePopover();
+                });
+            });
+            actions.appendChild(outBtn);
+        } else {
+            var row = document.createElement('div');
+            row.className = 'mlmzy-auth-pop-row';
+
+            var loginBtn = document.createElement('button');
+            loginBtn.type = 'button';
+            loginBtn.className = 'mlmzy-auth-btn is-primary';
+            loginBtn.textContent = '登录';
+            loginBtn.addEventListener('click', function () {
+                closePopover();
+                openModal('login');
+            });
+
+            var regBtn = document.createElement('button');
+            regBtn.type = 'button';
+            regBtn.className = 'mlmzy-auth-btn';
+            regBtn.textContent = '注册';
+            regBtn.addEventListener('click', function () {
+                closePopover();
+                openModal('register');
+            });
+
+            row.appendChild(loginBtn);
+            row.appendChild(regBtn);
+            actions.appendChild(row);
+
+            var centerLink = document.createElement('a');
+            centerLink.className = 'mlmzy-auth-btn';
+            centerLink.href = '/account/';
+            centerLink.textContent = '进入账号中心';
+            actions.appendChild(centerLink);
+        }
+
+        pop.appendChild(actions);
+        if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
+            window.SiteI18n.translateSubtree(pop);
+        }
+    }
+
+    function openPopover(anchor) {
+        if (!anchor) return;
+        ensurePopover();
+        state.popoverAnchor = anchor;
+        state.popoverOpen = true;
+        renderPopoverContent();
+        popoverEl.hidden = false;
+        getNavButtons().forEach(function (b) {
+            b.setAttribute('aria-expanded', String(b === anchor));
+        });
+        positionPopover(anchor);
+    }
+
+    function closePopover() {
+        clearHoverTimer();
+        state.popoverOpen = false;
+        state.popoverAnchor = null;
+        if (popoverEl) popoverEl.hidden = true;
+        getNavButtons().forEach(function (b) {
+            b.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    // ===== API 请求封装 =====
+    function apiJson(method, url, body) {
+        var opts = {
+            method: method,
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {}
+        };
+        if (body !== undefined) {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = JSON.stringify(body);
+        }
+        return fetch(url, opts).then(function (res) {
+            return res.text().then(function (text) {
+                var data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (e) {}
+                return { status: res.status, ok: res.ok, data: data };
+            });
+        });
+    }
+
+    function fetchConfig() {
+        if (state.config) return Promise.resolve(state.config);
+        return apiJson('GET', '/api/auth/config').then(function (res) {
+            if (res.ok && res.data && res.data.ok) {
+                state.config = res.data;
+                return state.config;
+            }
+            return { turnstileSiteKey: '', rememberDaysOptions: REMEMBER_OPTIONS, defaultRememberDays: 30 };
+        }).catch(function () {
+            return { turnstileSiteKey: '', rememberDaysOptions: REMEMBER_OPTIONS, defaultRememberDays: 30 };
+        });
+    }
+
+    function refresh(force) {
+        var cached = readCache();
+        if (!force && cached && (Date.now() - cached.ts < CACHE_TTL_MS)) {
+            setUser(cached.user, false);
+            return Promise.resolve(state.user);
+        }
+        return apiJson('GET', '/api/auth/me').then(function (res) {
+            if (res.ok && res.data && res.data.ok) {
+                setUser(res.data.loggedIn ? res.data.user : null, true);
+                return state.user;
+            }
+            if (!state.loaded) setUser(cached ? cached.user : null, false);
+            return state.user;
+        }).catch(function () {
+            if (!state.loaded) setUser(cached ? cached.user : null, false);
+            return state.user;
+        });
+    }
+
+    function logout() {
+        return apiJson('POST', '/api/auth/logout', {}).then(function () {
+            setUser(null, true);
+            return true;
+        }).catch(function () {
+            setUser(null, true);
+            return false;
+        });
+    }
+
+    // ===== Cloudflare Turnstile 按需加载 =====
+    function ensureTurnstileScript() {
+        if (window.turnstile) return Promise.resolve(window.turnstile);
+        return new Promise(function (resolve, reject) {
+            var existing = document.getElementById('mlmzy-turnstile-script');
+            if (existing) {
+                var check = setInterval(function () {
+                    if (window.turnstile) { clearInterval(check); resolve(window.turnstile); }
+                }, 80);
+                setTimeout(function () { clearInterval(check); reject(new Error('Turnstile timeout')); }, 12000);
+                return;
+            }
+            var s = document.createElement('script');
+            s.id = 'mlmzy-turnstile-script';
+            s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+            s.async = true;
+            s.defer = true;
+            s.onload = function () {
+                if (window.turnstile) resolve(window.turnstile);
+                else reject(new Error('Turnstile unavailable'));
+            };
+            s.onerror = function () { reject(new Error('Failed to load Turnstile')); };
+            document.head.appendChild(s);
+        });
+    }
+
+    function mountTurnstile(container, msgEl) {
+        if (!container) return;
+        state.turnstileToken = '';
+        if (state.turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.remove(state.turnstileWidgetId); } catch (e) {}
+            state.turnstileWidgetId = null;
+        }
+        container.innerHTML = '<span class="mlmzy-auth-hint">正在加载人机验证…</span>';
+
+        fetchConfig().then(function (cfg) {
+            if (!cfg.turnstileSiteKey) {
+                container.innerHTML = '<span class="mlmzy-auth-hint">人机验证站点密钥未配置（TURNSTILE_SITE_KEY）。</span>';
+                return;
+            }
+            return ensureTurnstileScript().then(function (ts) {
+                if (!modalEl || modalEl.hidden || state.modalTab !== 'register') return;
+                container.innerHTML = '';
+                var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                state.turnstileWidgetId = ts.render(container, {
+                    sitekey: cfg.turnstileSiteKey,
+                    theme: theme,
+                    callback: function (token) {
+                        state.turnstileToken = token || '';
+                    },
+                    'expired-callback': function () {
+                        state.turnstileToken = '';
+                    },
+                    'error-callback': function () {
+                        state.turnstileToken = '';
+                        if (msgEl) showModalMsg(msgEl, false, '人机验证加载异常，请刷新重试。');
+                    }
+                });
+            });
+        }).catch(function () {
+            container.innerHTML = '<span class="mlmzy-auth-hint">人机验证组件加载失败，请检查网络后重试。</span>';
+        });
+    }
+
+    function resetTurnstile() {
+        state.turnstileToken = '';
+        if (state.turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.reset(state.turnstileWidgetId); } catch (e) {}
+        }
+    }
+
+    function showModalMsg(el, ok, text) {
+        if (!el) return;
+        if (!text) {
+            el.hidden = true;
+            el.textContent = '';
+            return;
+        }
+        el.hidden = false;
+        el.className = 'mlmzy-auth-msg ' + (ok ? 'is-ok' : 'is-err');
+        el.textContent = text;
+    }
+
+    function createRememberPills(initialDays, onSelect) {
+        var wrap = document.createElement('div');
+        wrap.className = 'mlmzy-auth-remember-row';
+        var selected = REMEMBER_OPTIONS.indexOf(initialDays) !== -1 ? initialDays : 30;
+        REMEMBER_OPTIONS.forEach(function (d) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mlmzy-auth-day-pill';
+            btn.setAttribute('aria-pressed', String(d === selected));
+            btn.textContent = d + ' 天';
+            btn.addEventListener('click', function () {
+                selected = d;
+                saveRememberPref(d);
+                wrap.querySelectorAll('.mlmzy-auth-day-pill').forEach(function (p) {
+                    p.setAttribute('aria-pressed', String(p === btn));
+                });
+                onSelect(d);
+            });
+            wrap.appendChild(btn);
+        });
+        return wrap;
+    }
+
+    function ensureModal() {
+        if (modalEl) return modalEl;
+        modalEl = document.createElement('div');
+        modalEl.className = 'mlmzy-auth-modal';
+        modalEl.id = 'mlmzyAuthModal';
+        modalEl.hidden = true;
+
+        var defaultDays = readRememberPref();
+
+        modalEl.innerHTML =
+            '<div class="mlmzy-auth-backdrop" data-auth-modal-close></div>' +
+            '<section class="mlmzy-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="mlmzyAuthModalTitle">' +
+                '<header class="mlmzy-auth-dialog-head">' +
+                    '<div>' +
+                        '<p class="mlmzy-auth-kicker">测试版账号系统</p>' +
+                        '<h2 class="mlmzy-auth-title" id="mlmzyAuthModalTitle">账号登录</h2>' +
+                    '</div>' +
+                    '<button class="mlmzy-auth-close" type="button" aria-label="关闭窗口" data-auth-modal-close>×</button>' +
+                '</header>' +
+                '<div class="mlmzy-auth-tabs" role="tablist">' +
+                    '<button class="mlmzy-auth-tab" type="button" role="tab" data-auth-tab="login" aria-selected="true">登录</button>' +
+                    '<button class="mlmzy-auth-tab" type="button" role="tab" data-auth-tab="register" aria-selected="false">注册</button>' +
+                '</div>' +
+                '<form id="mlmzyLoginForm" novalidate>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyLoginId">用户名或邮箱</label>' +
+                        '<input class="mlmzy-auth-input" id="mlmzyLoginId" type="text" autocomplete="username" placeholder="请输入用户名或注册邮箱" required />' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyLoginPass">密码</label>' +
+                        '<div class="mlmzy-auth-input-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyLoginPass" type="password" autocomplete="current-password" placeholder="请输入密码" required />' +
+                            '<button class="mlmzy-auth-inline-btn" type="button" data-toggle-pass="mlmzyLoginPass">显示</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<span class="mlmzy-auth-label">保持登录时长</span>' +
+                        '<div id="mlmzyLoginDaysSlot"></div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-msg" id="mlmzyLoginMsg" role="status" aria-live="polite" hidden></div>' +
+                    '<button class="mlmzy-auth-btn is-primary mlmzy-auth-submit" id="mlmzyLoginSubmit" type="submit">登录</button>' +
+                '</form>' +
+                '<form id="mlmzyRegisterForm" novalidate hidden>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyRegEmail">邮箱地址</label>' +
+                        '<input class="mlmzy-auth-input" id="mlmzyRegEmail" type="email" autocomplete="email" placeholder="用于接收 6 位注册验证码" required />' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<span class="mlmzy-auth-label">人机验证（发验证码前完成）</span>' +
+                        '<div class="mlmzy-auth-turnstile-box" id="mlmzyRegTurnstile"></div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyRegCode">邮箱验证码</label>' +
+                        '<div class="mlmzy-auth-input-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyRegCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="输入 6 位数字验证码" required />' +
+                            '<button class="mlmzy-auth-inline-btn" id="mlmzySendCodeBtn" type="button">获取验证码</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyRegUser">用户名</label>' +
+                        '<input class="mlmzy-auth-input" id="mlmzyRegUser" type="text" maxlength="16" autocomplete="username" placeholder="2～16 字，中文/字母/数字/下划线" required />' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyRegPass">设置密码</label>' +
+                        '<div class="mlmzy-auth-input-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyRegPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />' +
+                            '<button class="mlmzy-auth-inline-btn" type="button" data-toggle-pass="mlmzyRegPass">显示</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyRegPass2">确认密码</label>' +
+                        '<input class="mlmzy-auth-input" id="mlmzyRegPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入密码" required />' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<span class="mlmzy-auth-label">保持登录时长</span>' +
+                        '<div id="mlmzyRegDaysSlot"></div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-msg" id="mlmzyRegMsg" role="status" aria-live="polite" hidden></div>' +
+                    '<button class="mlmzy-auth-btn is-primary mlmzy-auth-submit" id="mlmzyRegSubmit" type="submit">完成注册并登录</button>' +
+                '</form>' +
+            '</section>';
+
+        document.body.appendChild(modalEl);
+
+        var loginDays = defaultDays;
+        var regDays = defaultDays;
+        modalEl.querySelector('#mlmzyLoginDaysSlot').appendChild(createRememberPills(loginDays, function (d) { loginDays = d; }));
+        modalEl.querySelector('#mlmzyRegDaysSlot').appendChild(createRememberPills(regDays, function (d) { regDays = d; }));
+
+        modalEl.querySelectorAll('[data-auth-modal-close]').forEach(function (el) {
+            el.addEventListener('click', closeModal);
+        });
+
+        modalEl.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var target = document.getElementById(btn.getAttribute('data-toggle-pass'));
+                if (!target) return;
+                var show = target.type === 'password';
+                target.type = show ? 'text' : 'password';
+                btn.textContent = show ? '隐藏' : '显示';
+            });
+        });
+
+        modalEl.querySelectorAll('[data-auth-tab]').forEach(function (tabBtn) {
+            tabBtn.addEventListener('click', function () {
+                switchModalTab(tabBtn.getAttribute('data-auth-tab'));
+            });
+        });
+
+        // 发送验证码按钮
+        var sendBtn = modalEl.querySelector('#mlmzySendCodeBtn');
+        var regMsg = modalEl.querySelector('#mlmzyRegMsg');
+        sendBtn.addEventListener('click', function () {
+            if (state.cooldownSec > 0) return;
+            var email = (modalEl.querySelector('#mlmzyRegEmail').value || '').trim();
+            if (!email) {
+                showModalMsg(regMsg, false, '请先输入邮箱地址。');
+                return;
+            }
+            if (!state.turnstileToken) {
+                showModalMsg(regMsg, false, '请先完成上方人机验证后再获取验证码。');
+                return;
+            }
+            sendBtn.disabled = true;
+            sendBtn.textContent = '发送中…';
+            showModalMsg(regMsg, false, '');
+
+            apiJson('POST', '/api/auth/send-code', {
+                email: email,
+                turnstileToken: state.turnstileToken
+            }).then(function (res) {
+                resetTurnstile();
+                if (!res.ok || !res.data || !res.data.ok) {
+                    var retry = res.data && res.data.retryAfter ? Number(res.data.retryAfter) : 0;
+                    showModalMsg(regMsg, false, (res.data && res.data.error) || '发送验证码失败，请稍后重试。');
+                    if (retry > 0) {
+                        startCooldown(sendBtn, retry);
+                    } else {
+                        sendBtn.disabled = false;
+                        sendBtn.textContent = '获取验证码';
+                    }
+                    return;
+                }
+                showModalMsg(regMsg, true, res.data.message || '验证码已发送，请查收邮箱。');
+                startCooldown(sendBtn, Number(res.data.cooldown || 60));
+            }).catch(function () {
+                resetTurnstile();
+                showModalMsg(regMsg, false, '网络异常，无法连接验证码服务。');
+                sendBtn.disabled = false;
+                sendBtn.textContent = '获取验证码';
+            });
+        });
+
+        // 登录提交
+        var loginForm = modalEl.querySelector('#mlmzyLoginForm');
+        var loginMsg = modalEl.querySelector('#mlmzyLoginMsg');
+        var loginSubmit = modalEl.querySelector('#mlmzyLoginSubmit');
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var identifier = (modalEl.querySelector('#mlmzyLoginId').value || '').trim();
+            var password = modalEl.querySelector('#mlmzyLoginPass').value || '';
+            if (!identifier || !password) {
+                showModalMsg(loginMsg, false, '请输入用户名（或邮箱）和密码。');
+                return;
+            }
+            loginSubmit.disabled = true;
+            loginSubmit.textContent = '登录中…';
+            showModalMsg(loginMsg, false, '');
+
+            apiJson('POST', '/api/auth/login', {
+                identifier: identifier,
+                password: password,
+                rememberDays: loginDays
+            }).then(function (res) {
+                if (!res.ok || !res.data || !res.data.ok) {
+                    showModalMsg(loginMsg, false, (res.data && res.data.error) || '登录失败，请重试。');
+                    return;
+                }
+                setUser(res.data.user, true);
+                showModalMsg(loginMsg, true, '登录成功！');
+                setTimeout(function () { closeModal(); }, 450);
+            }).catch(function () {
+                showModalMsg(loginMsg, false, '网络异常，请稍后重试。');
+            }).finally(function () {
+                loginSubmit.disabled = false;
+                loginSubmit.textContent = '登录';
+            });
+        });
+
+        // 注册提交
+        var regForm = modalEl.querySelector('#mlmzyRegisterForm');
+        var regSubmit = modalEl.querySelector('#mlmzyRegSubmit');
+        regForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = (modalEl.querySelector('#mlmzyRegEmail').value || '').trim();
+            var code = (modalEl.querySelector('#mlmzyRegCode').value || '').trim();
+            var username = (modalEl.querySelector('#mlmzyRegUser').value || '').trim();
+            var password = modalEl.querySelector('#mlmzyRegPass').value || '';
+            var password2 = modalEl.querySelector('#mlmzyRegPass2').value || '';
+
+            if (!email) { showModalMsg(regMsg, false, '请输入邮箱地址。'); return; }
+            if (!/^\d{6}$/.test(code)) { showModalMsg(regMsg, false, '请输入 6 位数字邮箱验证码。'); return; }
+            if (!username) { showModalMsg(regMsg, false, '请输入用户名。'); return; }
+            if (password !== password2) { showModalMsg(regMsg, false, '两次输入的密码不一致，请核对。'); return; }
+
+            regSubmit.disabled = true;
+            regSubmit.textContent = '正在注册…';
+            showModalMsg(regMsg, false, '');
+
+            apiJson('POST', '/api/auth/register', {
+                email: email,
+                code: code,
+                username: username,
+                password: password,
+                rememberDays: regDays
+            }).then(function (res) {
+                if (!res.ok || !res.data || !res.data.ok) {
+                    showModalMsg(regMsg, false, (res.data && res.data.error) || '注册失败，请检查填写内容。');
+                    return;
+                }
+                setUser(res.data.user, true);
+                showModalMsg(regMsg, true, '注册成功，已自动登录！');
+                setTimeout(function () { closeModal(); }, 550);
+            }).catch(function () {
+                showModalMsg(regMsg, false, '网络异常，请稍后重试。');
+            }).finally(function () {
+                regSubmit.disabled = false;
+                regSubmit.textContent = '完成注册并登录';
+            });
+        });
+
+        if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
+            window.SiteI18n.translateSubtree(modalEl);
+        }
+
+        return modalEl;
+    }
+
+    function startCooldown(btn, seconds) {
+        if (state.cooldownTimer) clearInterval(state.cooldownTimer);
+        state.cooldownSec = Math.max(1, Math.floor(seconds));
+        btn.disabled = true;
+        btn.textContent = state.cooldownSec + ' 秒后重试';
+        state.cooldownTimer = setInterval(function () {
+            state.cooldownSec -= 1;
+            if (state.cooldownSec <= 0) {
+                clearInterval(state.cooldownTimer);
+                state.cooldownTimer = 0;
+                state.cooldownSec = 0;
+                btn.disabled = false;
+                btn.textContent = '获取验证码';
+            } else {
+                btn.textContent = state.cooldownSec + ' 秒后重试';
+            }
+        }, 1000);
+    }
+
+    function switchModalTab(tab) {
+        if (!modalEl) return;
+        state.modalTab = tab === 'register' ? 'register' : 'login';
+        var isReg = state.modalTab === 'register';
+        modalEl.querySelector('#mlmzyAuthModalTitle').textContent = isReg ? '注册新账号' : '账号登录';
+        modalEl.querySelector('#mlmzyLoginForm').hidden = isReg;
+        modalEl.querySelector('#mlmzyRegisterForm').hidden = !isReg;
+        modalEl.querySelectorAll('[data-auth-tab]').forEach(function (b) {
+            b.setAttribute('aria-selected', String(b.getAttribute('data-auth-tab') === state.modalTab));
+        });
+        showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, '');
+        showModalMsg(modalEl.querySelector('#mlmzyRegMsg'), false, '');
+        if (isReg) {
+            mountTurnstile(modalEl.querySelector('#mlmzyRegTurnstile'), modalEl.querySelector('#mlmzyRegMsg'));
+        }
+    }
+
+    function openModal(tab) {
+        closePopover();
+        ensureModal();
+        modalEl.hidden = false;
+        switchModalTab(tab || 'login');
+    }
+
+    function closeModal() {
+        if (!modalEl) return;
+        modalEl.hidden = true;
+        if (state.turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.remove(state.turnstileWidgetId); } catch (e) {}
+            state.turnstileWidgetId = null;
+            state.turnstileToken = '';
+        }
+    }
+
+    // ===== 128×128 WebP 居中正方形头像压缩工具 =====
+    function compressAvatarTo128Webp(file) {
+        return new Promise(function (resolve, reject) {
+            if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+                reject(new Error('请选择图片文件（JPG / PNG / WebP 等）。'));
+                return;
+            }
+            if (file.size > 15 * 1024 * 1024) {
+                reject(new Error('原图不能超过 15 MB。'));
+                return;
+            }
+            var objUrl = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+                try {
+                    var w = img.naturalWidth || img.width;
+                    var h = img.naturalHeight || img.height;
+                    if (!w || !h) throw new Error('无法读取图片尺寸。');
+                    var side = Math.min(w, h);
+                    var sx = Math.floor((w - side) / 2);
+                    var sy = Math.floor((h - side) / 2);
+
+                    var canvas = document.createElement('canvas');
+                    canvas.width = 128;
+                    canvas.height = 128;
+                    var ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
+
+                    var tryEncode = function (mime, quality, fallback) {
+                        canvas.toBlob(function (blob) {
+                            if (!blob) {
+                                if (fallback) fallback();
+                                else reject(new Error('头像压缩失败，请更换图片或浏览器重试。'));
+                                return;
+                            }
+                            if (blob.size > 58000 && quality > 0.55) {
+                                tryEncode(mime, quality - 0.14, fallback);
+                                return;
+                            }
+                            var previewUrl = URL.createObjectURL(blob);
+                            resolve({
+                                blob: blob,
+                                previewUrl: previewUrl,
+                                sizeBytes: blob.size,
+                                width: 128,
+                                height: 128,
+                                mime: blob.type || mime
+                            });
+                        }, mime, quality);
+                    };
+
+                    tryEncode('image/webp', 0.86, function () {
+                        tryEncode('image/jpeg', 0.84, null);
+                    });
+                } catch (err) {
+                    reject(err);
+                } finally {
+                    URL.revokeObjectURL(objUrl);
+                }
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(objUrl);
+                reject(new Error('图片解析失败，请确认文件未损坏。'));
+            };
+            img.src = objUrl;
+        });
+    }
+
+    function uploadAvatarBlob(blob) {
+        return fetch('/api/auth/avatar', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': blob.type || 'image/webp' },
+            body: blob
+        }).then(function (res) {
+            return res.json().then(function (data) {
+                if (!res.ok || !data || !data.ok) {
+                    throw new Error((data && data.error) || '上传头像失败。');
+                }
+                setUser(data.user, true);
+                return data.user;
+            });
+        });
+    }
+
+    function deleteAvatar() {
+        return apiJson('DELETE', '/api/auth/avatar').then(function (res) {
+            if (!res.ok || !res.data || !res.data.ok) {
+                throw new Error((res.data && res.data.error) || '恢复默认头像失败。');
+            }
+            setUser(res.data.user, true);
+            return res.data.user;
+        });
+    }
+
+    // 全局点击外部与 ESC 关闭
+    document.addEventListener('click', function (e) {
+        if (!state.popoverOpen || !popoverEl) return;
+        if (popoverEl.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('[data-auth-trigger]')) return;
+        closePopover();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            if (modalEl && !modalEl.hidden) closeModal();
+            else if (state.popoverOpen) closePopover();
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        if (state.popoverOpen && state.popoverAnchor) positionPopover(state.popoverAnchor);
+    });
+
+    window.addEventListener('storage', function (e) {
+        if (e.key === CACHE_KEY) {
+            var cached = readCache();
+            setUser(cached ? cached.user : null, false);
+        }
+    });
+
+    // 初始化
+    injectStylesheet();
+    var initCache = readCache();
+    if (initCache) {
+        state.user = initCache.user || null;
+        state.loaded = true;
+    }
+
+    if (!syncTopBarButtons() && typeof window.MutationObserver === 'function') {
+        var obs = new window.MutationObserver(function () {
+            if (syncTopBarButtons()) obs.disconnect();
+        });
+        obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    }
+
+    refresh(false);
+
+    window.MlmzyAuth = {
+        getUser: function () { return state.user; },
+        isLoaded: function () { return state.loaded; },
+        refresh: refresh,
+        openModal: openModal,
+        closeModal: closeModal,
+        logout: logout,
+        renderAvatarInto: renderAvatarInto,
+        compressAvatarTo128Webp: compressAvatarTo128Webp,
+        uploadAvatarBlob: uploadAvatarBlob,
+        deleteAvatar: deleteAvatar,
+        onChange: function (fn) {
+            if (typeof fn === 'function') state.listeners.push(fn);
+        }
+    };
+})();

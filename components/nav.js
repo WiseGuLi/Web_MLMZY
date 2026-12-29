@@ -1538,3 +1538,14 @@ var closeNavDetailsAnimated = null;
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 按需加载 Beta 注册登录与账号头像模块（独立模块） */
+(function () {
+    'use strict';
+    if (document.getElementById('mlmzy-auth-script')) return;
+    var s = document.createElement('script');
+    s.id = 'mlmzy-auth-script';
+    s.src = '/components/auth.js?v=1';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+})();
