@@ -62,8 +62,6 @@ export async function onRequestGet(context) {
             headers: {
                 'Content-Type': ct,
                 'Cache-Control': 'private, max-age=86400',
-                'CDN-Cache-Control': 'no-store',
-                'Content-Security-Policy': "default-src 'none'; sandbox",
                 'X-Content-Type-Options': 'nosniff',
                 'Vary': 'Cookie'
             }

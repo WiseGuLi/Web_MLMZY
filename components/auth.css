@@ -419,24 +419,6 @@
     display: block;
 }
 
-.mlmzy-auth-confirm-dialog {
-    width: min(380px, 100%);
-    padding: 22px 22px 18px;
-}
-
-.mlmzy-auth-confirm-text {
-    margin: 6px 0 18px;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--ink-soft, #302d2a);
-}
-
-.mlmzy-auth-confirm-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
 .mlmzy-auth-input {
     width: 100%;
     min-width: 0;

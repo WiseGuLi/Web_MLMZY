@@ -31,7 +31,6 @@
 
     var popoverEl = null;
     var modalEl = null;
-    var logoutConfirmEl = null;
 
     var EYE_OPEN_SVG =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -52,7 +51,7 @@
         var link = document.createElement('link');
         link.id = 'mlmzy-auth-css';
         link.rel = 'stylesheet';
-        link.href = '/components/auth.css?v=2';
+        link.href = '/components/auth.css?v=3';
         (document.head || document.documentElement).appendChild(link);
     }
 
@@ -452,52 +451,11 @@
         });
     }
 
-    function closeLogoutConfirm() {
-        if (logoutConfirmEl) logoutConfirmEl.hidden = true;
-    }
-
     function confirmLogout() {
-        if (!logoutConfirmEl) {
-            logoutConfirmEl = document.createElement('div');
-            logoutConfirmEl.className = 'mlmzy-auth-modal';
-            logoutConfirmEl.id = 'mlmzyLogoutConfirmModal';
-            logoutConfirmEl.hidden = true;
-            logoutConfirmEl.innerHTML =
-                '<div class="mlmzy-auth-backdrop" data-logout-cancel></div>' +
-                '<section class="mlmzy-auth-dialog mlmzy-auth-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mlmzyLogoutConfirmTitle">' +
-                    '<header class="mlmzy-auth-dialog-head">' +
-                        '<div>' +
-                            '<p class="mlmzy-auth-kicker">账号操作确认</p>' +
-                            '<h2 class="mlmzy-auth-title" id="mlmzyLogoutConfirmTitle">确认退出登录？</h2>' +
-                        '</div>' +
-                        '<button class="mlmzy-auth-close" type="button" aria-label="关闭窗口" data-logout-cancel>×</button>' +
-                    '</header>' +
-                    '<p class="mlmzy-auth-confirm-text">退出后，当前浏览器将恢复为游客状态，下次需要重新输入账号和密码登录。</p>' +
-                    '<div class="mlmzy-auth-confirm-actions">' +
-                        '<button class="mlmzy-auth-btn" type="button" data-logout-cancel>取消</button>' +
-                        '<button class="mlmzy-auth-btn is-primary" type="button" id="mlmzyLogoutConfirmOk">确认退出</button>' +
-                    '</div>' +
-                '</section>';
-            document.body.appendChild(logoutConfirmEl);
-
-            logoutConfirmEl.querySelectorAll('[data-logout-cancel]').forEach(function (el) {
-                el.addEventListener('click', closeLogoutConfirm);
-            });
-            var okBtn = logoutConfirmEl.querySelector('#mlmzyLogoutConfirmOk');
-            okBtn.addEventListener('click', function () {
-                okBtn.disabled = true;
-                okBtn.textContent = '正在退出…';
-                logout().finally(function () {
-                    okBtn.disabled = false;
-                    okBtn.textContent = '确认退出';
-                    closeLogoutConfirm();
-                });
-            });
-            if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
-                window.SiteI18n.translateSubtree(logoutConfirmEl);
-            }
+        if (!window.confirm('确定要退出登录吗？退出后当前浏览器将恢复为游客状态。')) {
+            return Promise.resolve(false);
         }
-        logoutConfirmEl.hidden = false;
+        return logout();
     }
 
     // ===== Cloudflare Turnstile 按需加载 =====
@@ -1011,8 +969,7 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            if (logoutConfirmEl && !logoutConfirmEl.hidden) closeLogoutConfirm();
-            else if (modalEl && !modalEl.hidden) closeModal();
+            if (modalEl && !modalEl.hidden) closeModal();
             else if (state.popoverOpen) closePopover();
         }
     });
