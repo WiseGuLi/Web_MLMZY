@@ -4,8 +4,10 @@
 import {
     CODE_COOLDOWN_SECONDS,
     CODE_EMAIL_DAILY_LIMIT,
+    CODE_GLOBAL_DAILY_LIMIT,
     CODE_IP_HOURLY_LIMIT,
     CODE_TTL_SECONDS,
+    assertSameOrigin,
     generateSixDigitCode,
     getClientIp,
     jsonResponse,
@@ -61,6 +63,9 @@ function buildVerificationEmailHtml(code) {
 }
 
 export async function onRequestPost(context) {
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
+
     const env = context.env || {};
     const db = env.USERS_DB;
     if (!db) {
@@ -145,6 +150,25 @@ export async function onRequestPost(context) {
                 429
             );
         }
+
+        // 4b. 全站 24 小时 Resend 熔断保护（防止多 IP 代理刷爆 100 封/天免费额度）
+        const globalDaily = await db
+            .prepare('SELECT COUNT(*) AS cnt FROM email_codes WHERE created_at_ts >= ?')
+            .bind(nowSec - 86400)
+            .first();
+        if (Number((globalDaily && globalDaily.cnt) || 0) >= CODE_GLOBAL_DAILY_LIMIT) {
+            return jsonResponse(
+                { ok: false, error: '今日全站注册邮件发送额度已达上限，请明天再试。' },
+                429
+            );
+        }
+
+        // 顺手清理 7 天前的过期验证码记录，保持表体积小巧
+        await db
+            .prepare('DELETE FROM email_codes WHERE created_at_ts < ?')
+            .bind(nowSec - 7 * 86400)
+            .run()
+            .catch(() => {});
 
         // 5. 生成 6 位验证码并入库（使旧未用验证码失效）
         const code = generateSixDigitCode();

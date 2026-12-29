@@ -11,7 +11,10 @@ export const CODE_TTL_SECONDS = 600; // 验证码 10 分钟有效
 export const CODE_COOLDOWN_SECONDS = 60; // 同邮箱 60 秒发送间隔
 export const CODE_EMAIL_DAILY_LIMIT = 5; // 同邮箱 24 小时最多 5 次
 export const CODE_IP_HOURLY_LIMIT = 10; // 同 IP 每小时最多 10 次
+export const CODE_GLOBAL_DAILY_LIMIT = 90; // 全站 24 小时熔断上限（低于 Resend 100/天免费额度）
 export const CODE_MAX_ATTEMPTS = 5; // 单个验证码最多输错 5 次
+export const LOGIN_FAIL_WINDOW_SECONDS = 900; // 登录防爆破窗口：15 分钟
+export const LOGIN_FAIL_MAX_PER_TARGET = 8; // 同账号或同 IP 15 分钟内最多输错 8 次
 
 const RESERVED_USERNAMES = [
     'admin', 'administrator', 'root', 'system', 'sysadmin', 'superuser',
@@ -214,6 +217,33 @@ export function isHttpsRequest(request) {
     } catch {
         return true;
     }
+}
+
+/**
+ * 同源校验（防御跨站 CSRF 伪造状态变更请求）：
+ * 若请求带了 Origin 头，必须与当前站点同源；同时允许同站浏览器正常发出的无 Origin 请求（配合 SameSite=Lax Cookie）。
+ */
+export function assertSameOrigin(request) {
+    const origin = request.headers.get('Origin');
+    if (!origin) return { ok: true };
+    try {
+        const reqOrigin = new URL(request.url).origin;
+        if (new URL(origin).origin === reqOrigin) return { ok: true };
+    } catch {}
+    return {
+        ok: false,
+        response: jsonResponse({ ok: false, error: '非法跨站请求，已拦截。' }, 403)
+    };
+}
+
+/**
+ * 解析 D1 中存的 UTC+8 时间字符串（YYYY-MM-DD HH:MM:SS）为毫秒时间戳
+ */
+export function parseUtc8TimestampMs(str) {
+    if (!str || typeof str !== 'string') return 0;
+    const iso = str.trim().replace(' ', 'T') + '+08:00';
+    const ts = Date.parse(iso);
+    return Number.isFinite(ts) ? ts : 0;
 }
 
 async function hmacSign(data, secret) {

@@ -3,14 +3,17 @@
 
 import {
     DEFAULT_REMEMBER_DAYS,
+    assertSameOrigin,
     formatPublicUser,
     getAuthenticatedUser,
     jsonResponse,
+    parseUtc8TimestampMs,
     randomHex
 } from '../../_auth-utils.js';
 
 const MAX_AVATAR_BYTES = 65536; // 64 KB 硬上限（128x128 WebP 通常仅 4~15 KB）
 const MIN_AVATAR_BYTES = 64;
+const AVATAR_UPDATE_COOLDOWN_MS = 15000; // 15 秒冷却，防止恶意刷 R2 写入额度
 
 function detectImageType(bytes) {
     if (!bytes || bytes.length < 12) return null;
@@ -59,6 +62,8 @@ export async function onRequestGet(context) {
             headers: {
                 'Content-Type': ct,
                 'Cache-Control': 'private, max-age=86400',
+                'CDN-Cache-Control': 'no-store',
+                'Content-Security-Policy': "default-src 'none'; sandbox",
                 'X-Content-Type-Options': 'nosniff',
                 'Vary': 'Cookie'
             }
@@ -69,6 +74,9 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
+
     const auth = await getAuthenticatedUser(context);
     if (!auth.ok || !auth.row) {
         return jsonResponse({ ok: false, error: '请先登录后再上传头像。' }, 401);
@@ -80,6 +88,16 @@ export async function onRequestPost(context) {
             { ok: false, error: '头像私有存储尚未绑定（请在 Cloudflare Pages 绑定 PRIVATE_R2 -> guli-web-mlm-private）。' },
             503
         );
+    }
+
+    // 防止高频重复上传刷 R2 Class A 写入额度
+    const lastUpd = await db.prepare('SELECT updated_at, avatar_ver FROM users WHERE id = ?').bind(auth.row.id).first();
+    if (lastUpd && Number(lastUpd.avatar_ver || 0) > 0) {
+        const elapsed = Date.now() - parseUtc8TimestampMs(lastUpd.updated_at);
+        if (elapsed >= 0 && elapsed < AVATAR_UPDATE_COOLDOWN_MS) {
+            const waitSec = Math.ceil((AVATAR_UPDATE_COOLDOWN_MS - elapsed) / 1000);
+            return jsonResponse({ ok: false, error: `更换头像过于频繁，请 ${waitSec} 秒后再试。` }, 429);
+        }
     }
 
     let arrayBuf;
@@ -135,6 +153,9 @@ export async function onRequestPost(context) {
 }
 
 export async function onRequestDelete(context) {
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
+
     const auth = await getAuthenticatedUser(context);
     if (!auth.ok || !auth.row) {
         return jsonResponse({ ok: false, error: '请先登录后再操作。' }, 401);

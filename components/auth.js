@@ -31,13 +31,28 @@
 
     var popoverEl = null;
     var modalEl = null;
+    var logoutConfirmEl = null;
+
+    var EYE_OPEN_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"></path>' +
+        '<circle cx="12" cy="12" r="3"></circle>' +
+        '</svg>';
+
+    var EYE_OFF_SVG =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M10.6 5.6A10.6 10.6 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a18.2 18.2 0 0 1-3.3 4.1"></path>' +
+        '<path d="M6.6 7.5A18.2 18.2 0 0 0 2 12s3.8 6.5 10 6.5c1.5 0 2.9-.3 4.1-.9"></path>' +
+        '<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>' +
+        '<path d="M3 3l18 18"></path>' +
+        '</svg>';
 
     function injectStylesheet() {
         if (document.getElementById('mlmzy-auth-css')) return;
         var link = document.createElement('link');
         link.id = 'mlmzy-auth-css';
         link.rel = 'stylesheet';
-        link.href = '/components/auth.css?v=1';
+        link.href = '/components/auth.css?v=2';
         (document.head || document.documentElement).appendChild(link);
     }
 
@@ -308,11 +323,8 @@
             outBtn.className = 'mlmzy-auth-btn is-danger';
             outBtn.textContent = '退出登录';
             outBtn.addEventListener('click', function () {
-                outBtn.disabled = true;
-                outBtn.textContent = '正在退出…';
-                logout().finally(function () {
-                    closePopover();
-                });
+                closePopover();
+                confirmLogout();
             });
             actions.appendChild(outBtn);
         } else {
@@ -438,6 +450,54 @@
             setUser(null, true);
             return false;
         });
+    }
+
+    function closeLogoutConfirm() {
+        if (logoutConfirmEl) logoutConfirmEl.hidden = true;
+    }
+
+    function confirmLogout() {
+        if (!logoutConfirmEl) {
+            logoutConfirmEl = document.createElement('div');
+            logoutConfirmEl.className = 'mlmzy-auth-modal';
+            logoutConfirmEl.id = 'mlmzyLogoutConfirmModal';
+            logoutConfirmEl.hidden = true;
+            logoutConfirmEl.innerHTML =
+                '<div class="mlmzy-auth-backdrop" data-logout-cancel></div>' +
+                '<section class="mlmzy-auth-dialog mlmzy-auth-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mlmzyLogoutConfirmTitle">' +
+                    '<header class="mlmzy-auth-dialog-head">' +
+                        '<div>' +
+                            '<p class="mlmzy-auth-kicker">账号操作确认</p>' +
+                            '<h2 class="mlmzy-auth-title" id="mlmzyLogoutConfirmTitle">确认退出登录？</h2>' +
+                        '</div>' +
+                        '<button class="mlmzy-auth-close" type="button" aria-label="关闭窗口" data-logout-cancel>×</button>' +
+                    '</header>' +
+                    '<p class="mlmzy-auth-confirm-text">退出后，当前浏览器将恢复为游客状态，下次需要重新输入账号和密码登录。</p>' +
+                    '<div class="mlmzy-auth-confirm-actions">' +
+                        '<button class="mlmzy-auth-btn" type="button" data-logout-cancel>取消</button>' +
+                        '<button class="mlmzy-auth-btn is-primary" type="button" id="mlmzyLogoutConfirmOk">确认退出</button>' +
+                    '</div>' +
+                '</section>';
+            document.body.appendChild(logoutConfirmEl);
+
+            logoutConfirmEl.querySelectorAll('[data-logout-cancel]').forEach(function (el) {
+                el.addEventListener('click', closeLogoutConfirm);
+            });
+            var okBtn = logoutConfirmEl.querySelector('#mlmzyLogoutConfirmOk');
+            okBtn.addEventListener('click', function () {
+                okBtn.disabled = true;
+                okBtn.textContent = '正在退出…';
+                logout().finally(function () {
+                    okBtn.disabled = false;
+                    okBtn.textContent = '确认退出';
+                    closeLogoutConfirm();
+                });
+            });
+            if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
+                window.SiteI18n.translateSubtree(logoutConfirmEl);
+            }
+        }
+        logoutConfirmEl.hidden = false;
     }
 
     // ===== Cloudflare Turnstile 按需加载 =====
@@ -576,9 +636,9 @@
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyLoginPass">密码</label>' +
-                        '<div class="mlmzy-auth-input-wrap">' +
+                        '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyLoginPass" type="password" autocomplete="current-password" placeholder="请输入密码" required />' +
-                            '<button class="mlmzy-auth-inline-btn" type="button" data-toggle-pass="mlmzyLoginPass">显示</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyLoginPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
@@ -610,14 +670,17 @@
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyRegPass">设置密码</label>' +
-                        '<div class="mlmzy-auth-input-wrap">' +
+                        '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyRegPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />' +
-                            '<button class="mlmzy-auth-inline-btn" type="button" data-toggle-pass="mlmzyRegPass">显示</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyRegPass2">确认密码</label>' +
-                        '<input class="mlmzy-auth-input" id="mlmzyRegPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入密码" required />' +
+                        '<div class="mlmzy-auth-pass-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyRegPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入密码" required />' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass2" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                        '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<span class="mlmzy-auth-label">保持登录时长</span>' +
@@ -645,7 +708,10 @@
                 if (!target) return;
                 var show = target.type === 'password';
                 target.type = show ? 'text' : 'password';
-                btn.textContent = show ? '隐藏' : '显示';
+                btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+                var tip = show ? '隐藏密码' : '显示密码';
+                btn.setAttribute('aria-label', tip);
+                btn.title = tip;
             });
         });
 
@@ -945,13 +1011,18 @@
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            if (modalEl && !modalEl.hidden) closeModal();
+            if (logoutConfirmEl && !logoutConfirmEl.hidden) closeLogoutConfirm();
+            else if (modalEl && !modalEl.hidden) closeModal();
             else if (state.popoverOpen) closePopover();
         }
     });
 
+    window.addEventListener('scroll', function () {
+        if (state.popoverOpen) closePopover();
+    }, { passive: true });
+
     window.addEventListener('resize', function () {
-        if (state.popoverOpen && state.popoverAnchor) positionPopover(state.popoverAnchor);
+        if (state.popoverOpen) closePopover();
     });
 
     window.addEventListener('storage', function (e) {
@@ -985,6 +1056,7 @@
         openModal: openModal,
         closeModal: closeModal,
         logout: logout,
+        confirmLogout: confirmLogout,
         renderAvatarInto: renderAvatarInto,
         compressAvatarTo128Webp: compressAvatarTo128Webp,
         uploadAvatarBlob: uploadAvatarBlob,

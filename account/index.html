@@ -597,12 +597,7 @@
                     auth.openModal('register');
                 });
                 logoutBtn.addEventListener('click', function () {
-                    logoutBtn.disabled = true;
-                    logoutBtn.textContent = '正在退出…';
-                    auth.logout().finally(function () {
-                        logoutBtn.disabled = false;
-                        logoutBtn.textContent = '退出登录';
-                    });
+                    auth.confirmLogout();
                 });
 
                 pickBtn.addEventListener('click', function () {

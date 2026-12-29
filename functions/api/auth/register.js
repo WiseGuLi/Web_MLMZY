@@ -3,6 +3,7 @@
 
 import {
     CODE_MAX_ATTEMPTS,
+    assertSameOrigin,
     buildSessionCookie,
     constantTimeEqual,
     formatPublicUser,
@@ -18,6 +19,9 @@ import {
 } from '../../_auth-utils.js';
 
 export async function onRequestPost(context) {
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
+
     const env = context.env || {};
     const db = env.USERS_DB;
     if (!db) {
