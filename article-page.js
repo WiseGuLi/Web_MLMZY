@@ -73,6 +73,7 @@
                 '<button class="reader-btn" type="button" data-reader-lh="2.1" aria-pressed="' + String(lh === '2.1') + '">宽松</button>' +
             '</div>' +
             '<button class="reader-btn reader-reset" type="button" data-reader-reset>重置</button>' +
+            '<button class="reader-btn reader-ai-summary" type="button" data-article-ai-summary>✦ AI 总结</button>' +
         '</div>';
     }
 
@@ -898,6 +899,19 @@
         if (event.target.closest('[data-reader-reset]')) {
             saveReaderPrefs(DEFAULT_READER_FS, DEFAULT_READER_LH);
             applyReaderPrefs();
+            return;
+        }
+
+        if (event.target.closest('[data-article-ai-summary]')) {
+            var headingEl = document.querySelector('.article-heading-title');
+            var bodyEl = document.getElementById('articleBody');
+            var artTitle = headingEl ? headingEl.textContent.trim() : document.title;
+            var artText = bodyEl ? (bodyEl.innerText || bodyEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (window.MlmzyAI && typeof window.MlmzyAI.summarizeArticle === 'function') {
+                window.MlmzyAI.summarizeArticle(artTitle, artText);
+            } else {
+                window.alert('AI 学习助手正在加载，请稍候再试。');
+            }
             return;
         }
 

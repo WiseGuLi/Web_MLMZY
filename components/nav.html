@@ -432,11 +432,31 @@
         opacity: 1;
     }
 
-    /* 外观下拉默认 200px，遇较长语言名自动延展且不超出视口 */
+    /* 宽屏外观下拉：双列布局（左列短选项：字体/顶栏/点击/动画；右列宽选项：主题/AI/语言） */
     .nav-sub.nav-appearance-menu {
         min-width: 200px;
         width: max-content;
-        max-width: min(320px, calc(100vw - 24px));
+        max-width: min(500px, calc(100vw - 24px));
+    }
+
+    @media (min-width: 1120px) {
+        .nav-more.nav-appearance details[open] > .nav-sub.nav-appearance-menu {
+            display: grid;
+            grid-template-columns: minmax(194px, auto) minmax(226px, auto);
+            column-gap: 10px;
+            row-gap: 2px;
+            align-items: stretch;
+        }
+
+        .nav-sub.nav-appearance-menu > li.app-col-narrow {
+            grid-column: 1;
+        }
+
+        .nav-sub.nav-appearance-menu > li.app-col-wide {
+            grid-column: 2;
+            padding-left: 8px;
+            border-left: 1px solid var(--nav-border, rgba(0, 0, 0, 0.1));
+        }
     }
 
     .nav-sub a.nav-install {
@@ -2206,7 +2226,7 @@
                     <span class="caret" aria-hidden="true"></span>
                 </summary>
                 <ul class="nav-sub nav-appearance-menu">
-                    <li>
+                    <li class="app-col-wide" style="grid-row:1">
                         <button class="appearance-toggle" type="button" data-appearance-toggle="theme" data-value="system">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <g class="appearance-theme-system">
@@ -2225,7 +2245,7 @@
                             <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-narrow" style="grid-row:1">
                         <button class="appearance-toggle" type="button" data-appearance-toggle="font" data-value="serif">
                             <svg class="appearance-icon appearance-font-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <g class="appearance-font-serif">
@@ -2244,7 +2264,7 @@
                             <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-narrow" style="grid-row:2">
                         <button class="appearance-toggle" type="button" data-appearance-toggle="nav" data-value="top">
                             <svg class="appearance-icon appearance-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect x="3" y="4" width="18" height="16" rx="1"></rect>
@@ -2254,7 +2274,7 @@
                             <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-narrow" style="grid-row:3">
                         <button class="appearance-toggle appearance-toggle--switch" type="button" data-appearance-toggle="click" data-value="off" role="switch" aria-checked="false">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 3.5 19 11l-6.3 1.7L10 19z"></path>
@@ -2264,7 +2284,7 @@
                             <span class="appearance-switch" aria-hidden="true"><span></span></span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-narrow" style="grid-row:4">
                         <button class="appearance-toggle appearance-toggle--switch" type="button" data-appearance-toggle="motion" data-value="on" role="switch" aria-checked="true" disabled aria-disabled="true" title="动画开关维护中，暂锁定开启">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M4 17c3.5-8 7-12 10-12 2.5 0 3.5 2.5 2 5.5-1.5 3-3.5 4.5-2 6.5 1.2 1.6 3.5 1.5 6-1"></path>
@@ -2273,7 +2293,7 @@
                             <span class="appearance-switch" aria-hidden="true"><span></span></span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-wide" style="grid-row:2">
                         <button class="appearance-toggle" type="button" data-appearance-toggle="ai-entry" data-value="nav">
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"></path>
@@ -2282,7 +2302,7 @@
                             <span class="appearance-hint" aria-hidden="true">单击切换</span>
                         </button>
                     </li>
-                    <li>
+                    <li class="app-col-wide" style="grid-row:3">
                         <button class="appearance-toggle" type="button" data-lang-menu>
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9"></circle>
