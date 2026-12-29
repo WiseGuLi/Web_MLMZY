@@ -15,18 +15,48 @@ import {
 } from '../../_auth-utils.js';
 
 function buildVerificationEmailHtml(code) {
+    const logoUrl = 'https://www.mlmzy.org/icons/pwa/icon-192.png';
     return (
-        '<!DOCTYPE html><html lang="zh-CN"><body style="margin:0;padding:24px;background:#faf9f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,Microsoft YaHei,sans-serif;color:#1d1b19;">' +
-        '<div style="max-width:520px;margin:0 auto;background:#fffefb;border:1px solid #e2ddd2;border-top:4px solid #9e1414;border-radius:8px;padding:28px 24px;">' +
-        '<p style="margin:0 0 8px;color:#9e1414;font-size:14px;font-weight:700;letter-spacing:0.06em;">★ 马列毛主义学习站</p>' +
-        '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.4;color:#1d1b19;">注册邮箱验证码</h1>' +
-        '<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#302d2a;">您好！您正在注册「马列毛主义学习站」账号，本次邮箱验证码为：</p>' +
-        '<div style="margin:20px 0;padding:16px;background:#f7f3ec;border:1px dashed #c8b8a6;border-radius:6px;text-align:center;">' +
-        '<span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#9e1414;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">' + code + '</span>' +
-        '</div>' +
-        '<p style="margin:0 0 10px;font-size:14px;line-height:1.7;color:#68625b;">验证码 <strong>10 分钟内</strong>有效，请勿将验证码泄露给他人。</p>' +
-        '<p style="margin:0;font-size:14px;line-height:1.7;color:#68625b;">如非本人操作，请直接忽略此邮件。本站为公益理论学习网站，不收取任何费用。</p>' +
-        '</div></body></html>'
+        '<!DOCTYPE html>' +
+        '<html lang="zh-CN">' +
+        '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>' +
+        '<body style="margin:0;padding:0;background-color:#f5f2eb;font-family:\'PingFang SC\',\'Microsoft YaHei\',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b19;">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f2eb;padding:28px 14px;">' +
+        '<tr><td align="center">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background-color:#fffefb;border:1px solid #e2ddd2;border-radius:10px;overflow:hidden;">' +
+        '<tr><td style="height:4px;background-color:#9e1414;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+        '<tr><td style="padding:26px 28px 18px;border-bottom:1px solid #eee8dd;">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+        '<td width="52" valign="middle">' +
+        '<img src="' + logoUrl + '" width="44" height="44" alt="马列毛主义学习站" style="display:block;width:44px;height:44px;border-radius:8px;border:1px solid #e8e1d5;" />' +
+        '</td>' +
+        '<td valign="middle" style="padding-left:6px;">' +
+        '<div style="font-size:18px;font-weight:700;color:#9e1414;line-height:1.3;letter-spacing:0.5px;">马列毛主义学习站</div>' +
+        '<div style="font-size:14px;color:#68625b;margin-top:2px;line-height:1.4;">公益理论文献库 · 账号邮箱验证</div>' +
+        '</td>' +
+        '</tr></table>' +
+        '</td></tr>' +
+        '<tr><td style="padding:26px 28px 24px;">' +
+        '<h1 style="margin:0 0 12px;font-size:20px;font-weight:700;color:#1d1b19;line-height:1.4;">您的注册邮箱验证码</h1>' +
+        '<p style="margin:0 0 18px;font-size:15px;line-height:1.75;color:#302d2a;">您好！您正在「马列毛主义学习站」注册账号，请在页面中输入下方 6 位数字验证码完成验证：</p>' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 22px;">' +
+        '<tr><td align="center" style="padding:20px 16px;background-color:#faf6ef;border:1px dashed #cfa99e;border-radius:8px;">' +
+        '<div style="font-size:36px;font-weight:800;letter-spacing:10px;color:#9e1414;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.2;padding-left:10px;">' + code + '</div>' +
+        '<div style="margin-top:8px;font-size:14px;color:#7a6f66;">10 分钟内有效 · 仅限本次注册使用</div>' +
+        '</td></tr></table>' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf9f5;border:1px solid #ece6dc;border-radius:6px;">' +
+        '<tr><td style="padding:12px 14px;font-size:14px;line-height:1.7;color:#68625b;">' +
+        '• 请勿将验证码转发或告知他人，任何向您索要验证码的行为均为冒充。<br/>' +
+        '• 如非本人操作，请直接忽略本邮件，您的邮箱不会被注册。<br/>' +
+        '• 本站为公益学习网站，承诺永久免费、不收取任何费用。' +
+        '</td></tr></table>' +
+        '</td></tr>' +
+        '<tr><td style="padding:16px 28px 22px;background-color:#faf9f5;border-top:1px solid #eee8dd;text-align:center;">' +
+        '<div style="font-size:14px;color:#8a8278;">本邮件由系统自动发送，请勿直接回复 · <a href="https://www.mlmzy.org/" style="color:#9e1414;text-decoration:none;">www.mlmzy.org</a></div>' +
+        '</td></tr>' +
+        '</table>' +
+        '</td></tr></table>' +
+        '</body></html>'
     );
 }
 
