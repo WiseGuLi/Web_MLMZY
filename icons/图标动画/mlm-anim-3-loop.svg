@@ -13,91 +13,91 @@
       stroke-dashoffset: 337.0;
       animation: draw-m1-s1 2.162s linear 0s infinite;
     }
-    @keyframes draw-m1-s1 { 0% { opacity: 1; stroke-dashoffset: 337.0; } 7.401%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 337.0; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m1-s1 { 0% { opacity: 1; stroke-dashoffset: 337.0; } 7.401%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 337.0; } }
     .m1-s2a {
       opacity: 0;
       stroke-dasharray: 370.2;
       stroke-dashoffset: 370.2;
       animation: draw-m1-s2a 2.162s linear 0s infinite;
     }
-    @keyframes draw-m1-s2a { 0%, 7.381% { opacity: 0; stroke-dashoffset: 370.2; } 7.401% { opacity: 1; stroke-dashoffset: 370.2; } 15.541%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 370.2; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m1-s2a { 0%, 7.381% { opacity: 0; stroke-dashoffset: 370.2; } 7.401% { opacity: 1; stroke-dashoffset: 370.2; } 15.541%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 370.2; } }
     .m1-s2b {
       opacity: 0;
       stroke-dasharray: 370.8;
       stroke-dashoffset: 370.8;
       animation: draw-m1-s2b 2.162s linear 0s infinite;
     }
-    @keyframes draw-m1-s2b { 0%, 15.059% { opacity: 0; stroke-dashoffset: 370.8; } 15.079% { opacity: 1; stroke-dashoffset: 370.8; } 23.219%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 370.8; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m1-s2b { 0%, 15.059% { opacity: 0; stroke-dashoffset: 370.8; } 15.079% { opacity: 1; stroke-dashoffset: 370.8; } 23.219%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 370.8; } }
     .m1-s2c {
       opacity: 0;
       stroke-dasharray: 338.6;
       stroke-dashoffset: 338.6;
       animation: draw-m1-s2c 2.162s linear 0s infinite;
     }
-    @keyframes draw-m1-s2c { 0%, 22.737% { opacity: 0; stroke-dashoffset: 338.6; } 22.757% { opacity: 1; stroke-dashoffset: 338.6; } 30.204%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 338.6; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m1-s2c { 0%, 22.737% { opacity: 0; stroke-dashoffset: 338.6; } 22.757% { opacity: 1; stroke-dashoffset: 338.6; } 30.204%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 338.6; } }
     .l-s1a {
       opacity: 0;
       stroke-dasharray: 351.6;
       stroke-dashoffset: 351.6;
       animation: draw-l-s1a 2.162s linear 0s infinite;
     }
-    @keyframes draw-l-s1a { 0%, 30.184% { opacity: 0; stroke-dashoffset: 351.6; } 30.204% { opacity: 1; stroke-dashoffset: 351.6; } 37.928%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 351.6; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-l-s1a { 0%, 30.184% { opacity: 0; stroke-dashoffset: 351.6; } 30.204% { opacity: 1; stroke-dashoffset: 351.6; } 37.928%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 351.6; } }
     .l-s1b {
       opacity: 0;
       stroke-dasharray: 352.4;
       stroke-dashoffset: 352.4;
       animation: draw-l-s1b 2.162s linear 0s infinite;
     }
-    @keyframes draw-l-s1b { 0%, 37.445% { opacity: 0; stroke-dashoffset: 352.4; } 37.465% { opacity: 1; stroke-dashoffset: 352.4; } 45.190%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 352.4; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-l-s1b { 0%, 37.445% { opacity: 0; stroke-dashoffset: 352.4; } 37.465% { opacity: 1; stroke-dashoffset: 352.4; } 45.190%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 352.4; } }
     .m2-s1 {
       opacity: 0;
       stroke-dasharray: 342.0;
       stroke-dashoffset: 342.0;
       animation: draw-m2-s1 2.162s linear 0s infinite;
     }
-    @keyframes draw-m2-s1 { 0%, 45.170% { opacity: 0; stroke-dashoffset: 342.0; } 45.190% { opacity: 1; stroke-dashoffset: 342.0; } 52.683%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 342.0; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m2-s1 { 0%, 45.170% { opacity: 0; stroke-dashoffset: 342.0; } 45.190% { opacity: 1; stroke-dashoffset: 342.0; } 52.683%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 342.0; } }
     .m2-s2a {
       opacity: 0;
       stroke-dasharray: 368.6;
       stroke-dashoffset: 368.6;
       animation: draw-m2-s2a 2.162s linear 0s infinite;
     }
-    @keyframes draw-m2-s2a { 0%, 52.663% { opacity: 0; stroke-dashoffset: 368.6; } 52.683% { opacity: 1; stroke-dashoffset: 368.6; } 60.777%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 368.6; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m2-s2a { 0%, 52.663% { opacity: 0; stroke-dashoffset: 368.6; } 52.683% { opacity: 1; stroke-dashoffset: 368.6; } 60.777%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 368.6; } }
     .m2-s2b {
       opacity: 0;
       stroke-dasharray: 381.8;
       stroke-dashoffset: 381.8;
       animation: draw-m2-s2b 2.162s linear 0s infinite;
     }
-    @keyframes draw-m2-s2b { 0%, 60.295% { opacity: 0; stroke-dashoffset: 381.8; } 60.315% { opacity: 1; stroke-dashoffset: 381.8; } 68.686%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 381.8; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m2-s2b { 0%, 60.295% { opacity: 0; stroke-dashoffset: 381.8; } 60.315% { opacity: 1; stroke-dashoffset: 381.8; } 68.686%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 381.8; } }
     .m2-s2c {
       opacity: 0;
       stroke-dasharray: 351.6;
       stroke-dashoffset: 351.6;
       animation: draw-m2-s2c 2.162s linear 0s infinite;
     }
-    @keyframes draw-m2-s2c { 0%, 68.250% { opacity: 0; stroke-dashoffset: 351.6; } 68.270% { opacity: 1; stroke-dashoffset: 351.6; } 75.994%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 351.6; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-m2-s2c { 0%, 68.250% { opacity: 0; stroke-dashoffset: 351.6; } 68.270% { opacity: 1; stroke-dashoffset: 351.6; } 75.994%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 351.6; } }
     .em-sickle {
       opacity: 0;
       stroke-dasharray: 377.4;
       stroke-dashoffset: 377.4;
       animation: draw-em-sickle 2.162s linear 0s infinite;
     }
-    @keyframes draw-em-sickle { 0%, 75.974% { opacity: 0; stroke-dashoffset: 377.4; } 75.994% { opacity: 1; stroke-dashoffset: 377.4; } 84.274%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 377.4; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-em-sickle { 0%, 75.974% { opacity: 0; stroke-dashoffset: 377.4; } 75.994% { opacity: 1; stroke-dashoffset: 377.4; } 84.274%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 377.4; } }
     .em-head {
       opacity: 0;
       stroke-dasharray: 108.5;
       stroke-dashoffset: 108.5;
       animation: draw-em-head 2.162s linear 0s infinite;
     }
-    @keyframes draw-em-head { 0%, 84.208% { opacity: 0; stroke-dashoffset: 108.5; } 84.228% { opacity: 1; stroke-dashoffset: 108.5; } 86.586%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 108.5; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-em-head { 0%, 84.208% { opacity: 0; stroke-dashoffset: 108.5; } 84.228% { opacity: 1; stroke-dashoffset: 108.5; } 86.586%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 108.5; } }
     .em-shaft {
       opacity: 0;
       stroke-dasharray: 187.5;
       stroke-dashoffset: 187.5;
       animation: draw-em-shaft 2.162s linear 0s infinite;
     }
-    @keyframes draw-em-shaft { 0%, 86.613% { opacity: 0; stroke-dashoffset: 187.5; } 86.633% { opacity: 1; stroke-dashoffset: 187.5; } 90.749%, 99.2% { opacity: 1; stroke-dashoffset: 0; } 99.3%, 100% { opacity: 0; stroke-dashoffset: 187.5; } } 100% { opacity: 1; stroke-dashoffset: 0; } }
+    @keyframes draw-em-shaft { 0%, 86.613% { opacity: 0; stroke-dashoffset: 187.5; } 86.633% { opacity: 1; stroke-dashoffset: 187.5; } 90.749%, 99.5% { opacity: 1; stroke-dashoffset: 0; } 99.6%, 100% { opacity: 0; stroke-dashoffset: 187.5; } }
   </style>
 
   <defs>
