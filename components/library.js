@@ -1184,9 +1184,13 @@
                 var menu = document.createElement('div');
                 menu.className = 'book-download-menu';
 
+                /* 使用真实 <a> 链接而非 button+JS 弹窗：彻底避免 iOS Safari / 苹果主屏幕 PWA 拦截，并支持长按「下载链接的文件」 */
                 function addOption(labelText, ariaText, targetUrlOrFn) {
-                    var option = document.createElement('button');
-                    option.type = 'button';
+                    var option = document.createElement('a');
+                    var initialUrl = typeof targetUrlOrFn === 'function' ? targetUrlOrFn() : targetUrlOrFn;
+                    option.href = initialUrl;
+                    option.target = '_blank';
+                    option.rel = 'noopener noreferrer';
                     option.setAttribute('aria-label', ariaText);
 
                     var ext = document.createElement('span');
@@ -1194,10 +1198,15 @@
                     ext.textContent = labelText;
                     option.appendChild(ext);
 
+                    var refreshHref = function () {
+                        if (typeof targetUrlOrFn === 'function') {
+                            option.href = targetUrlOrFn();
+                        }
+                    };
+                    option.addEventListener('pointerdown', refreshHref);
                     option.addEventListener('click', function () {
+                        refreshHref();
                         details.removeAttribute('open');
-                        var url = typeof targetUrlOrFn === 'function' ? targetUrlOrFn() : targetUrlOrFn;
-                        openDownload(url);
                     });
                     menu.appendChild(option);
                 }

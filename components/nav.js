@@ -1449,3 +1449,38 @@ var closeNavDetailsAnimated = null;
         });
     }
 })();
+
+/* 页脚「测试版网站 / 返回正式站」自动识别：身处 beta 站点或本地 8789 预览时改为返回正式站 */
+(function () {
+    'use strict';
+
+    function isBetaHost() {
+        var h = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+        var p = (window.location && window.location.port) ? String(window.location.port) : '';
+        return h === 'beta.mlmzy.org' || h.indexOf('beta.') === 0 || p === '8789';
+    }
+
+    function syncFooterEnvLink() {
+        var link = document.querySelector('[data-site-env-link]');
+        if (!link) return false;
+        if (isBetaHost()) {
+            link.href = 'https://mlmzy.org/';
+            link.removeAttribute('target');
+            link.removeAttribute('rel');
+            link.textContent = '返回正式站';
+        } else {
+            link.href = 'https://beta.mlmzy.org/';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = '测试版网站';
+        }
+        return true;
+    }
+
+    if (!syncFooterEnvLink() && typeof window.MutationObserver === 'function') {
+        var envObserver = new window.MutationObserver(function () {
+            if (syncFooterEnvLink()) envObserver.disconnect();
+        });
+        envObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    }
+})();

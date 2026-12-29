@@ -275,9 +275,16 @@
     applyMotion(readMotion());
     applyLang(readLang());
 
+    var LOADING_WIDTHS = {
+        '/icons/加载动画/加载1.svg': '118px',
+        '/icons/加载动画/加载2.svg': '110px',
+        '/icons/加载动画/加载3.svg': '95px'
+    };
+
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
         document.documentElement.style.setProperty('--loading-mask', 'url("' + loadingMask + '")');
+        document.documentElement.style.setProperty('--loading-cal-w', LOADING_WIDTHS[loadingMask] || '110px');
         return loadingMask;
     }
 
@@ -291,18 +298,47 @@
         });
     }
 
+    function ensureLoadingBanner(node) {
+        if (!node) return;
+        node.classList.add('has-loading-banner');
+        if (node.querySelector(':scope > .loading-banner')) return;
+        var banner = document.createElement('span');
+        banner.className = 'loading-banner';
+        banner.setAttribute('aria-hidden', 'true');
+        var star = document.createElement('img');
+        star.className = 'loading-star-anim';
+        star.src = '/icons/图标动画/mlm-anim-3-loop.svg?v=1';
+        star.alt = '';
+        star.draggable = false;
+        var cal = document.createElement('span');
+        cal.className = 'loading-calligraphy';
+        banner.appendChild(star);
+        banner.appendChild(cal);
+        node.insertBefore(banner, node.firstChild);
+    }
+
+    function cleanupStaleLoadingBanners() {
+        var stale = document.querySelectorAll('.has-loading-banner:not(.is-loading)');
+        for (var i = 0; i < stale.length; i++) {
+            stale[i].classList.remove('has-loading-banner');
+            var b = stale[i].querySelector(':scope > .loading-banner');
+            if (b) b.remove();
+        }
+    }
+
     function syncLoadingNodes(randomizeNew) {
+        cleanupStaleLoadingBanners();
         var current = visibleLoadingNodes();
         var shouldRandomize = false;
         current.forEach(function (node) {
             if (activeLoadingNodes.indexOf(node) === -1) shouldRandomize = true;
+            ensureLoadingBanner(node);
         });
         activeLoadingNodes = current;
         if (randomizeNew && shouldRandomize) randomizeLoadingMask();
     }
 
     function initLoadingRandomizer() {
-        /* 初始加载状态使用页面绘制前选中的图案。 */
         syncLoadingNodes(false);
         if (typeof window.MutationObserver !== 'function') return;
 
@@ -313,11 +349,11 @@
                 var m = mutations[i];
                 if (m.type === 'attributes') {
                     var t = m.target;
-                    if (t && t.classList && t.classList.contains('is-loading')) {
+                    if (t && t.classList && (t.classList.contains('is-loading') || t.classList.contains('has-loading-banner'))) {
                         relevant = true;
                         break;
                     }
-                } else if (m.addedNodes && m.addedNodes.length) {
+                } else if ((m.addedNodes && m.addedNodes.length) || (m.removedNodes && m.removedNodes.length)) {
                     relevant = true;
                     break;
                 }

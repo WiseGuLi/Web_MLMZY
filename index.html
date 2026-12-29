@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>马列毛主义学习站</title>
     <meta name="description" content="马列毛主义学习站：公益开源的理论学习资料站，整理马恩列斯毛经典著作免费阅读与下载、理论文章、国际共运编年史、革命文艺与多媒体学习资源。" />
-    <script src="/components/site-font.js?v=152"></script>
+    <script src="/components/site-font.js?v=154"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
     <style>
         :root {
@@ -374,6 +374,10 @@
             outline: 2px solid var(--red);
             outline-offset: 4px;
             border-radius: 10px;
+        }
+
+        .hero-brand-icon.is-anim-playing {
+            cursor: default;
         }
 
         .hero-brand-icon img {
@@ -2059,8 +2063,8 @@
                         </p>
                     </div>
                     <h1 class="hero-title">
-                        <button class="hero-brand-icon" id="heroBrandIcon" type="button" aria-label="马列毛主义学习站">
-                            <img src="/favicon.ico?v=152" alt="" draggable="false" />
+                        <button class="hero-brand-icon is-anim-playing" id="heroBrandIcon" type="button" aria-label="马列毛主义学习站">
+                            <img id="heroBrandAnimImg" src="/icons/图标动画/mlm-anim-1.svg?v=1" alt="" draggable="false" />
                         </button>
                         <span class="hero-title-text">马列毛主义<span class="hero-title-sub">学习站</span></span>
                     </h1>
@@ -3062,12 +3066,12 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=152')
+        fetch('/components/nav.html?v=153')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=152')
+        fetch('/components/footer.html?v=153')
             .then(function (res) { if (!res.ok) throw new Error('页脚加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
@@ -3097,20 +3101,39 @@
                 });
             }
 
-            /* 首页大标题左侧图标：Q 弹果冻按压回弹与悬停微弹动效（鼠标 / 触屏通用） */
+            /* 首页大标题左侧图标：先完整播放动画 1（4.70s），播放完后再解锁 Q 弹动效，不重播直至刷新 */
             var brandIcon = document.getElementById('heroBrandIcon');
             if (brandIcon) {
+                var brandJellyReady = false;
+                var brandAnimImg = document.getElementById('heroBrandAnimImg');
+                var unlockBrandJelly = function () {
+                    if (brandJellyReady) return;
+                    brandJellyReady = true;
+                    brandIcon.classList.remove('is-anim-playing');
+                };
+                var startBrandUnlockTimer = function () {
+                    window.setTimeout(unlockBrandJelly, 4750);
+                };
+                if (brandAnimImg && !brandAnimImg.complete) {
+                    brandAnimImg.addEventListener('load', startBrandUnlockTimer, { once: true });
+                    brandAnimImg.addEventListener('error', unlockBrandJelly, { once: true });
+                    window.setTimeout(unlockBrandJelly, 6200);
+                } else {
+                    startBrandUnlockTimer();
+                }
                 var triggerBrandAnim = function (cls) {
+                    if (!brandJellyReady) return;
                     brandIcon.classList.remove('is-squished', 'is-hover-jelly', 'is-boing');
                     void brandIcon.offsetWidth;
                     brandIcon.classList.add(cls);
                 };
                 brandIcon.addEventListener('pointerenter', function (event) {
-                    if (event.pointerType === 'touch') return;
+                    if (!brandJellyReady || event.pointerType === 'touch') return;
                     if (brandIcon.classList.contains('is-squished')) return;
                     triggerBrandAnim('is-hover-jelly');
                 });
                 brandIcon.addEventListener('pointerleave', function () {
+                    if (!brandJellyReady) return;
                     if (brandIcon.classList.contains('is-squished')) {
                         triggerBrandAnim('is-boing');
                     } else {
@@ -3118,11 +3141,12 @@
                     }
                 });
                 brandIcon.addEventListener('pointerdown', function () {
+                    if (!brandJellyReady) return;
                     brandIcon.classList.remove('is-hover-jelly', 'is-boing');
                     brandIcon.classList.add('is-squished');
                 });
-                brandIcon.addEventListener('pointerup', function () { triggerBrandAnim('is-boing'); });
-                brandIcon.addEventListener('pointercancel', function () { triggerBrandAnim('is-boing'); });
+                brandIcon.addEventListener('pointerup', function () { if (brandJellyReady) triggerBrandAnim('is-boing'); });
+                brandIcon.addEventListener('pointercancel', function () { if (brandJellyReady) triggerBrandAnim('is-boing'); });
                 brandIcon.addEventListener('animationend', function (event) {
                     if (event.animationName === 'hero-icon-jelly-boing') brandIcon.classList.remove('is-boing');
                 });
@@ -3163,6 +3187,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=152"></script>
+    <script src="/components/nav.js?v=153"></script>
 </body>
 </html>

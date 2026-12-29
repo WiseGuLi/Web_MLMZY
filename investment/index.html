@@ -569,7 +569,7 @@
             }
         }
     </style>
-    <script src="/components/site-font.js?v=152"></script>
+    <script src="/components/site-font.js?v=154"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
 </head>
 <body>
@@ -1088,7 +1088,7 @@
     </script>
 
     <script>
-        fetch('/components/nav.html?v=152')
+        fetch('/components/nav.html?v=153')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1100,7 +1100,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=152')
+        fetch('/components/footer.html?v=153')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1113,6 +1113,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=152"></script>
+    <script src="/components/nav.js?v=153"></script>
 </body>
 </html>

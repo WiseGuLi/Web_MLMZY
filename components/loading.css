@@ -1,9 +1,10 @@
-/* 全站加载状态：保留原有加载文字，在文字上方增加红色渐变笔触动画。 */
+/* 全站加载状态：五角星动画 3 与红色渐变书法字样紧密并排并整体居中。 */
 .is-loading {
     text-align: center;
 }
 
-.is-loading::before {
+/* JS 注入 .loading-banner 前的纯 CSS 回退 */
+.is-loading:not(.has-loading-banner)::before {
     content: "";
     display: block;
     width: 100%;
@@ -24,6 +25,45 @@
     animation: site-loading-shimmer 1.8s linear infinite;
 }
 
+.is-loading .loading-banner {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0 auto 9px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.is-loading .loading-star-anim {
+    display: block;
+    width: 32px;
+    height: 31px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.is-loading .loading-calligraphy {
+    display: block;
+    width: var(--loading-cal-w, 110px);
+    height: 34px;
+    flex-shrink: 0;
+    background-image: linear-gradient(100deg,
+        #6f0b0b 0%,
+        #a31515 30%,
+        #e03131 46%,
+        #ff7a6e 50%,
+        #e03131 54%,
+        #a31515 70%,
+        #6f0b0b 100%);
+    background-size: 160px 100%;
+    background-repeat: repeat-x;
+    -webkit-mask: var(--loading-mask, url("/icons/加载动画/加载1.svg")) no-repeat center / contain;
+    mask: var(--loading-mask, url("/icons/加载动画/加载1.svg")) no-repeat center / contain;
+    animation: site-loading-shimmer 1.8s linear infinite;
+}
+
 @keyframes site-loading-shimmer {
     from {
         background-position: -160px 0;
@@ -35,13 +75,25 @@
 }
 
 @media (max-width: 600px) {
-    .is-loading::before {
+    .is-loading:not(.has-loading-banner)::before,
+    .is-loading .loading-banner {
         margin-bottom: 7px;
+    }
+
+    .is-loading .loading-star-anim {
+        width: 28px;
+        height: 27px;
+    }
+
+    .is-loading .loading-calligraphy {
+        width: calc(var(--loading-cal-w, 110px) * 0.9);
+        height: 30px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .is-loading::before {
+    .is-loading:not(.has-loading-banner)::before,
+    .is-loading .loading-calligraphy {
         animation: none;
         background-position: 0 0;
     }
