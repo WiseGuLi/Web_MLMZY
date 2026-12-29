@@ -1528,22 +1528,13 @@ var closeNavDetailsAnimated = null;
     }
 })();
 
-/* 按需加载 Beta AI 理论学习助手与页面切换动画（试运行：文库 ↔ 文章） */
+/* 按需加载 Beta AI 理论学习助手（独立模块） */
 (function () {
     'use strict';
-    var head = document.head || document.documentElement;
-    if (!document.getElementById('mlmzy-ai-script')) {
-        var s = document.createElement('script');
-        s.id = 'mlmzy-ai-script';
-        s.src = '/components/ai-assistant.js?v=6';
-        s.defer = true;
-        head.appendChild(s);
-    }
-    if (!document.getElementById('mlmzy-page-trans-script')) {
-        var t = document.createElement('script');
-        t.id = 'mlmzy-page-trans-script';
-        t.src = '/components/page-transition.js?v=3';
-        t.defer = true;
-        head.appendChild(t);
-    }
+    if (document.getElementById('mlmzy-ai-script')) return;
+    var s = document.createElement('script');
+    s.id = 'mlmzy-ai-script';
+    s.src = '/components/ai-assistant.js?v=6';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
 })();

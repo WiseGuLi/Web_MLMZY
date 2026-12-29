@@ -12,7 +12,7 @@
     <link rel="manifest" href="/manifest.json?v=152" crossorigin="use-credentials" />
     <meta name="theme-color" content="#9e1414" />
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
-    <script src="/components/site-font.js?v=152"></script>
+    <script src="/components/site-font.js?v=153"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
     <style>
         :root {
@@ -461,7 +461,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=152')
+        fetch('/components/nav.html?v=153')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -469,7 +469,7 @@
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('顶栏加载失败:', err); });
 
-        fetch('/components/footer.html?v=152')
+        fetch('/components/footer.html?v=153')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -477,6 +477,6 @@
             .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('页脚加载失败:', err); });
     </script>
-    <script src="/components/nav.js?v=152"></script>
+    <script src="/components/nav.js?v=153"></script>
 </body>
 </html>

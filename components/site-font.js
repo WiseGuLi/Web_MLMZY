@@ -275,102 +275,20 @@
     applyMotion(readMotion());
     applyLang(readLang());
 
+    var LOADING_WIDTHS = {
+        '/icons/加载动画/加载1.svg': '118px',
+        '/icons/加载动画/加载2.svg': '110px',
+        '/icons/加载动画/加载3.svg': '95px'
+    };
+
     function randomizeLoadingMask() {
         var loadingMask = LOADING_MASKS[Math.floor(Math.random() * LOADING_MASKS.length)];
         document.documentElement.style.setProperty('--loading-mask', 'url("' + loadingMask + '")');
+        document.documentElement.style.setProperty('--loading-cal-w', LOADING_WIDTHS[loadingMask] || '110px');
         return loadingMask;
     }
 
     randomizeLoadingMask();
-
-    /* ===== 目标页同步无缝接管页面切换加载动画（直至页面加载完毕，且最长只播 1 遍约 2.0s 自动关闭） ===== */
-    (function initIncomingPageTransition() {
-        var TRANS_KEY = 'mlmzy-page-trans-v1';
-        var ANIM_URL = '/icons/图标动画/mlm-anim-3.svg';
-        var MAX_PLAY_MS = 2000;
-        var raw = null;
-        try {
-            raw = window.sessionStorage.getItem(TRANS_KEY);
-            if (raw) window.sessionStorage.removeItem(TRANS_KEY);
-        } catch (e) {}
-        if (!raw) return;
-
-        var info = null;
-        try { info = JSON.parse(raw); } catch (e) {}
-        if (!info || !info.startedAt || Date.now() - info.startedAt > 5000) return;
-
-        var style = document.createElement('style');
-        style.id = 'mlmzy-page-trans-style';
-        style.textContent =
-            '.mlmzy-page-trans{' +
-                'position:fixed;inset:0;z-index:99999;' +
-                'display:flex;align-items:center;justify-content:center;' +
-                'background:var(--paper,#faf9f5);' +
-                'opacity:1;transition:opacity 0.22s ease;pointer-events:auto;' +
-            '}' +
-            'html[data-theme="dark"] .mlmzy-page-trans{background:#121214;}' +
-            '.mlmzy-page-trans.is-hiding{opacity:0;pointer-events:none;}' +
-            '.mlmzy-page-trans-logo{width:68px;height:65px;display:block;object-fit:contain;}';
-        (document.head || document.documentElement).appendChild(style);
-
-        var overlay = document.createElement('div');
-        overlay.id = 'mlmzyPageTransOverlay';
-        overlay.className = 'mlmzy-page-trans';
-        overlay.setAttribute('aria-hidden', 'true');
-        var img = document.createElement('img');
-        img.className = 'mlmzy-page-trans-logo';
-        img.src = ANIM_URL + '?t=' + info.startedAt;
-        img.alt = '';
-        img.draggable = false;
-        overlay.appendChild(img);
-        document.documentElement.appendChild(overlay);
-
-        var closed = false;
-        var checkTimer = 0;
-        var maxTimer = 0;
-
-        function closeOverlay() {
-            if (closed) return;
-            closed = true;
-            if (checkTimer) window.clearInterval(checkTimer);
-            if (maxTimer) window.clearTimeout(maxTimer);
-            overlay.classList.add('is-hiding');
-            window.setTimeout(function () {
-                if (overlay.parentNode) overlay.remove();
-            }, 240);
-        }
-
-        function isPageFullyReady() {
-            if (document.readyState !== 'complete') return false;
-            var loaders = document.querySelectorAll('.is-loading');
-            for (var i = 0; i < loaders.length; i++) {
-                var el = loaders[i];
-                if (!el.hidden && el.offsetParent !== null) return false;
-            }
-            return true;
-        }
-
-        function tryCloseWhenReady() {
-            if (closed) return;
-            if (isPageFullyReady()) {
-                closeOverlay();
-            }
-        }
-
-        /* 兜底上限：播完一遍动画 3（约 2.0s）后无论目标页是否加载完都立即关闭 */
-        var remain = Math.max(260, MAX_PLAY_MS - (Date.now() - info.startedAt));
-        maxTimer = window.setTimeout(closeOverlay, remain);
-
-        window.addEventListener('load', function () {
-            /* 留出一帧让首屏动态数据节点（如 .is-loading）挂载后再判定是否真正加载完 */
-            window.setTimeout(function () {
-                tryCloseWhenReady();
-                if (!closed) {
-                    checkTimer = window.setInterval(tryCloseWhenReady, 80);
-                }
-            }, 60);
-        });
-    })();
 
     var activeLoadingNodes = [];
 
@@ -421,7 +339,6 @@
     }
 
     function initLoadingRandomizer() {
-        /* 初始加载状态使用页面绘制前选中的图案。 */
         syncLoadingNodes(false);
         if (typeof window.MutationObserver !== 'function') return;
 
@@ -432,11 +349,11 @@
                 var m = mutations[i];
                 if (m.type === 'attributes') {
                     var t = m.target;
-                    if (t && t.classList && t.classList.contains('is-loading')) {
+                    if (t && t.classList && (t.classList.contains('is-loading') || t.classList.contains('has-loading-banner'))) {
                         relevant = true;
                         break;
                     }
-                } else if (m.addedNodes && m.addedNodes.length) {
+                } else if ((m.addedNodes && m.addedNodes.length) || (m.removedNodes && m.removedNodes.length)) {
                     relevant = true;
                     break;
                 }
