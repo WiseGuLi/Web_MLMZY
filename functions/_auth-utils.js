@@ -16,7 +16,7 @@ export const CODE_MAX_ATTEMPTS = 5; // 单个验证码最多输错 5 次
 const RESERVED_USERNAMES = [
     'admin', 'administrator', 'root', 'system', 'sysadmin', 'superuser',
     'moderator', 'staff', 'official', 'support', 'webmaster', 'owner',
-    'mlmzy', 'guli', '站长', '站長', '管理员', '管理員', '官方', '系统',
+    'mlmzy', '站长', '站長', '管理员', '管理員', '官方', '系统',
     '系統', '客服', '超管', '运营', '運營', '审核', '審核', '游客', '遊客'
 ];
 
