@@ -1542,7 +1542,7 @@ var closeNavDetailsAnimated = null;
     if (!document.getElementById('mlmzy-page-trans-script')) {
         var t = document.createElement('script');
         t.id = 'mlmzy-page-trans-script';
-        t.src = '/components/page-transition.js?v=2';
+        t.src = '/components/page-transition.js?v=3';
         t.defer = true;
         head.appendChild(t);
     }

@@ -1,6 +1,7 @@
 /* =====================================================================
    马列毛主义学习站 · 页面切换加载动画（试运行：文库 ↔ 文章，使用动画 3）
-   不强制等动画播完，点击即刻触发跳转；加载期间自然播放图标动画，无文字说明。
+   点击即刻显示动画并跳转；目标页由 site-font.js 同步无缝接管直至加载完成，
+   且最长只播放完整一遍（约 2.0s），播完无论是否加载完都自动关闭。
    ===================================================================== */
 (function () {
     'use strict';
@@ -34,10 +35,10 @@
                 'position:fixed;inset:0;z-index:99999;' +
                 'display:flex;align-items:center;justify-content:center;' +
                 'background:var(--paper,#faf9f5);' +
-                'opacity:0;transition:opacity 0.14s ease;pointer-events:auto;' +
+                'opacity:1;transition:opacity 0.22s ease;pointer-events:auto;' +
             '}' +
             'html[data-theme="dark"] .mlmzy-page-trans{background:#121214;}' +
-            '.mlmzy-page-trans.is-visible{opacity:1;}' +
+            '.mlmzy-page-trans.is-hiding{opacity:0;pointer-events:none;}' +
             '.mlmzy-page-trans-logo{width:68px;height:65px;display:block;object-fit:contain;}';
         (document.head || document.documentElement).appendChild(style);
     }
@@ -48,41 +49,13 @@
         if (old) old.remove();
     }
 
-    function handleArrivalFade() {
-        var raw = null;
-        try {
-            raw = window.sessionStorage.getItem(STORAGE_KEY);
-            if (raw) window.sessionStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
-        if (!raw) return;
-
-        var info = null;
-        try { info = JSON.parse(raw); } catch (e) {}
-        if (!info || !info.ts || Date.now() - info.ts > 6000) return;
-
-        injectStyles();
-        var veil = document.createElement('div');
-        veil.id = 'mlmzyPageTransOverlay';
-        veil.className = 'mlmzy-page-trans is-visible';
-        veil.style.transition = 'opacity 0.18s ease';
-        (document.body || document.documentElement).appendChild(veil);
-
-        window.requestAnimationFrame(function () {
-            window.requestAnimationFrame(function () {
-                veil.classList.remove('is-visible');
-                window.setTimeout(function () {
-                    if (veil.parentNode) veil.remove();
-                }, 200);
-            });
-        });
-    }
-
     function playAndNavigate(targetUrl, toPath) {
         if (navigating) return;
         injectStyles();
         removeExistingOverlay();
         navigating = true;
 
+        var startedAt = Date.now();
         var overlay = document.createElement('div');
         overlay.id = 'mlmzyPageTransOverlay';
         overlay.className = 'mlmzy-page-trans';
@@ -90,7 +63,7 @@
 
         var img = document.createElement('img');
         img.className = 'mlmzy-page-trans-logo';
-        img.src = ANIM_SVG + '?t=' + Date.now();
+        img.src = ANIM_SVG + '?t=' + startedAt;
         img.alt = '';
         img.draggable = false;
 
@@ -100,16 +73,15 @@
         try {
             window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
                 to: toPath,
-                ts: Date.now()
+                startedAt: startedAt
             }));
         } catch (e) {}
 
-        /* 不强制等待动画播完：绘制出加载图标后立即发起页面跳转 */
+        /* 下一帧立即发起真实跳转，由目标页 head 同步接管过渡直至加载完毕（或播完一遍自动关闭） */
         window.requestAnimationFrame(function () {
-            overlay.classList.add('is-visible');
             window.setTimeout(function () {
                 window.location.href = targetUrl;
-            }, 40);
+            }, 30);
         });
     }
 
@@ -145,10 +117,4 @@
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) removeExistingOverlay();
     });
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', handleArrivalFade);
-    } else {
-        handleArrivalFade();
-    }
 })();

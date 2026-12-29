@@ -283,6 +283,95 @@
 
     randomizeLoadingMask();
 
+    /* ===== 目标页同步无缝接管页面切换加载动画（直至页面加载完毕，且最长只播 1 遍约 2.0s 自动关闭） ===== */
+    (function initIncomingPageTransition() {
+        var TRANS_KEY = 'mlmzy-page-trans-v1';
+        var ANIM_URL = '/icons/图标动画/mlm-anim-3.svg';
+        var MAX_PLAY_MS = 2000;
+        var raw = null;
+        try {
+            raw = window.sessionStorage.getItem(TRANS_KEY);
+            if (raw) window.sessionStorage.removeItem(TRANS_KEY);
+        } catch (e) {}
+        if (!raw) return;
+
+        var info = null;
+        try { info = JSON.parse(raw); } catch (e) {}
+        if (!info || !info.startedAt || Date.now() - info.startedAt > 5000) return;
+
+        var style = document.createElement('style');
+        style.id = 'mlmzy-page-trans-style';
+        style.textContent =
+            '.mlmzy-page-trans{' +
+                'position:fixed;inset:0;z-index:99999;' +
+                'display:flex;align-items:center;justify-content:center;' +
+                'background:var(--paper,#faf9f5);' +
+                'opacity:1;transition:opacity 0.22s ease;pointer-events:auto;' +
+            '}' +
+            'html[data-theme="dark"] .mlmzy-page-trans{background:#121214;}' +
+            '.mlmzy-page-trans.is-hiding{opacity:0;pointer-events:none;}' +
+            '.mlmzy-page-trans-logo{width:68px;height:65px;display:block;object-fit:contain;}';
+        (document.head || document.documentElement).appendChild(style);
+
+        var overlay = document.createElement('div');
+        overlay.id = 'mlmzyPageTransOverlay';
+        overlay.className = 'mlmzy-page-trans';
+        overlay.setAttribute('aria-hidden', 'true');
+        var img = document.createElement('img');
+        img.className = 'mlmzy-page-trans-logo';
+        img.src = ANIM_URL + '?t=' + info.startedAt;
+        img.alt = '';
+        img.draggable = false;
+        overlay.appendChild(img);
+        document.documentElement.appendChild(overlay);
+
+        var closed = false;
+        var checkTimer = 0;
+        var maxTimer = 0;
+
+        function closeOverlay() {
+            if (closed) return;
+            closed = true;
+            if (checkTimer) window.clearInterval(checkTimer);
+            if (maxTimer) window.clearTimeout(maxTimer);
+            overlay.classList.add('is-hiding');
+            window.setTimeout(function () {
+                if (overlay.parentNode) overlay.remove();
+            }, 240);
+        }
+
+        function isPageFullyReady() {
+            if (document.readyState !== 'complete') return false;
+            var loaders = document.querySelectorAll('.is-loading');
+            for (var i = 0; i < loaders.length; i++) {
+                var el = loaders[i];
+                if (!el.hidden && el.offsetParent !== null) return false;
+            }
+            return true;
+        }
+
+        function tryCloseWhenReady() {
+            if (closed) return;
+            if (isPageFullyReady()) {
+                closeOverlay();
+            }
+        }
+
+        /* 兜底上限：播完一遍动画 3（约 2.0s）后无论目标页是否加载完都立即关闭 */
+        var remain = Math.max(260, MAX_PLAY_MS - (Date.now() - info.startedAt));
+        maxTimer = window.setTimeout(closeOverlay, remain);
+
+        window.addEventListener('load', function () {
+            /* 留出一帧让首屏动态数据节点（如 .is-loading）挂载后再判定是否真正加载完 */
+            window.setTimeout(function () {
+                tryCloseWhenReady();
+                if (!closed) {
+                    checkTimer = window.setInterval(tryCloseWhenReady, 80);
+                }
+            }, 60);
+        });
+    })();
+
     var activeLoadingNodes = [];
 
     function visibleLoadingNodes() {
@@ -291,11 +380,41 @@
         });
     }
 
+    function ensureLoadingBanner(node) {
+        if (!node) return;
+        node.classList.add('has-loading-banner');
+        if (node.querySelector(':scope > .loading-banner')) return;
+        var banner = document.createElement('span');
+        banner.className = 'loading-banner';
+        banner.setAttribute('aria-hidden', 'true');
+        var star = document.createElement('img');
+        star.className = 'loading-star-anim';
+        star.src = '/icons/图标动画/mlm-anim-3.svg?t=' + Date.now();
+        star.alt = '';
+        star.draggable = false;
+        var cal = document.createElement('span');
+        cal.className = 'loading-calligraphy';
+        banner.appendChild(star);
+        banner.appendChild(cal);
+        node.insertBefore(banner, node.firstChild);
+    }
+
+    function cleanupStaleLoadingBanners() {
+        var stale = document.querySelectorAll('.has-loading-banner:not(.is-loading)');
+        for (var i = 0; i < stale.length; i++) {
+            stale[i].classList.remove('has-loading-banner');
+            var b = stale[i].querySelector(':scope > .loading-banner');
+            if (b) b.remove();
+        }
+    }
+
     function syncLoadingNodes(randomizeNew) {
+        cleanupStaleLoadingBanners();
         var current = visibleLoadingNodes();
         var shouldRandomize = false;
         current.forEach(function (node) {
             if (activeLoadingNodes.indexOf(node) === -1) shouldRandomize = true;
+            ensureLoadingBanner(node);
         });
         activeLoadingNodes = current;
         if (randomizeNew && shouldRandomize) randomizeLoadingMask();
