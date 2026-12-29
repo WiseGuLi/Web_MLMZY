@@ -2054,7 +2054,8 @@
         <a href="/revolutionary-art/">革命文艺</a>
     </nav>
 
-    <div class="nav-quick-appearance" role="group" aria-label="外观">
+    <div class="nav-quick-appearance" role="group" aria-label="快捷入口">
+        <button class="nav-quick-btn nav-ai-trigger" type="button" data-ai-open aria-label="打开 AI 学习助手">AI</button>
         <button class="nav-quick-btn nav-appearance-trigger" type="button" aria-label="外观" aria-expanded="false" aria-controls="mobileAppearanceMenu">
             <img src="/icons/顶栏/外观.svg?v=152" alt="" aria-hidden="true">
         </button>
@@ -2273,6 +2274,15 @@
                         </button>
                     </li>
                     <li>
+                        <button class="appearance-toggle" type="button" data-appearance-toggle="ai-entry" data-value="nav">
+                            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"></path>
+                            </svg>
+                            <span class="appearance-label" data-appearance-label>AI：顶栏按钮</span>
+                            <span class="appearance-hint" aria-hidden="true">单击切换</span>
+                        </button>
+                    </li>
+                    <li>
                         <button class="appearance-toggle" type="button" data-lang-menu>
                             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="9"></circle>
@@ -2345,6 +2355,9 @@
                 </ul>
             </details>
         </li>
+        <li class="nav-ai-entry">
+            <button class="nav-ai-btn" type="button" data-ai-open aria-label="打开 AI 学习助手">AI</button>
+        </li>
     </ul>
 
     <div class="mobile-appearance-menu" id="mobileAppearanceMenu" role="group" aria-label="外观设置" hidden>
@@ -2404,6 +2417,13 @@
             </svg>
             <span class="appearance-label" data-appearance-label>动画效果</span>
             <span class="appearance-switch" aria-hidden="true"><span></span></span>
+        </button>
+        <button class="appearance-toggle mobile-appearance-item" type="button" data-appearance-toggle="ai-entry" data-value="nav">
+            <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"></path>
+            </svg>
+            <span class="appearance-label" data-appearance-label>AI：顶栏按钮</span>
+            <span class="appearance-hint" aria-hidden="true">单击切换</span>
         </button>
         <button class="appearance-toggle mobile-appearance-item" type="button" data-lang-menu>
             <svg class="appearance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

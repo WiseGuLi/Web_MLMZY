@@ -314,16 +314,19 @@ var closeNavDetailsAnimated = null;
     var NAV_KEY = 'mlmzy-appearance-nav-position';
     var CLICK_KEY = 'mlmzy-appearance-click-effect';
     var MOTION_KEY = 'mlmzy-appearance-motion';
+    var AI_ENTRY_KEY = 'mlmzy-appearance-ai-entry';
     var THEME_TEXT = { system: '跟随系统', light: '亮色模式', dark: '暗色模式' };
     var FONT_TEXT = { serif: '衬线字体', sans: '默认字体' };
     var NAV_TEXT = { top: '顶栏模式', bottom: '底栏模式' };
     var CLICK_TEXT = { off: '关闭', stars: '五角星' };
     var MOTION_TEXT = { on: '开启', off: '关闭' };
+    var AI_ENTRY_TEXT = { nav: 'AI：顶栏按钮', ball: 'AI：贴边圆球', off: 'AI：关闭隐藏' };
     var theme = null;
     var font = null;
     var navPosition = null;
     var clickEffect = null;
     var motion = null;
+    var aiEntry = null;
 
     function readValue(key, allowed, fallback) {
         try {
@@ -355,6 +358,9 @@ var closeNavDetailsAnimated = null;
         if (clickEffect === null) {
             clickEffect = readValue(CLICK_KEY, ['off', 'stars'], 'off');
         }
+        if (aiEntry === null) {
+            aiEntry = readValue(AI_ENTRY_KEY, ['nav', 'ball', 'off'], 'nav');
+        }
         motion = 'on';
         saveValue(MOTION_KEY, 'on');
     }
@@ -364,6 +370,7 @@ var closeNavDetailsAnimated = null;
         if (type === 'nav') return NAV_TEXT[navPosition];
         if (type === 'click') return CLICK_TEXT[clickEffect];
         if (type === 'motion') return MOTION_TEXT[motion];
+        if (type === 'ai-entry') return AI_ENTRY_TEXT[aiEntry];
         return FONT_TEXT[font];
     }
 
@@ -372,7 +379,7 @@ var closeNavDetailsAnimated = null;
 
         var type = button.getAttribute('data-appearance-toggle');
         if (type !== 'theme' && type !== 'font' && type !== 'nav' &&
-            type !== 'click' && type !== 'motion') return;
+            type !== 'click' && type !== 'motion' && type !== 'ai-entry') return;
 
         var text = getText(type);
         var displayText = type === 'click' ? '点击效果' : (type === 'motion' ? '动画效果' : text);
@@ -380,7 +387,11 @@ var closeNavDetailsAnimated = null;
             ? theme
             : (type === 'nav'
                 ? navPosition
-                : (type === 'click' ? clickEffect : (type === 'motion' ? motion : font)));
+                : (type === 'click'
+                    ? clickEffect
+                    : (type === 'motion'
+                        ? motion
+                        : (type === 'ai-entry' ? aiEntry : font))));
         button.setAttribute('data-value', value);
 
         if (type === 'click') {
@@ -414,6 +425,7 @@ var closeNavDetailsAnimated = null;
         document.documentElement.setAttribute('data-font', font);
         document.documentElement.setAttribute('data-nav-position', navPosition);
         document.documentElement.setAttribute('data-click-effect', clickEffect);
+        document.documentElement.setAttribute('data-ai-entry', aiEntry);
         if (window.SiteFont && typeof window.SiteFont.applyMotion === 'function') {
             window.SiteFont.applyMotion(motion);
         } else {
@@ -499,6 +511,9 @@ var closeNavDetailsAnimated = null;
         } else if (type === 'click') {
             clickEffect = clickEffect === 'stars' ? 'off' : 'stars';
             saveValue(CLICK_KEY, clickEffect);
+        } else if (type === 'ai-entry') {
+            aiEntry = aiEntry === 'nav' ? 'ball' : (aiEntry === 'ball' ? 'off' : 'nav');
+            saveValue(AI_ENTRY_KEY, aiEntry);
         } else if (type === 'motion') {
             return;
         } else {
@@ -1448,4 +1463,15 @@ var closeNavDetailsAnimated = null;
             subtree: true
         });
     }
+})();
+
+/* 按需加载 Beta AI 理论学习助手（独立模块，0 消耗站长额度） */
+(function () {
+    'use strict';
+    if (document.getElementById('mlmzy-ai-script')) return;
+    var s = document.createElement('script');
+    s.id = 'mlmzy-ai-script';
+    s.src = '/components/ai-assistant.js?v=1';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
 })();
