@@ -26,6 +26,8 @@
         top: 0;
         z-index: 1000;
         flex-shrink: 0;
+        container-type: inline-size;
+        container-name: mlmzy-topbar;
         background: var(--nav-bg, rgba(255, 255, 255, 0.72));
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
@@ -439,7 +441,7 @@
         max-width: min(500px, calc(100vw - 24px));
     }
 
-    @media (min-width: 1120px) {
+    @container mlmzy-topbar (min-width: 1120px) {
         .nav-more.nav-appearance details[open] > .nav-sub.nav-appearance-menu {
             display: grid;
             grid-template-columns: minmax(194px, auto) minmax(226px, auto);
@@ -1376,9 +1378,12 @@
 
     /* ===== 宽屏：直接入口等宽；“资源/教程/下载”因含图标和箭头适当加宽 ===== */
     @media (min-width: 1366px) {
-        .top-bar {
+        html:not(.ai-topbar-medium):not(.ai-topbar-narrow) .top-bar {
             padding-right: 0.75rem;
         }
+    }
+
+    @container mlmzy-topbar (min-width: 1366px) {
 
         .nav-links > li {
             flex-shrink: 0;
@@ -1423,11 +1428,18 @@
         }
     }
 
-    /* ===== 中等屏幕：稍微收紧，避免栏目拥挤 ===== */
+    /* ===== 中等屏幕：稍微收紧，避免栏目拥挤（按顶栏自身宽度自动触发） ===== */
     @media (min-width: 1120px) and (max-width: 1365px) {
         .top-bar {
             padding: 0 0.5rem 0 1.25rem;
         }
+    }
+
+    html.ai-topbar-medium .top-bar {
+        padding: 0 0.5rem 0 1.25rem;
+    }
+
+    @container mlmzy-topbar (min-width: 1120px) and (max-width: 1365px) {
         .title-text {
             font-size: 19px;
         }
@@ -1478,7 +1490,7 @@
         }
     }
 
-    @media (min-width: 1120px) {
+    @container mlmzy-topbar (min-width: 1120px) {
         .nav-more details[open] > summary img {
             filter: invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
         }
@@ -1490,7 +1502,7 @@
         }
     }
 
-    /* ===== 移动端：只保留标题 + 三横线折叠菜单 ===== */
+    /* ===== 移动端 / 顶栏被 AI 侧栏压缩至 < 1120px：自动切换为已有窄屏顶栏布局 ===== */
     @media (max-width: 1119px) {
         .top-bar {
             height: 56px;
@@ -1501,6 +1513,45 @@
             gap: 6px;
         }
 
+        html[data-nav-position="bottom"] .top-bar {
+            height: calc(56px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        html[data-nav-position="bottom"] body {
+            padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        }
+
+        html[data-nav-position="bottom"] .site-back-to-top {
+            bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        }
+
+        html:has(.nav-toggle-input:checked),
+        html[data-mobile-nav="open"] {
+            overflow: hidden;
+        }
+    }
+
+    html.ai-topbar-narrow .top-bar {
+        height: 56px;
+        padding: 0 1rem;
+        padding-left: max(1rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1rem, env(safe-area-inset-right, 0px));
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    html.ai-topbar-narrow[data-nav-position="bottom"] .top-bar {
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.ai-topbar-narrow:has(.nav-toggle-input:checked),
+    html.ai-topbar-narrow[data-mobile-nav="open"] {
+        overflow: hidden;
+    }
+
+    @container mlmzy-topbar (max-width: 1119px) {
         .site-title {
             min-width: 0;
         }
@@ -1534,19 +1585,6 @@
 
         .mobile-appearance-menu.is-open {
             display: block;
-        }
-
-        html[data-nav-position="bottom"] .top-bar {
-            height: calc(56px + env(safe-area-inset-bottom, 0px));
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-        }
-
-        html[data-nav-position="bottom"] body {
-            padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-        }
-
-        html[data-nav-position="bottom"] .site-back-to-top {
-            bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         }
 
         html[data-nav-position="bottom"] .mobile-appearance-menu {
@@ -1808,12 +1846,6 @@
             visibility: visible;
             transform: none;
             pointer-events: auto;
-        }
-
-        /* 菜单打开时禁止背景滚动（锁在 html 上，避免 html 含 overflow-x: clip 时 body 成为滚动容器导致吸顶顶栏跳回顶部） */
-        html:has(.nav-toggle-input:checked),
-        html[data-mobile-nav="open"] {
-            overflow: hidden;
         }
     }
 

@@ -26,12 +26,12 @@
             baseUrl: 'https://api.deepseek.com/v1',
             models: ['deepseek-chat', 'deepseek-reasoner'],
             defaultModel: 'deepseek-chat',
-            guide: '国内直连稳定，性价比高，支持 V3 对话与 R1 深度思考。',
+            guide: '',
             keyUrl: 'https://platform.deepseek.com/api_keys'
         },
         siliconflow: {
             group: '国内常用',
-            name: '硅基流动（送免费额度）',
+            name: '硅基流动',
             shortName: '硅基流动',
             icon: 'siliconflow.svg',
             apiType: 'openai',
@@ -39,12 +39,12 @@
             baseUrl: 'https://api.siliconflow.cn/v1',
             models: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3', 'THUDM/glm-4-9b-chat'],
             defaultModel: 'Qwen/Qwen2.5-7B-Instruct',
-            guide: '新注册即送免费额度，部分 7B/9B 模型长期免费。',
+            guide: '',
             keyUrl: 'https://cloud.siliconflow.cn/account/ak'
         },
         zhipu: {
             group: '国内常用',
-            name: '智谱 GLM（Flash 免费）',
+            name: '智谱 GLM',
             shortName: '智谱 GLM',
             icon: 'zhipu.svg',
             apiType: 'openai',
@@ -52,7 +52,7 @@
             baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
             models: ['glm-4-flash', 'glm-4-plus', 'glm-4-air'],
             defaultModel: 'glm-4-flash',
-            guide: 'glm-4-flash 提供免费调用额度，适合入门体验。',
+            guide: '',
             keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys'
         },
         qwen: {
@@ -65,7 +65,7 @@
             baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
             models: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
             defaultModel: 'qwen-plus',
-            guide: '阿里云百炼提供新用户免费百万 Token 额度。',
+            guide: '',
             keyUrl: 'https://bailian.console.aliyun.com/'
         },
         kimi: {
@@ -78,7 +78,7 @@
             baseUrl: 'https://api.moonshot.cn/v1',
             models: ['moonshot-v1-8k', 'moonshot-v1-32k'],
             defaultModel: 'moonshot-v1-8k',
-            guide: '擅长长文章梳理与总结，支持长上下文。',
+            guide: '',
             keyUrl: 'https://platform.moonshot.cn/console/api-keys'
         },
         openai: {
@@ -91,7 +91,7 @@
             baseUrl: 'https://api.openai.com/v1',
             models: ['gpt-4o-mini', 'gpt-4o', 'o3-mini'],
             defaultModel: 'gpt-4o-mini',
-            guide: 'OpenAI 官方接口（需海外网络环境）。',
+            guide: '',
             keyUrl: 'https://platform.openai.com/api-keys'
         },
         gemini: {
@@ -104,7 +104,7 @@
             baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
             models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
             defaultModel: 'gemini-2.5-flash',
-            guide: 'Google AI Studio 提供慷慨免费额度（需海外网络环境）。',
+            guide: '',
             keyUrl: 'https://aistudio.google.com/app/apikey'
         },
         claude: {
@@ -117,7 +117,7 @@
             baseUrl: 'https://api.anthropic.com/v1',
             models: ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
             defaultModel: 'claude-3-7-sonnet-latest',
-            guide: 'Anthropic 官方浏览器直连接口（需海外网络环境）。',
+            guide: '',
             keyUrl: 'https://console.anthropic.com/settings/keys'
         },
         grok: {
@@ -130,12 +130,12 @@
             baseUrl: 'https://api.x.ai/v1',
             models: ['grok-3-mini', 'grok-3'],
             defaultModel: 'grok-3-mini',
-            guide: 'xAI 官方 OpenAI 兼容接口（需海外网络环境）。',
+            guide: '',
             keyUrl: 'https://console.x.ai/'
         },
         openrouter: {
             group: '国际主流',
-            name: 'OpenRouter（聚合多模型）',
+            name: 'OpenRouter',
             shortName: 'OpenRouter',
             icon: 'openrouter.svg',
             apiType: 'openai',
@@ -143,7 +143,7 @@
             baseUrl: 'https://openrouter.ai/api/v1',
             models: ['deepseek/deepseek-chat-v3-0324:free', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.7-sonnet'],
             defaultModel: 'deepseek/deepseek-chat-v3-0324:free',
-            guide: '原生支持浏览器直连，聚合全球主流模型，含多种 :free 免费模型。',
+            guide: '',
             keyUrl: 'https://openrouter.ai/keys'
         },
         custom: {
@@ -156,7 +156,7 @@
             baseUrl: '',
             models: [],
             defaultModel: '',
-            guide: '支持任意兼容 /chat/completions 且允许浏览器跨域（CORS）的接口。',
+            guide: '兼容 /chat/completions 且允许浏览器跨域访问的接口。',
             keyUrl: ''
         }
     };
@@ -386,6 +386,7 @@
     var ui = Object.assign({
         mode: 'drawer',
         side: 'right',
+        drawerW: 420,
         floatX: null,
         floatY: null,
         floatW: 430,
@@ -418,6 +419,7 @@
     var activeSessionId = sessions[0].id;
     var activeView = 'chat';
     var isOpen = false;
+    var panelOpenedAt = 0;
     var activeAbort = null;
     var cssReady = false;
 
@@ -580,9 +582,9 @@
                         '<span class="ai-preset-icon-wrap"><img class="ai-preset-icon-preview" id="aiPresetIconPreview" src="' + ICON_BASE + 'deepseek.svg" alt="" aria-hidden="true" /></span>' +
                         '<select id="aiPresetSelect">' +
                             '<optgroup label="国内常用">' +
-                                '<option value="deepseek">DeepSeek（深度求索）</option>' +
-                                '<option value="siliconflow">硅基流动（送免费额度）</option>' +
-                                '<option value="zhipu">智谱 GLM（Flash 免费）</option>' +
+                                '<option value="deepseek">DeepSeek</option>' +
+                                '<option value="siliconflow">硅基流动</option>' +
+                                '<option value="zhipu">智谱 GLM</option>' +
                                 '<option value="qwen">通义千问（阿里云百炼）</option>' +
                                 '<option value="kimi">Kimi（月之暗面）</option>' +
                             '</optgroup>' +
@@ -591,7 +593,7 @@
                                 '<option value="gemini">Google Gemini</option>' +
                                 '<option value="claude">Anthropic Claude</option>' +
                                 '<option value="grok">xAI（Grok）</option>' +
-                                '<option value="openrouter">OpenRouter（聚合多模型）</option>' +
+                                '<option value="openrouter">OpenRouter</option>' +
                             '</optgroup>' +
                             '<optgroup label="其他">' +
                                 '<option value="custom">自定义 OpenAI 兼容接口</option>' +
@@ -649,6 +651,7 @@
                 '</div>' +
             '</div>' +
         '</section>' +
+        '<div class="ai-drawer-resize-handle" id="aiDrawerResizeHandle" title="拖动调节侧边栏宽度" aria-hidden="true"></div>' +
         '<div class="ai-resize-handle" id="aiResizeHandle" title="拖动调节小窗大小" aria-hidden="true"></div>';
 
     function $(id) { return panelEl.querySelector('#' + id); }
@@ -702,10 +705,6 @@
             var rect = ballEl.getBoundingClientRect();
             origL = rect.left;
             origT = rect.top;
-            ballEl.classList.add('is-dragging');
-            ballEl.classList.remove('dock-left', 'dock-right');
-            ballEl.style.left = Math.round(origL) + 'px';
-            ballEl.style.top = Math.round(origT) + 'px';
         }
 
         function updateMove(clientX, clientY) {
@@ -714,6 +713,8 @@
             var dy = clientY - startY;
             if (!moved && (Math.abs(dx) > threshold || Math.abs(dy) > threshold)) {
                 moved = true;
+                ballEl.classList.add('is-dragging');
+                ballEl.classList.remove('dock-left', 'dock-right');
             }
             if (!moved) return false;
             var sbW = getScrollbarWidth();
@@ -724,13 +725,16 @@
             return true;
         }
 
-        function endMove() {
+        function endMove(e, isTouch) {
             if (!dragging) return;
             dragging = false;
             ballEl.classList.remove('is-dragging');
-            /* 无论鼠标还是触屏，只要发生过拖动，必须屏蔽随后紧跟的 click 事件 */
             suppressClickUntil = Date.now() + 450;
             if (!moved) {
+                /* 触屏轻点必须阻止延迟触发的合成 click，防止穿透落到刚弹出的遮罩层上瞬间把窗口关掉 */
+                if (isTouch && e && e.cancelable) {
+                    try { e.preventDefault(); } catch (err) {}
+                }
                 applyBallPosition();
                 setOpen(!isOpen);
                 return;
@@ -755,8 +759,8 @@
             if (didMove) e.preventDefault();
         }, { passive: false });
 
-        ballEl.addEventListener('touchend', endMove, { passive: true });
-        ballEl.addEventListener('touchcancel', endMove, { passive: true });
+        ballEl.addEventListener('touchend', function (e) { endMove(e, true); }, { passive: false });
+        ballEl.addEventListener('touchcancel', function (e) { endMove(e, true); }, { passive: true });
 
         ballEl.addEventListener('mousedown', function (e) {
             if (e.button !== 0 || Date.now() < suppressClickUntil) return;
@@ -768,9 +772,9 @@
             updateMove(e.clientX, e.clientY);
         });
 
-        window.addEventListener('mouseup', function () {
+        window.addEventListener('mouseup', function (e) {
             if (!dragging) return;
-            endMove();
+            endMove(e, false);
         });
 
         ballEl.addEventListener('click', function (e) {
@@ -793,9 +797,22 @@
         return { w: cw, h: ch, x: Math.max(8, Math.min(maxX, x)), y: Math.max(8, Math.min(maxY, y)) };
     }
 
+    function clampDrawerWidth(w) {
+        var maxW = Math.max(360, Math.min(680, Math.floor(window.innerWidth * 0.6)));
+        return Math.max(340, Math.min(maxW, Math.round(w || 420)));
+    }
+
+    function applyDrawerWidth(w) {
+        var cw = clampDrawerWidth(w);
+        ui.drawerW = cw;
+        document.documentElement.style.setProperty('--ai-drawer-w', cw + 'px');
+        return cw;
+    }
+
     function syncPagePushClass() {
         var root = document.documentElement;
         var shouldPush = isOpen && ui.mode === 'drawer' && !isMobileViewport();
+        if (shouldPush) applyDrawerWidth(ui.drawerW);
         root.classList.toggle('ai-drawer-open-right', shouldPush && ui.side !== 'left');
         root.classList.toggle('ai-drawer-open-left', shouldPush && ui.side === 'left');
     }
@@ -910,6 +927,38 @@
         handle.addEventListener('pointercancel', endResize);
     })();
 
+    /* 抽屉内侧边沿拖动调节宽度（实时联动页面挤压宽度并持久化） */
+    (function bindDrawerResize() {
+        var resizing = false, startX = 0, origW = 420;
+        var handle = $('aiDrawerResizeHandle');
+        if (!handle) return;
+        handle.addEventListener('pointerdown', function (e) {
+            if (ui.mode !== 'drawer' || isMobileViewport()) return;
+            e.preventDefault();
+            resizing = true;
+            startX = e.clientX;
+            origW = clampDrawerWidth(ui.drawerW);
+            panelEl.classList.add('is-resizing');
+            document.documentElement.classList.add('ai-drawer-resizing');
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        handle.addEventListener('pointermove', function (e) {
+            if (!resizing) return;
+            var dx = e.clientX - startX;
+            var nextW = ui.side === 'left' ? (origW + dx) : (origW - dx);
+            applyDrawerWidth(nextW);
+        });
+        function endResize() {
+            if (!resizing) return;
+            resizing = false;
+            panelEl.classList.remove('is-resizing');
+            document.documentElement.classList.remove('ai-drawer-resizing');
+            saveUi();
+        }
+        handle.addEventListener('pointerup', endResize);
+        handle.addEventListener('pointercancel', endResize);
+    })();
+
     function setView(view) {
         activeView = view;
         $('aiViewChat').hidden = view !== 'chat';
@@ -924,6 +973,7 @@
 
     function setOpen(open) {
         isOpen = !!open;
+        if (isOpen) panelOpenedAt = Date.now();
         if (isOpen && !cssReady) revealAfterCss();
         panelEl.classList.toggle('is-open', isOpen);
         panelEl.setAttribute('aria-hidden', String(!isOpen));
@@ -965,8 +1015,11 @@
 
         if (previewImg) previewImg.src = ICON_BASE + p.icon;
         if (guideEl) {
-            guideEl.innerHTML = escapeHtml(p.guide) +
-                (p.keyUrl ? ' <a href="' + p.keyUrl + '" target="_blank" rel="noopener noreferrer">前往获取 API Key ↗</a>' : '');
+            var parts = [];
+            if (p.guide) parts.push(escapeHtml(p.guide));
+            if (p.keyUrl) parts.push('<a href="' + p.keyUrl + '" target="_blank" rel="noopener noreferrer">前往获取 API Key ↗</a>');
+            guideEl.innerHTML = parts.join(' ');
+            guideEl.hidden = !parts.length;
         }
         if (urlField) urlField.hidden = presetKey !== 'custom';
         if (overwriteFields) {
@@ -1067,12 +1120,11 @@
             guide.className = 'ai-empty-guide';
             if (!hasKey) {
                 guide.innerHTML =
-                    '<h3>欢迎使用 AI 理论学习助手（测试版）</h3>' +
-                    '<p>采用 <strong>浏览器直连</strong> 模式：你的 API Key 仅保存在本机浏览器，绝不上传本站，也不消耗站长额度。</p>' +
+                    '<h3>欢迎使用 AI 理论学习助手</h3>' +
+                    '<p>采用 <strong>浏览器直连</strong> 模式：你的 API Key 仅保存在本机浏览器中，直连所选 AI 平台，不经由本站中转，隐私安全。</p>' +
                     '<ul class="ai-guide-list">' +
-                        '<li><strong>国内推荐</strong>：DeepSeek、智谱 GLM（<code>glm-4-flash</code> 免费）、硅基流动（送免费额度）、通义千问、Kimi；</li>' +
-                        '<li><strong>国际推荐</strong>：OpenAI、Google Gemini、Anthropic Claude、xAI Grok、OpenRouter；</li>' +
-                        '<li>支持<strong>总结文章、解读观点、站内找书导览、自定义上下文（3～10 轮）</strong>与 Token 用量统计。</li>' +
+                        '<li>支持 DeepSeek、通义千问、智谱 GLM、硅基流动、Kimi 及 OpenAI、Gemini、Claude 等主流平台；</li>' +
+                        '<li>支持<strong>总结本页、解读观点、站内找书导览、自定义上下文（3～10 轮）</strong>与 Token 用量统计。</li>' +
                     '</ul>' +
                     '<div class="ai-btn-row">' +
                         '<button class="ai-btn is-primary" type="button" id="aiEmptyGoSettings">立即配置 API Key</button>' +
@@ -1575,7 +1627,10 @@
     /* ===== 事件绑定 ===== */
     function bindEvents() {
         $('aiBtnClose').addEventListener('click', function () { setOpen(false); });
-        backdropEl.addEventListener('click', function () { setOpen(false); });
+        backdropEl.addEventListener('click', function () {
+            if (Date.now() - panelOpenedAt < 350) return;
+            setOpen(false);
+        });
         backdropEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
         backdropEl.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
 
@@ -1798,7 +1853,7 @@
             var link = document.createElement('link');
             link.id = 'mlmzy-ai-css';
             link.rel = 'stylesheet';
-            link.href = '/components/ai-assistant.css?v=3';
+            link.href = '/components/ai-assistant.css?v=6';
             link.onload = revealAfterCss;
             link.onerror = revealAfterCss;
             (document.head || document.documentElement).appendChild(link);

@@ -73,7 +73,7 @@
                 '<button class="reader-btn" type="button" data-reader-lh="2.1" aria-pressed="' + String(lh === '2.1') + '">宽松</button>' +
             '</div>' +
             '<button class="reader-btn reader-reset" type="button" data-reader-reset>重置</button>' +
-            '<button class="reader-btn reader-ai-summary" type="button" data-article-ai-summary>✦ AI 总结</button>' +
+            '<button class="reader-btn reader-ai-summary" type="button" data-article-ai-summary disabled aria-disabled="true" title="AI 总结功能调试中，暂未开放">✦ AI 总结（即将开放）</button>' +
         '</div>';
     }
 
@@ -902,7 +902,9 @@
             return;
         }
 
-        if (event.target.closest('[data-article-ai-summary]')) {
+        var aiSumBtn = event.target.closest('[data-article-ai-summary]');
+        if (aiSumBtn) {
+            if (aiSumBtn.disabled || aiSumBtn.getAttribute('aria-disabled') === 'true') return;
             var headingEl = document.querySelector('.article-heading-title');
             var bodyEl = document.getElementById('articleBody');
             var artTitle = headingEl ? headingEl.textContent.trim() : document.title;

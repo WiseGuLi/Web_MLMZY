@@ -55,9 +55,9 @@ html[data-ai-entry="off"] .nav-ai-trigger {
     display: none !important;
 }
 
-/* ===== 打开桌面端侧边栏时平滑压缩网页与顶栏宽度，并自动紧凑顶栏防截断 ===== */
+/* ===== 打开桌面端侧边栏时平滑压缩网页宽度（顶栏通过自身容器宽度自动适配，无需魔改顶栏样式） ===== */
 @media (min-width: 769px) {
-    html.ai-drawer-layout-ready body {
+    html.ai-drawer-layout-ready:not(.ai-drawer-resizing) body {
         transition: padding-left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
                     padding-right 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
@@ -70,52 +70,13 @@ html[data-ai-entry="off"] .nav-ai-trigger {
         padding-left: var(--ai-drawer-w, 420px) !important;
     }
 
-    /* 底栏模式下 .top-bar 是 fixed，需要同步让出侧边栏宽度 */
+    /* 底栏模式下 .top-bar 为 fixed，同步让出侧边栏宽度 */
     html[data-nav-position="bottom"].ai-drawer-open-right .top-bar {
         right: var(--ai-drawer-w, 420px) !important;
     }
 
     html[data-nav-position="bottom"].ai-drawer-open-left .top-bar {
         left: var(--ai-drawer-w, 420px) !important;
-    }
-
-    /* 侧栏开启时收紧顶栏横向间距，彻底防止「外观 / 更多」被截断 */
-    html.ai-drawer-open-right .top-bar,
-    html.ai-drawer-open-left .top-bar {
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
-    }
-
-    html.ai-drawer-open-right .top-bar .title-text,
-    html.ai-drawer-open-left .top-bar .title-text {
-        font-size: 18px !important;
-    }
-
-    html.ai-drawer-open-right .top-bar .nav-links,
-    html.ai-drawer-open-left .top-bar .nav-links {
-        gap: 2px !important;
-    }
-
-    html.ai-drawer-open-right .top-bar .nav-links > li > a,
-    html.ai-drawer-open-left .top-bar .nav-links > li > a,
-    html.ai-drawer-open-right .top-bar .nav-more > details > summary,
-    html.ai-drawer-open-left .top-bar .nav-more > details > summary {
-        padding-left: 7px !important;
-        padding-right: 7px !important;
-        gap: 4px !important;
-        font-size: 14px !important;
-    }
-}
-
-/* 中等宽度桌面打开 420px 侧栏时隐藏顶栏一级小图标，确保 10 个导航项全部完整可见 */
-@media (min-width: 1120px) and (max-width: 1580px) {
-    html.ai-drawer-open-right .top-bar .nav-links > li > a > img,
-    html.ai-drawer-open-left .top-bar .nav-links > li > a > img,
-    html.ai-drawer-open-right .top-bar .nav-more > details > summary > img,
-    html.ai-drawer-open-left .top-bar .nav-more > details > summary > img,
-    html.ai-drawer-open-right .top-bar .nav-art-icon,
-    html.ai-drawer-open-left .top-bar .nav-art-icon {
-        display: none !important;
     }
 }
 
@@ -169,12 +130,20 @@ html[data-ai-entry="ball"] .mlmzy-ai-ball.is-ready {
     visibility: hidden !important;
 }
 
+/* 扩大隐形触控热区，即使贴边藏进去一半依然轻松好点好拖 */
+.mlmzy-ai-ball::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+}
+
 .mlmzy-ai-ball.dock-right {
-    transform: translate3d(42%, 0, 0);
+    transform: translate3d(48%, 0, 0);
 }
 
 .mlmzy-ai-ball.dock-left {
-    transform: translate3d(-42%, 0, 0);
+    transform: translate3d(-48%, 0, 0);
 }
 
 .mlmzy-ai-ball.dock-right:hover,
@@ -188,13 +157,13 @@ html[data-ai-entry="ball"] .mlmzy-ai-ball.is-ready {
 
 @media (hover: none), (pointer: coarse) {
     .mlmzy-ai-ball.dock-right {
-        transform: translate3d(24%, 0, 0);
-        opacity: 0.94;
+        transform: translate3d(46%, 0, 0);
+        opacity: 0.9;
     }
 
     .mlmzy-ai-ball.dock-left {
-        transform: translate3d(-24%, 0, 0);
-        opacity: 0.94;
+        transform: translate3d(-46%, 0, 0);
+        opacity: 0.9;
     }
 }
 
@@ -388,9 +357,51 @@ html[data-theme="dark"] .mlmzy-ai-ball.is-text-mode {
 }
 
 .mlmzy-ai-panel.mode-float.is-dragging,
-.mlmzy-ai-panel.mode-float.is-resizing {
+.mlmzy-ai-panel.mode-float.is-resizing,
+.mlmzy-ai-panel.mode-drawer.is-resizing {
     transition: none !important;
     user-select: none;
+}
+
+/* 抽屉内侧边沿拖动手柄：桌面端可自由调节抽屉宽度 */
+.ai-drawer-resize-handle {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    cursor: ew-resize;
+    z-index: 12;
+    touch-action: none;
+}
+
+.mlmzy-ai-panel.mode-drawer.side-right .ai-drawer-resize-handle {
+    display: block;
+    left: -5px;
+}
+
+.mlmzy-ai-panel.mode-drawer.side-left .ai-drawer-resize-handle {
+    display: block;
+    right: -5px;
+}
+
+.ai-drawer-resize-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--red, #9e1414);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.16s ease;
+}
+
+.ai-drawer-resize-handle:hover::after,
+.mlmzy-ai-panel.mode-drawer.is-resizing .ai-drawer-resize-handle::after {
+    opacity: 0.72;
 }
 
 .ai-resize-handle {
@@ -1218,7 +1229,8 @@ html[data-theme="dark"] .ai-status-msg.is-ok {
     }
 
     .ai-desktop-layout-btn,
-    .ai-resize-handle {
+    .ai-resize-handle,
+    .ai-drawer-resize-handle {
         display: none !important;
     }
 }

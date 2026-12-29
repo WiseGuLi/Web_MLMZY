@@ -20,8 +20,13 @@ var closeNavDetailsAnimated = null;
         }
     }
 
+    function getTopBarWidth() {
+        var tb = document.querySelector('.top-bar');
+        return tb && tb.clientWidth ? tb.clientWidth : window.innerWidth;
+    }
+
     function isWideScreen() {
-        return window.matchMedia('(min-width: 1120px)').matches;
+        return getTopBarWidth() >= 1120;
     }
 
     function isBottomListOpen() {
@@ -29,10 +34,17 @@ var closeNavDetailsAnimated = null;
     }
 
     var wideQuery = window.matchMedia('(min-width: 1120px)');
-    var lastMode = wideQuery.matches ? 'wide' : 'narrow';
+    var lastMode = isWideScreen() ? 'wide' : 'narrow';
+
+    function syncTopBarWidthClasses() {
+        var w = getTopBarWidth();
+        document.documentElement.classList.toggle('ai-topbar-narrow', w < 1120);
+        document.documentElement.classList.toggle('ai-topbar-medium', w >= 1120 && w <= 1365);
+    }
 
     function resetModeIfChanged() {
-        var mode = wideQuery.matches ? 'wide' : 'narrow';
+        syncTopBarWidthClasses();
+        var mode = isWideScreen() ? 'wide' : 'narrow';
         if (mode === lastMode) return;
 
         closeMore();
@@ -50,9 +62,25 @@ var closeNavDetailsAnimated = null;
 
     window.addEventListener('resize', resetModeIfChanged, { passive: true });
 
-    /* 某些嵌入式/缩放场景下 resize 不触发，用尺寸监听兜底 */
+    /* 监听页面及顶栏实际宽度（包含 AI 侧栏挤压宽度），自动按已有顶栏断点响应 */
     if (typeof window.ResizeObserver === 'function') {
-        new window.ResizeObserver(resetModeIfChanged).observe(document.documentElement);
+        var topBarResizeObs = new window.ResizeObserver(resetModeIfChanged);
+        topBarResizeObs.observe(document.documentElement);
+        var bindTopBarObs = function () {
+            var tb = document.querySelector('.top-bar');
+            if (tb) {
+                topBarResizeObs.observe(tb);
+                resetModeIfChanged();
+                return true;
+            }
+            return false;
+        };
+        if (!bindTopBarObs() && typeof window.MutationObserver === 'function') {
+            var tbWait = new window.MutationObserver(function () {
+                if (bindTopBarObs()) tbWait.disconnect();
+            });
+            tbWait.observe(document.body || document.documentElement, { childList: true, subtree: true });
+        }
     }
 
     document.addEventListener('click', function (event) {
@@ -1500,13 +1528,22 @@ var closeNavDetailsAnimated = null;
     }
 })();
 
-/* 按需加载 Beta AI 理论学习助手（独立模块，0 消耗站长额度） */
+/* 按需加载 Beta AI 理论学习助手与页面切换动画（试运行：文库 ↔ 文章） */
 (function () {
     'use strict';
-    if (document.getElementById('mlmzy-ai-script')) return;
-    var s = document.createElement('script');
-    s.id = 'mlmzy-ai-script';
-    s.src = '/components/ai-assistant.js?v=3';
-    s.defer = true;
-    (document.head || document.documentElement).appendChild(s);
+    var head = document.head || document.documentElement;
+    if (!document.getElementById('mlmzy-ai-script')) {
+        var s = document.createElement('script');
+        s.id = 'mlmzy-ai-script';
+        s.src = '/components/ai-assistant.js?v=6';
+        s.defer = true;
+        head.appendChild(s);
+    }
+    if (!document.getElementById('mlmzy-page-trans-script')) {
+        var t = document.createElement('script');
+        t.id = 'mlmzy-page-trans-script';
+        t.src = '/components/page-transition.js?v=2';
+        t.defer = true;
+        head.appendChild(t);
+    }
 })();

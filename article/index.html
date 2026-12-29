@@ -719,17 +719,13 @@
         }
 
         .reader-reset {
-            margin-left: auto;
+            margin-left: 0;
         }
 
         @media (max-width: 640px) {
             .article-reader-bar {
                 padding: 10px 12px;
                 gap: 8px 12px;
-            }
-
-            .reader-reset {
-                margin-left: 0;
             }
         }
 
@@ -775,18 +771,16 @@
         }
 
         .reader-ai-summary {
-            margin-left: auto;
-            border-color: var(--red) !important;
-            background: var(--red-soft) !important;
-            color: var(--red) !important;
+            margin-left: 0;
+            border-color: var(--line) !important;
+            background: var(--paper-deep) !important;
+            color: var(--muted) !important;
             font-weight: 600;
         }
 
-        .reader-ai-summary:hover,
-        .reader-ai-summary:focus-visible {
-            background: var(--red-fill) !important;
-            border-color: var(--red-fill) !important;
-            color: var(--on-red) !important;
+        .reader-ai-summary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         /* ----- 文章自动目录（宽屏严格仿 DeepSeek 右侧悬浮线：文字与横线同行对齐；窄屏悬浮抽屉 + 轻量锁底滚动） ----- */
@@ -1516,7 +1510,7 @@
     <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=152"></script>
     <script src="/components/markdown-it/texmath.js?v=152"></script>
     <script src="/components/katex/katex.min.js?v=152"></script>
-    <script src="/article-page.js?v=153"></script>
+    <script src="/article-page.js?v=154"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
