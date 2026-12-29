@@ -33,6 +33,20 @@ export async function onRequestGet(context) {
         return textResponse('文章路径不合法。', 400);
     }
 
+    const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+    const cacheKey = cache
+        ? new Request(
+            url.origin + '/api/article?category=' + encodeURIComponent(category) + '&name=' + encodeURIComponent(name),
+            { method: 'GET' }
+        )
+        : null;
+    if (cache && cacheKey) {
+        try {
+            const cached = await cache.match(cacheKey);
+            if (cached) return cached;
+        } catch (err) {}
+    }
+
     const target = R2_ORIGIN + '/' + ['文章', category, name + '.md']
         .map((part) => encodeURIComponent(part))
         .join('/');
@@ -53,11 +67,18 @@ export async function onRequestGet(context) {
     }
 
     const body = await upstream.text();
-    return new Response(body, {
+    const out = new Response(body, {
         headers: {
             'Content-Type': 'text/markdown; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
+            'Cache-Control': 'public, max-age=300, s-maxage=900',
             'X-Content-Type-Options': 'nosniff'
         }
     });
+    if (cache && cacheKey) {
+        const putPromise = cache.put(cacheKey, out.clone()).catch(() => {});
+        if (context && typeof context.waitUntil === 'function') {
+            context.waitUntil(putPromise);
+        }
+    }
+    return out;
 }

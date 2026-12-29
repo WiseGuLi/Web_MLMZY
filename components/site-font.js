@@ -291,11 +291,33 @@
     randomizeLoadingMask();
 
     var activeLoadingNodes = [];
+    var STAR_ANIM_URL = '/icons/图标动画/mlm-anim-3-loop.svg?v=2';
+    var starSvgBlob = null;
+    var starSvgFetching = false;
+
+    function warmStarSvgBlob() {
+        if (starSvgBlob || starSvgFetching || typeof window.fetch !== 'function') return;
+        starSvgFetching = true;
+        window.fetch(STAR_ANIM_URL, { cache: 'force-cache' })
+            .then(function (res) { return res.ok ? res.blob() : null; })
+            .then(function (blob) { if (blob) starSvgBlob = blob; })
+            .catch(function () {})
+            .finally(function () { starSvgFetching = false; });
+    }
 
     function visibleLoadingNodes() {
         return Array.prototype.filter.call(document.querySelectorAll('.is-loading'), function (node) {
             return !node.hidden;
         });
+    }
+
+    function revokeBannerStarBlob(banner) {
+        if (!banner) return;
+        var img = banner.querySelector('.loading-star-anim');
+        if (img && img.dataset && img.dataset.blobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            try { URL.revokeObjectURL(img.dataset.blobUrl); } catch (e) {}
+            delete img.dataset.blobUrl;
+        }
     }
 
     function ensureLoadingBanner(node) {
@@ -307,7 +329,14 @@
         banner.setAttribute('aria-hidden', 'true');
         var star = document.createElement('img');
         star.className = 'loading-star-anim';
-        star.src = '/icons/图标动画/mlm-anim-3.svg?t=' + Date.now();
+        if (starSvgBlob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            var blobUrl = URL.createObjectURL(starSvgBlob);
+            star.dataset.blobUrl = blobUrl;
+            star.src = blobUrl;
+        } else {
+            star.src = STAR_ANIM_URL;
+            warmStarSvgBlob();
+        }
         star.alt = '';
         star.draggable = false;
         var cal = document.createElement('span');
@@ -322,7 +351,10 @@
         for (var i = 0; i < stale.length; i++) {
             stale[i].classList.remove('has-loading-banner');
             var b = stale[i].querySelector(':scope > .loading-banner');
-            if (b) b.remove();
+            if (b) {
+                revokeBannerStarBlob(b);
+                b.remove();
+            }
         }
     }
 

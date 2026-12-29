@@ -24,6 +24,17 @@ export async function onRequestGet(context) {
         return jsonResponse({ error: 'Unknown category', images: [] }, 400);
     }
 
+    const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+    const cacheKey = cache
+        ? new Request(url.origin + '/api/art-images?category=' + encodeURIComponent(category), { method: 'GET' })
+        : null;
+    if (cache && cacheKey) {
+        try {
+            const cached = await cache.match(cacheKey);
+            if (cached) return cached;
+        } catch (err) {}
+    }
+
     const prefix = PREFIX + category + '/';
     let payload;
     try {
@@ -62,5 +73,12 @@ export async function onRequestGet(context) {
         return a.name.localeCompare(b.name, 'zh-CN', { numeric: true });
     });
 
-    return jsonResponse({ images, count: images.length, category }, 200, 'public, max-age=300');
+    const out = jsonResponse({ images, count: images.length, category }, 200, 'public, max-age=300, s-maxage=900');
+    if (cache && cacheKey) {
+        const putPromise = cache.put(cacheKey, out.clone()).catch(() => {});
+        if (context && typeof context.waitUntil === 'function') {
+            context.waitUntil(putPromise);
+        }
+    }
+    return out;
 }

@@ -989,7 +989,8 @@
             bottom: calc(100% + 6px);
         }
 
-        .book-download-menu button {
+        .book-download-menu button,
+        .book-download-menu a {
             display: block;
             width: 100%;
             padding: 9px 10px;
@@ -1002,13 +1003,16 @@
             font-weight: 600;
             line-height: 1.4;
             text-align: left;
+            text-decoration: none;
             white-space: nowrap;
             cursor: pointer;
             transition: background 0.15s ease, color 0.15s ease;
         }
 
         .book-download-menu button:hover,
-        .book-download-menu button:focus-visible {
+        .book-download-menu button:focus-visible,
+        .book-download-menu a:hover,
+        .book-download-menu a:focus-visible {
             background: var(--red-soft);
             color: var(--ink);
             outline: none;
@@ -1028,7 +1032,8 @@
             min-width: 0;
         }
 
-        .book-list.view-double .book-download-menu button {
+        .book-list.view-double .book-download-menu button,
+        .book-list.view-double .book-download-menu a {
             text-align: center;
         }
 
@@ -1638,7 +1643,7 @@
             background: var(--paper);
             color: var(--ink);
             font-family: var(--sans);
-            font-size: 15px;
+            font-size: 16px;
         }
 
         .secret-input:focus {
