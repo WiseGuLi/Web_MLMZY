@@ -151,7 +151,83 @@
             }
             var narrowMedia = window.matchMedia('(max-width: 700px)');
             var threeColMedia = window.matchMedia('(min-width: 1100px)');
-            var desiredView = 'single';
+            var VIEW_MODE_KEY = 'mlmzy-library-view-mode';
+            var COVER_MANIFEST_URL = '/data/pdf-covers.json?v=1';
+            var COVER_CACHE_NAME = 'mlmzy-pdf-covers-v1';
+            var coverBase = 'https://b2.mlmzy.org/pdf-covers/';
+            var coverSet = null;
+            var coverManifestPromise = null;
+            var cachedCoverUrls = Object.create(null);
+            var lastRenderedActualView = '';
+
+            function readViewPref() {
+                try {
+                    var saved = window.localStorage.getItem(VIEW_MODE_KEY);
+                    if (saved === 'single' || saved === 'double' || saved === 'cover') return saved;
+                } catch (e) {}
+                return 'single';
+            }
+
+            function saveViewPref(mode) {
+                try {
+                    window.localStorage.setItem(VIEW_MODE_KEY, mode);
+                } catch (e) {}
+            }
+
+            function loadCoverManifest() {
+                if (coverSet) return Promise.resolve(coverSet);
+                if (coverManifestPromise) return coverManifestPromise;
+                coverManifestPromise = fetch(COVER_MANIFEST_URL, { cache: 'default' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        var map = Object.create(null);
+                        if (data && typeof data.base === 'string' && data.base) coverBase = data.base;
+                        if (data && Array.isArray(data.items)) {
+                            for (var i = 0; i < data.items.length; i++) {
+                                map[data.items[i]] = true;
+                            }
+                        }
+                        coverSet = map;
+                        return coverSet;
+                    })
+                    .catch(function (err) {
+                        console.warn('封面清单加载失败:', err);
+                        coverSet = Object.create(null);
+                        return coverSet;
+                    });
+                return coverManifestPromise;
+            }
+
+            function getBookCoverUrl(book) {
+                if (!book || book.secret || !coverSet) return '';
+                if (book.fileName && coverSet[book.fileName]) {
+                    return coverBase + encodeURIComponent(book.fileName + '.webp');
+                }
+                if (book.title && coverSet[book.title]) {
+                    return coverBase + encodeURIComponent(book.title + '.webp');
+                }
+                return '';
+            }
+
+            function warmBrowserCoverCache(url) {
+                if (!url || cachedCoverUrls[url] || !('caches' in window)) return;
+                cachedCoverUrls[url] = true;
+                try {
+                    window.caches.open(COVER_CACHE_NAME).then(function (cache) {
+                        return cache.match(url).then(function (hit) {
+                            if (hit) return;
+                            return fetch(url, { mode: 'no-cors', cache: 'force-cache' }).then(function (res) {
+                                if (res) return cache.put(url, res);
+                            });
+                        });
+                    }).catch(function () {});
+                } catch (e) {}
+            }
+
+            var desiredView = readViewPref();
             var viewAnimationTimer = null;
             var bottomSpace = document.getElementById('libraryBottomSpace');
             var bottomSpaceBase = bottomSpace ? Math.round(bottomSpace.getBoundingClientRect().height) : 180;
@@ -501,26 +577,48 @@
                 return 2;
             }
 
-            /* 全集始终单列；普通书籍按当前单双列设置显示。 */
+            /* 全集始终单列（不含封面预览）；普通书籍按当前单列/双列/封面预览设置显示。 */
+            function getActualView() {
+                if (getSelectedCategory() === '全集') return 'single';
+                if (narrowMedia.matches) return desiredView === 'cover' ? 'cover' : 'single';
+                return desiredView;
+            }
+
             function syncViewClasses() {
                 var isCollection = getSelectedCategory() === '全集';
-                var actualView = (isCollection || narrowMedia.matches) ? 'single' : desiredView;
+                var actualView = getActualView();
                 bookList.classList.toggle('view-double', actualView === 'double');
+                bookList.classList.toggle('view-cover', actualView === 'cover');
                 if (libraryContainer) {
                     libraryContainer.classList.toggle(
                         'is-three-col',
-                        actualView === 'double' && threeColMedia.matches
+                        (actualView === 'double' || actualView === 'cover') && threeColMedia.matches
                     );
                 }
+                var dtBtn = document.querySelector('.library-detail-toggle');
+                if (dtBtn) dtBtn.hidden = (isCollection || actualView === 'cover');
             }
 
-            /* 单列、双列、三列共用此函数；只切换 class，不重建书籍节点。 */
+            /* 单列、双列、三列、封面预览共用此函数；进出封面预览时重建节点以按需加载封面。 */
             function applyViewMode() {
+                var prevView = lastRenderedActualView;
+                var actualView = getActualView();
                 syncViewClasses();
 
                 viewButtons.forEach(function (button) {
-                    button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === desiredView));
+                    button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === actualView));
                 });
+
+                var needRebuild = books.length > 0 && ((prevView === 'cover') !== (actualView === 'cover'));
+                if (needRebuild) {
+                    if (actualView === 'cover' && !coverSet) {
+                        loadCoverManifest().then(function () {
+                            if (getActualView() === 'cover') renderBooks();
+                        });
+                    } else {
+                        renderBooks();
+                    }
+                }
 
                 /* 切换布局时播放一次轻微淡入，避免卡片位置突然跳变。 */
                 bookList.classList.remove('is-view-switching');
@@ -1285,9 +1383,138 @@
                 return details;
             }
 
+            /* ===== 封面放大预览弹窗 ===== */
+            var coverLightboxState = {
+                el: null,
+                img: null,
+                title: null,
+                author: null,
+                closeBtn: null,
+                lastFocus: null
+            };
+
+            function closeCoverLightbox() {
+                if (!coverLightboxState.el || coverLightboxState.el.hidden) return;
+                coverLightboxState.el.hidden = true;
+                if (coverLightboxState.img) coverLightboxState.img.removeAttribute('src');
+                if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('cover-lightbox');
+                if (coverLightboxState.lastFocus && typeof coverLightboxState.lastFocus.focus === 'function') {
+                    coverLightboxState.lastFocus.focus({ preventScroll: true });
+                }
+            }
+
+            function ensureCoverLightbox() {
+                if (coverLightboxState.el) return coverLightboxState.el;
+                var wrap = document.createElement('div');
+                wrap.id = 'mlmzyCoverLightbox';
+                wrap.className = 'cover-lightbox';
+                wrap.setAttribute('role', 'dialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.setAttribute('aria-labelledby', 'coverLightboxTitle');
+                wrap.hidden = true;
+                wrap.innerHTML =
+                    '<div class="cover-lightbox-backdrop" data-cover-close="1"></div>' +
+                    '<div class="cover-lightbox-panel">' +
+                        '<button type="button" class="cover-lightbox-close" data-cover-close="1" aria-label="关闭封面预览">×</button>' +
+                        '<div class="cover-lightbox-stage">' +
+                            '<img class="cover-lightbox-img" alt="" decoding="async" />' +
+                        '</div>' +
+                        '<div class="cover-lightbox-meta">' +
+                            '<h3 class="cover-lightbox-title" id="coverLightboxTitle"></h3>' +
+                            '<p class="cover-lightbox-author"></p>' +
+                        '</div>' +
+                    '</div>';
+                document.body.appendChild(wrap);
+                coverLightboxState.el = wrap;
+                coverLightboxState.img = wrap.querySelector('.cover-lightbox-img');
+                coverLightboxState.title = wrap.querySelector('.cover-lightbox-title');
+                coverLightboxState.author = wrap.querySelector('.cover-lightbox-author');
+                coverLightboxState.closeBtn = wrap.querySelector('.cover-lightbox-close');
+
+                wrap.addEventListener('click', function (ev) {
+                    if (ev.target && ev.target.closest('[data-cover-close]')) closeCoverLightbox();
+                });
+                document.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Escape' && coverLightboxState.el && !coverLightboxState.el.hidden) {
+                        closeCoverLightbox();
+                    }
+                });
+                return wrap;
+            }
+
+            function openCoverLightbox(book, coverUrl) {
+                if (!coverUrl) return;
+                ensureCoverLightbox();
+                coverLightboxState.lastFocus = document.activeElement;
+                coverLightboxState.img.src = coverUrl;
+                coverLightboxState.img.alt = '《' + book.title + '》封面';
+                coverLightboxState.title.textContent = '《' + book.title + '》';
+                coverLightboxState.author.textContent = book.authorDisplay || '';
+                coverLightboxState.el.hidden = false;
+                if (window.MlmzyModalLock) window.MlmzyModalLock.lock('cover-lightbox', coverLightboxState.el);
+                if (coverLightboxState.closeBtn) coverLightboxState.closeBtn.focus({ preventScroll: true });
+            }
+
+            function createBookCoverElement(book) {
+                var wrap = document.createElement('div');
+                wrap.className = 'book-cover-wrap';
+
+                var placeholder = document.createElement('div');
+                placeholder.className = 'book-cover-placeholder';
+                var phTag = document.createElement('span');
+                phTag.className = 'book-cover-ph-tag';
+                phTag.textContent = book.secret ? '保密文献' : '暂无封面';
+                var phTitle = document.createElement('span');
+                phTitle.className = 'book-cover-ph-title';
+                phTitle.textContent = book.title;
+                var phAuthor = document.createElement('span');
+                phAuthor.className = 'book-cover-ph-author';
+                phAuthor.textContent = book.authorDisplay || '';
+                placeholder.appendChild(phTag);
+                placeholder.appendChild(phTitle);
+                if (book.authorDisplay) placeholder.appendChild(phAuthor);
+                wrap.appendChild(placeholder);
+
+                var coverUrl = getBookCoverUrl(book);
+                if (coverUrl) {
+                    placeholder.hidden = true;
+                    var trigger = document.createElement('button');
+                    trigger.type = 'button';
+                    trigger.className = 'book-cover-trigger';
+                    trigger.setAttribute('aria-label', '放大预览《' + book.title + '》封面');
+
+                    var img = document.createElement('img');
+                    img.className = 'book-cover-img';
+                    img.alt = '《' + book.title + '》封面';
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.addEventListener('load', function () {
+                        img.classList.add('is-loaded');
+                        warmBrowserCoverCache(coverUrl);
+                    });
+                    img.addEventListener('error', function () {
+                        trigger.remove();
+                        placeholder.hidden = false;
+                    });
+                    img.src = coverUrl;
+
+                    trigger.appendChild(img);
+                    trigger.addEventListener('click', function () {
+                        openCoverLightbox(book, coverUrl);
+                    });
+                    wrap.appendChild(trigger);
+                }
+
+                return wrap;
+            }
+
             function createBookItem(book, terms, category) {
                 var li = document.createElement('li');
                 li.className = 'book-item';
+
+                if (getActualView() === 'cover') {
+                    li.appendChild(createBookCoverElement(book));
+                }
 
                 /* 搜索命中简介或引用时自动展开，并播放入场动画。 */
                 if (terms.length) {
@@ -1444,7 +1671,7 @@
                 li.appendChild(actions);
 
                 li.addEventListener('mouseenter', function () {
-                    if (!hoverMedia.matches || bookList.classList.contains('view-double') || detailMode !== 'auto') return;
+                    if (!hoverMedia.matches || bookList.classList.contains('view-double') || bookList.classList.contains('view-cover') || detailMode !== 'auto') return;
                     activeBookItem = li;
                     li.classList.add('is-expanded');
                     updateBottomSpace();
@@ -1646,6 +1873,7 @@
                     ? '搜索全集名，可用空格分割关键词'
                     : '搜索当前分类中的书名、简介或引用，可用空格分割关键词');
                 syncViewClasses();
+                lastRenderedActualView = getActualView();
 
                 if (category === '全集') {
                     renderCollections(terms);
@@ -1974,6 +2202,9 @@
                     } else {
                         requests.push(Promise.resolve({ collections: [], rowCount: 0 }));
                     }
+                    if (desiredView === 'cover') {
+                        requests.push(loadCoverManifest());
+                    }
 
                     var results = await Promise.all(requests);
 
@@ -2057,7 +2288,9 @@
 
             viewButtons.forEach(function (button) {
                 button.addEventListener('click', function () {
-                    desiredView = button.getAttribute('data-view') === 'double' ? 'double' : 'single';
+                    var mode = button.getAttribute('data-view');
+                    desiredView = (mode === 'double' || mode === 'cover') ? mode : 'single';
+                    saveViewPref(desiredView);
                     applyViewMode();
                 });
             });

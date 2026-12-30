@@ -931,12 +931,13 @@
             display: none;
         }
 
-        /* 首页箴言左下角收藏五角星关键样式内联，彻底消除 collections.css 到达前 SVG 撑大闪烁 */
+        /* 首页箴言左下角收藏五角星关键样式内联，最高层级与扩大点击热区，防止误触翻转箴言卡片 */
         .mlmzy-fav-btn--quote {
             position: absolute;
             left: 14px;
             bottom: 12px;
-            z-index: 3;
+            z-index: 20;
+            transform: translateZ(36px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -948,6 +949,14 @@
             background: transparent;
             color: rgba(255, 250, 242, 0.78);
             cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .mlmzy-fav-btn--quote::before {
+            content: "";
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
         }
 
         .mlmzy-fav-btn--quote svg {
@@ -2762,6 +2771,7 @@
 
                 var quoteFavBtn = document.getElementById('quoteFavBtn');
                 var defaultQuoteObj = { text: '没有革命的理论，就不会有革命的运动。', source: '列宁《怎么办？》' };
+                var suppressFlipUntil = 0;
 
                 function syncQuoteFavBtn(quote) {
                     if (!quoteFavBtn || !quote || !quote.text) return;
@@ -2777,9 +2787,18 @@
 
                 if (quoteFavBtn) {
                     syncQuoteFavBtn(defaultQuoteObj);
+                    var blockCardEvent = function (event) {
+                        suppressFlipUntil = Date.now() + 400;
+                        event.stopPropagation();
+                    };
+                    quoteFavBtn.addEventListener('pointerdown', blockCardEvent, true);
+                    quoteFavBtn.addEventListener('mousedown', blockCardEvent, true);
+                    quoteFavBtn.addEventListener('touchstart', blockCardEvent, { capture: true, passive: true });
                     quoteFavBtn.addEventListener('click', function (event) {
+                        suppressFlipUntil = Date.now() + 400;
                         event.preventDefault();
                         event.stopPropagation();
+                        if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
                         var q = currentQuote || defaultQuoteObj;
                         if (!q || !q.text || !window.MlmzyCollections) return;
                         var id = 'quote::' + q.text.replace(/\s+/g, ' ').trim().slice(0, 180);
@@ -2790,7 +2809,7 @@
                             source: q.source || '',
                             url: '/'
                         });
-                    });
+                    }, true);
                 }
 
                 function renderQuote(quote) {
@@ -2832,6 +2851,7 @@
                 }
 
                 card.addEventListener('click', function (event) {
+                    if (Date.now() < suppressFlipUntil) return;
                     if (event.target && event.target.closest && event.target.closest('#quoteFavBtn')) return;
                     flipCard();
                 });
