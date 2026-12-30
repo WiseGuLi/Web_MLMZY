@@ -832,7 +832,38 @@
         color: var(--nav-red, #cc0000);
     }
 
-    /* ===== 顶栏用户头像关键尺寸内联：避免 auth.css 异步到达前 128px 原图瞬间撑大闪烁 ===== */
+    /* ===== 顶栏 AI 按钮与用户头像关键尺寸内联：彻底避免外部 CSS 到达前闪烁变形 ===== */
+    .nav-ai-entry {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .nav-ai-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        padding: 0 11px;
+        border: 1px solid var(--red, #9e1414);
+        border-radius: 999px;
+        background: var(--red-soft, rgba(158, 20, 20, 0.08));
+        color: var(--red, #9e1414);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    html[data-ai-entry="ball"] .nav-ai-entry,
+    html[data-ai-entry="ball"] .nav-ai-trigger,
+    html[data-ai-entry="off"] .nav-ai-entry,
+    html[data-ai-entry="off"] .nav-ai-trigger {
+        display: none !important;
+    }
+
     .nav-user-entry {
         display: flex;
         align-items: center;

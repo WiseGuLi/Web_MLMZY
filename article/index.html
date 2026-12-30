@@ -567,6 +567,7 @@
         .article-meta {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 4px 18px;
             margin-top: 9px;
             color: var(--muted);
@@ -1456,6 +1457,7 @@
     <link rel="stylesheet" href="/components/katex/katex.min.css?v=152" />
     <script src="/components/site-font.js?v=155"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
+    <link rel="stylesheet" id="mlmzy-collections-css" href="/components/collections.css?v=2" />
 </head>
 <body>
 
@@ -1518,11 +1520,11 @@
     <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=152"></script>
     <script src="/components/markdown-it/texmath.js?v=152"></script>
     <script src="/components/katex/katex.min.js?v=152"></script>
-    <script src="/article-page.js?v=156"></script>
+    <script src="/article-page.js?v=157"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=158')
+        fetch('/components/nav.html?v=159')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1547,6 +1549,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=160"></script>
+    <script src="/components/nav.js?v=161"></script>
 </body>
 </html>

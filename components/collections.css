@@ -3,45 +3,48 @@
    全站规则：所有文字 font-size >= 14px；完整适配浅色/深色/手机端
    ===================================================================== */
 
-/* ===== 极简黄色五角星收藏按钮 ===== */
+/* ===== 极简黄色五角星收藏按钮（无边框极简样式） ===== */
 .mlmzy-fav-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    border: 1px solid var(--line, #e2ddd2);
-    border-radius: 6px;
-    background: var(--card, #fffefb);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
     color: var(--muted, #7c7368);
     cursor: pointer;
     flex-shrink: 0;
     vertical-align: middle;
     -webkit-tap-highlight-color: transparent;
-    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+    transition: color 0.16s ease, background 0.16s ease, transform 0.14s ease;
 }
 
 .mlmzy-fav-btn svg {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
     pointer-events: none;
     transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 
 .mlmzy-fav-btn:hover,
 .mlmzy-fav-btn:focus-visible {
-    border-color: #d99b00;
     color: #d99b00;
-    background: rgba(234, 179, 8, 0.1);
+    background: rgba(234, 179, 8, 0.12);
     outline: none;
 }
 
 .mlmzy-fav-btn.is-active {
-    border-color: rgba(202, 138, 4, 0.5);
-    background: rgba(234, 179, 8, 0.14);
+    background: transparent;
     color: #eab308;
+}
+
+.mlmzy-fav-btn.is-active:hover,
+.mlmzy-fav-btn.is-active:focus-visible {
+    background: rgba(234, 179, 8, 0.12);
 }
 
 .mlmzy-fav-btn.is-active svg {
@@ -50,55 +53,49 @@
     transform: scale(1.08);
 }
 
-html[data-theme="dark"] .mlmzy-fav-btn.is-active {
-    border-color: rgba(250, 204, 21, 0.45);
-    background: rgba(250, 204, 21, 0.14);
-}
-
 html[data-theme="dark"] .mlmzy-fav-btn.is-active svg {
     fill: #facc15;
     stroke: #fde047;
 }
 
 .mlmzy-fav-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.9);
 }
 
 /* 紧凑型（文章正文元信息栏 / 文章列表行） */
 .mlmzy-fav-btn--compact {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
 }
 
 .mlmzy-fav-btn--compact svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
 }
 
-/* 首页深红箴言卡片右下角专用 */
+/* 首页深红箴言卡片左下角专用（不影响右侧来源文字排版） */
 .mlmzy-fav-btn--quote {
     position: absolute;
-    right: 16px;
-    bottom: 14px;
+    left: 14px;
+    bottom: 12px;
+    right: auto;
     z-index: 3;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
+    border: 0;
     border-radius: 50%;
-    border: 1px solid rgba(255, 250, 242, 0.28);
-    background: rgba(0, 0, 0, 0.16);
-    color: rgba(255, 250, 242, 0.85);
+    background: transparent;
+    color: rgba(255, 250, 242, 0.78);
 }
 
 .mlmzy-fav-btn--quote:hover,
 .mlmzy-fav-btn--quote:focus-visible {
-    border-color: #fde047;
-    background: rgba(250, 204, 21, 0.22);
+    background: rgba(250, 204, 21, 0.18);
     color: #fde047;
 }
 
 .mlmzy-fav-btn--quote.is-active {
-    border-color: rgba(253, 224, 71, 0.72);
-    background: rgba(250, 204, 21, 0.22);
+    background: transparent;
     color: #fde047;
 }
 

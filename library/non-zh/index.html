@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/icons/pwa/icon-192.png" />
     <title>非汉语文库 | 马列毛主义学习站</title>
     <link rel="stylesheet" href="/components/library.css?v=156" />
+    <link rel="stylesheet" id="mlmzy-collections-css" href="/components/collections.css?v=2" />
     <link rel="stylesheet" href="/components/loading.css?v=153" />
     <script src="/components/site-font.js?v=155"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
@@ -119,7 +120,7 @@
     <!-- ========================================================= -->
     <!-- 加载导航栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=158')
+        fetch('/components/nav.html?v=159')
             .then(response => response.text())
             .then(data => {
                 document.getElementById('nav-placeholder').innerHTML = data;
@@ -135,8 +136,8 @@
     </script>
 
     <!-- 文库：按 URL 中的 library 参数读取对应 CSV，不在源码中写死书籍数据 -->
-    <script src="/components/library.js?v=155"></script>
+    <script src="/components/library.js?v=156"></script>
 
-    <script src="/components/nav.js?v=160"></script>
+    <script src="/components/nav.js?v=161"></script>
 </body>
 </html>

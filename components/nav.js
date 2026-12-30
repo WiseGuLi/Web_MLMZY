@@ -1917,7 +1917,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-collections-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-collections-script';
-    s.src = '/components/collections.js?v=1';
+    s.src = '/components/collections.js?v=2';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

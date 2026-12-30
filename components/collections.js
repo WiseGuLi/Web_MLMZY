@@ -13,7 +13,7 @@
     var TYPE_LABELS = { article: '文章', book: '文库书籍', quote: '箴言' };
 
     var STAR_SVG =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polygon points="12 2.6 14.9 8.5 21.4 9.4 16.7 14 17.8 20.5 12 17.4 6.2 20.5 7.3 14 2.6 9.4 9.1 8.5 12 2.6"></polygon>' +
         '</svg>';
 
@@ -24,6 +24,7 @@
         syncedUid: 0,
         pendingConflict: false,
         syncing: false,
+        lastSyncOk: true,
         lastSyncNote: ''
     };
 
@@ -34,7 +35,7 @@
         var link = document.createElement('link');
         link.id = 'mlmzy-collections-css';
         link.rel = 'stylesheet';
-        link.href = '/components/collections.css?v=1';
+        link.href = '/components/collections.css?v=2';
         (document.head || document.documentElement).appendChild(link);
     }
 
@@ -166,16 +167,19 @@
             .then(function (data) {
                 state.syncing = false;
                 if (data && data.ok) {
+                    state.lastSyncOk = true;
                     state.lastSyncNote = '已同步云端（' + state.items.length + ' / ' + MAX_ITEMS + ' 条）';
                     notifyChange();
                     return true;
                 }
+                state.lastSyncOk = false;
                 state.lastSyncNote = (data && data.error) || '云端同步失败';
                 notifyChange();
                 return false;
             })
             .catch(function () {
                 state.syncing = false;
+                state.lastSyncOk = false;
                 state.lastSyncNote = '网络异常，已暂存本机';
                 notifyChange();
                 return false;
@@ -676,12 +680,13 @@
                     return;
                 }
                 if (ok) return pushCloud();
+                return false;
             }).finally(function () {
                 syncBtn.disabled = false;
                 if (!state.pendingConflict) {
                     statusEl.hidden = false;
-                    statusEl.className = 'mlmzy-col-status is-ok';
-                    statusEl.textContent = state.lastSyncNote || '同步完成。';
+                    statusEl.className = 'mlmzy-col-status ' + (state.lastSyncOk ? 'is-ok' : 'is-err');
+                    statusEl.textContent = state.lastSyncNote || (state.lastSyncOk ? '同步完成。' : '云端同步失败。');
                 }
             });
         });

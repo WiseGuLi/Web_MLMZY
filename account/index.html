@@ -624,6 +624,7 @@
     <link rel="stylesheet" href="/components/loading.css?v=153" />
     <script src="/components/site-font.js?v=155"></script>
     <link rel="stylesheet" href="/components/site-font.css?v=152" />
+    <link rel="stylesheet" id="mlmzy-collections-css" href="/components/collections.css?v=2" />
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -872,7 +873,7 @@
 
     <div id="footer-placeholder"></div>
 
-    <script src="/components/nav.js?v=160"></script>
+    <script src="/components/nav.js?v=161"></script>
     <script>
         (function () {
             'use strict';
@@ -1496,7 +1497,7 @@
                 }
             })();
 
-            fetch('/components/nav.html?v=158')
+            fetch('/components/nav.html?v=159')
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
                     document.getElementById('nav-placeholder').innerHTML = html;

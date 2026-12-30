@@ -58,7 +58,7 @@ function sanitizeItems(raw) {
 export async function onRequestGet(context) {
     const { env } = context;
     const auth = await getAuthenticatedUser(context);
-    if (!auth) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
+    if (!auth || !auth.ok || !auth.row) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
 
     try {
         await ensureUserCollectionsTable(env.USERS_DB);
@@ -90,12 +90,12 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPut(context) {
-    const originErr = assertSameOrigin(context.request);
-    if (originErr) return originErr;
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
 
     const { env } = context;
     const auth = await getAuthenticatedUser(context);
-    if (!auth) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
+    if (!auth || !auth.ok || !auth.row) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
 
     let body;
     try {
@@ -135,12 +135,12 @@ export async function onRequestPut(context) {
 }
 
 export async function onRequestDelete(context) {
-    const originErr = assertSameOrigin(context.request);
-    if (originErr) return originErr;
+    const originCheck = assertSameOrigin(context.request);
+    if (!originCheck.ok) return originCheck.response;
 
     const { env } = context;
     const auth = await getAuthenticatedUser(context);
-    if (!auth) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
+    if (!auth || !auth.ok || !auth.row) return jsonResponse({ ok: false, error: '请先登录账号。' }, 401);
 
     try {
         await ensureUserCollectionsTable(env.USERS_DB);
