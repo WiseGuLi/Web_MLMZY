@@ -795,8 +795,8 @@
             display: none;
         }
 
-        .article-toc-rail:hover,
-        .article-toc-rail:focus-within {
+        .article-toc-rail:not(.is-dismissed):hover,
+        .article-toc-rail:not(.is-dismissed):focus-within {
             border-color: var(--line);
             background: var(--card);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
@@ -828,13 +828,13 @@
             transition: background-color 0.15s ease, color 0.15s ease, gap 0.2s ease;
         }
 
-        .article-toc-rail:hover .toc-card-link,
-        .article-toc-rail:focus-within .toc-card-link {
+        .article-toc-rail:not(.is-dismissed):hover .toc-card-link,
+        .article-toc-rail:not(.is-dismissed):focus-within .toc-card-link {
             gap: 12px;
         }
 
-        .article-toc-rail:hover .toc-card-link:hover,
-        .article-toc-rail:focus-within .toc-card-link:focus-visible {
+        .article-toc-rail:not(.is-dismissed):hover .toc-card-link:hover,
+        .article-toc-rail:not(.is-dismissed):focus-within .toc-card-link:focus-visible {
             background: var(--surface-hover);
             color: var(--ink);
             outline: none;
@@ -855,8 +855,8 @@
             transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
         }
 
-        .article-toc-rail:hover .toc-card-text,
-        .article-toc-rail:focus-within .toc-card-text {
+        .article-toc-rail:not(.is-dismissed):hover .toc-card-text,
+        .article-toc-rail:not(.is-dismissed):focus-within .toc-card-text {
             max-width: 240px;
             opacity: 1;
             pointer-events: auto;
@@ -971,6 +971,7 @@
             padding-bottom: 10px;
             margin-bottom: 8px;
             border-bottom: 1px solid var(--line);
+            touch-action: none;
         }
 
         .toc-drawer-title {
@@ -1501,11 +1502,11 @@
     <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=152"></script>
     <script src="/components/markdown-it/texmath.js?v=152"></script>
     <script src="/components/katex/katex.min.js?v=152"></script>
-    <script src="/article-page.js?v=152"></script>
+    <script src="/article-page.js?v=153"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=153')
+        fetch('/components/nav.html?v=156')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1517,7 +1518,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=153')
+        fetch('/components/footer.html?v=155')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1530,6 +1531,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=153"></script>
+    <script src="/components/nav.js?v=156"></script>
 </body>
 </html>

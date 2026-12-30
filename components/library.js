@@ -896,6 +896,7 @@
                 if (!secretModalState.el || secretModalState.el.hidden) return;
                 secretModalState.el.hidden = true;
                 document.documentElement.classList.remove('secret-modal-open');
+                if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('secret');
                 if (secretModalState.lastFocus && typeof secretModalState.lastFocus.focus === 'function') {
                     secretModalState.lastFocus.focus({ preventScroll: true });
                 }
@@ -1137,6 +1138,7 @@
                 secretModalState.statusEl.hidden = true;
                 secretModalState.el.hidden = false;
                 document.documentElement.classList.add('secret-modal-open');
+                if (window.MlmzyModalLock) window.MlmzyModalLock.lock('secret', secretModalState.el);
                 secretModalState.step1Input.focus({ preventScroll: true });
             }
 

@@ -1071,6 +1071,146 @@ var closeNavDetailsAnimated = null;
         link.remove();
     }
 
+    /* ===== 统一弹窗背景锁屏工具（支持多层嵌套弹窗，彻底禁止滚动/点击/键盘操作后方内容） ===== */
+    var MlmzyModalLock = (function () {
+        var stack = [];
+        var touchStartY = 0;
+
+        function ensureLockStyle() {
+            if (document.getElementById('mlmzy-modal-lock-style')) return;
+            var st = document.createElement('style');
+            st.id = 'mlmzy-modal-lock-style';
+            /* 仅锁定 html 滚动（禁止给 body 设 overflow:hidden，否则 sticky 顶栏会在滚屏后跳出视口）；
+               触控与滚轮穿透已由下方捕获阶段监听器统一拦截。 */
+            st.textContent =
+                'html.mlmzy-modal-lock{' +
+                'overflow:hidden!important;overscroll-behavior:none!important;' +
+                '}';
+            (document.head || document.documentElement).appendChild(st);
+        }
+
+        function getTop() {
+            for (var i = stack.length - 1; i >= 0; i--) {
+                var item = stack[i];
+                if (item && item.el && !item.el.hidden && document.contains(item.el)) {
+                    return item.el;
+                }
+            }
+            return null;
+        }
+
+        function syncClass() {
+            var active = Boolean(getTop());
+            document.documentElement.classList.toggle('mlmzy-modal-lock', active);
+        }
+
+        function findScrollable(target, boundary) {
+            var node = target;
+            while (node && node !== boundary && node !== document.body && node !== document.documentElement) {
+                if (node.nodeType === 1) {
+                    var cs = window.getComputedStyle(node);
+                    var oy = cs ? cs.overflowY : '';
+                    if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && node.scrollHeight > node.clientHeight + 1) {
+                        return node;
+                    }
+                }
+                node = node.parentNode;
+            }
+            return null;
+        }
+
+        document.addEventListener('wheel', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (!topEl.contains(e.target)) {
+                e.preventDefault();
+                return;
+            }
+            var scroller = findScrollable(e.target, topEl);
+            if (!scroller) {
+                e.preventDefault();
+                return;
+            }
+            if ((e.deltaY < 0 && scroller.scrollTop <= 0) ||
+                (e.deltaY > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) {
+                e.preventDefault();
+            }
+        }, { capture: true, passive: false });
+
+        document.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length === 1) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { capture: true, passive: true });
+
+        document.addEventListener('touchmove', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (!topEl.contains(e.target)) {
+                e.preventDefault();
+                return;
+            }
+            var scroller = findScrollable(e.target, topEl);
+            if (!scroller) {
+                e.preventDefault();
+                return;
+            }
+            if (e.touches && e.touches.length === 1) {
+                var dy = e.touches[0].clientY - touchStartY;
+                if ((dy > 0 && scroller.scrollTop <= 0) ||
+                    (dy < 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) {
+                    e.preventDefault();
+                }
+            }
+        }, { capture: true, passive: false });
+
+        document.addEventListener('keydown', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (e.key === 'Tab') {
+                var focusables = Array.prototype.slice.call(
+                    topEl.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')
+                ).filter(function (el) {
+                    return el.offsetParent !== null || el === document.activeElement;
+                });
+                if (!focusables.length) {
+                    e.preventDefault();
+                    return;
+                }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey) {
+                    if (!topEl.contains(document.activeElement) || document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    }
+                } else if (!topEl.contains(document.activeElement) || document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+                return;
+            }
+            if (!topEl.contains(document.activeElement) &&
+                (e.key === ' ' || e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home' || e.key === 'End' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                e.preventDefault();
+            }
+        }, true);
+
+        return {
+            lock: function (id, el) {
+                ensureLockStyle();
+                stack = stack.filter(function (item) { return item.id !== id; });
+                stack.push({ id: id, el: el });
+                syncClass();
+            },
+            unlock: function (id) {
+                stack = stack.filter(function (item) { return item.id !== id; });
+                syncClass();
+            }
+        };
+    })();
+    window.MlmzyModalLock = MlmzyModalLock;
+
     function openModal() {
         var current = getModal();
         if (!current) return;
@@ -1089,6 +1229,7 @@ var closeNavDetailsAnimated = null;
         });
         current.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        MlmzyModalLock.lock('download', current);
         var status = getStatus();
         if (status) status.hidden = true;
         var confirmBox = getConfirmBox();
@@ -1106,6 +1247,7 @@ var closeNavDetailsAnimated = null;
         }
         current.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        MlmzyModalLock.unlock('download');
         var confirmBox = getConfirmBox();
         if (confirmBox) confirmBox.hidden = true;
         if (lastFocus && typeof lastFocus.focus === 'function') {
@@ -1228,6 +1370,7 @@ var closeNavDetailsAnimated = null;
         if (!m || m.hidden) return;
         m.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        MlmzyModalLock.unlock('apk-update');
     }
 
     function openApkUpdateModal(info, currentVer) {
@@ -1253,6 +1396,9 @@ var closeNavDetailsAnimated = null;
         }
         m.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        MlmzyModalLock.lock('apk-update', m);
+        var closeBtn = m.querySelector('.download-modal-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
 
     function syncDownloadModalFromInfo(info) {
@@ -1394,6 +1540,7 @@ var closeNavDetailsAnimated = null;
         syncLangUI();
         current.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('lang', current);
         var closeButton = current.querySelector('.download-modal-close');
         if (closeButton) closeButton.focus({ preventScroll: true });
     }
@@ -1403,6 +1550,7 @@ var closeNavDetailsAnimated = null;
         if (!current || current.hidden) return;
         current.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('lang');
         if (langLastFocus && typeof langLastFocus.focus === 'function') {
             langLastFocus.focus({ preventScroll: true });
         }
@@ -1483,4 +1631,217 @@ var closeNavDetailsAnimated = null;
         });
         envObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
     }
+})();
+
+/* 全站「使用条款与隐私说明」弹窗（正文读取自 /data/terms.yaml，无目录） */
+(function () {
+    'use strict';
+
+    var TERMS_YAML_URL = '/data/terms.yaml?v=2';
+    var termsModalEl = null;
+    var termsCache = null;
+    var termsLoading = false;
+    var termsLastFocus = null;
+
+    function injectTermsStyles() {
+        if (document.getElementById('mlmzy-terms-modal-style')) return;
+        var st = document.createElement('style');
+        st.id = 'mlmzy-terms-modal-style';
+        st.textContent =
+            '.mlmzy-terms-modal{position:fixed;inset:0;z-index:1650;display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:none;font-family:var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);}' +
+            '.mlmzy-terms-modal[hidden]{display:none!important;}' +
+            '.mlmzy-terms-backdrop{position:absolute;inset:0;background:rgba(14,14,16,0.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;}' +
+            '.mlmzy-terms-panel{position:relative;z-index:1;width:min(620px,100%);max-height:min(82dvh,720px);display:flex;flex-direction:column;border:1px solid var(--line,#e2ddd2);border-top:3px solid var(--red-fill,#9e1414);border-radius:10px;background:var(--card,#fffefb);color:var(--ink,#1d1b19);box-shadow:0 22px 54px rgba(0,0,0,0.28);overflow:hidden;}' +
+            '.mlmzy-terms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line,#e2ddd2);flex-shrink:0;touch-action:none;}' +
+            '.mlmzy-terms-kicker{margin:0 0 2px;color:var(--red,#9e1414);font-size:14px;font-weight:700;letter-spacing:0.05em;}' +
+            '.mlmzy-terms-title{margin:0;font-family:var(--serif,serif);font-size:21px;font-weight:700;line-height:1.3;}' +
+            '.mlmzy-terms-meta{margin:4px 0 0;color:var(--muted,#68625b);font-size:14px;line-height:1.45;}' +
+            '.mlmzy-terms-close{width:34px;height:34px;border:1px solid var(--line,#e2ddd2);border-radius:6px;background:var(--paper,#faf9f5);color:var(--ink-soft,#302d2a);font-size:20px;line-height:1;cursor:pointer;flex-shrink:0;}' +
+            '.mlmzy-terms-close:hover{border-color:var(--red,#9e1414);color:var(--red,#9e1414);}' +
+            '.mlmzy-terms-body{padding:16px 20px 20px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.75;color:var(--ink-soft,#302d2a);}' +
+            '.mlmzy-terms-sec{margin-bottom:18px;}' +
+            '.mlmzy-terms-sec:last-child{margin-bottom:0;}' +
+            '.mlmzy-terms-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--serif,serif);font-size:17px;font-weight:700;color:var(--ink,#1d1b19);line-height:1.4;}' +
+            '.mlmzy-terms-sec h3::before{content:"";width:4px;height:16px;border-radius:1px;background:var(--red,#9e1414);flex-shrink:0;}' +
+            '.mlmzy-terms-sec ul{margin:0 0 0 1.2rem;padding:0;}' +
+            '.mlmzy-terms-sec li{margin-bottom:7px;font-size:15px;line-height:1.7;}' +
+            '.mlmzy-terms-sec li:last-child{margin-bottom:0;}' +
+            '.mlmzy-terms-sec strong{color:var(--ink,#1d1b19);}' +
+            '.mlmzy-terms-note{margin-top:16px;padding:11px 14px;border-left:3px solid var(--red,#9e1414);border-radius:4px;background:var(--paper-deep,#f1efe9);color:var(--ink-soft,#302d2a);font-size:14px;line-height:1.65;}' +
+            '.mlmzy-terms-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line,#e2ddd2);background:var(--paper,#faf9f5);flex-shrink:0;touch-action:none;}' +
+            '.mlmzy-terms-ok{min-height:38px;padding:6px 20px;border:1px solid var(--red-fill,#9e1414);border-radius:6px;background:var(--red-fill,#9e1414);color:var(--on-red,#fffaf2);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;}' +
+            '.mlmzy-terms-ok:hover{background:var(--red-fill-hover,#1d1b19);border-color:var(--red-fill-hover,#1d1b19);}' +
+            '@media(max-width:520px){.mlmzy-terms-head{padding:14px 16px 12px;}.mlmzy-terms-body{padding:14px 16px 16px;}.mlmzy-terms-foot{padding:10px 16px;}}';
+        (document.head || document.documentElement).appendChild(st);
+    }
+
+    function escapeHtml(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatInline(s) {
+        return escapeHtml(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function parseTermsYaml(text) {
+        var doc = { title: '使用条款与隐私说明', subtitle: '', updated: '', note: '', sections: [] };
+        var lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+        var curSec = null;
+        var inItems = false;
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            var trim = line.trim();
+            if (!trim || trim.charAt(0) === '#') continue;
+
+            if (/^title:\s*/.test(line)) { doc.title = line.replace(/^title:\s*/, '').trim(); continue; }
+            if (/^subtitle:\s*/.test(line)) { doc.subtitle = line.replace(/^subtitle:\s*/, '').trim(); continue; }
+            if (/^updated:\s*/.test(line)) { doc.updated = line.replace(/^updated:\s*/, '').trim(); continue; }
+            if (/^note:\s*/.test(line)) { doc.note = line.replace(/^note:\s*/, '').trim(); continue; }
+            if (/^sections:\s*$/.test(line)) { curSec = null; inItems = false; continue; }
+
+            var headMatch = line.match(/^\s*-\s+heading:\s*(.+)$/);
+            if (headMatch) {
+                curSec = { heading: headMatch[1].trim(), items: [] };
+                doc.sections.push(curSec);
+                inItems = false;
+                continue;
+            }
+            if (/^\s*items:\s*$/.test(line)) {
+                inItems = true;
+                continue;
+            }
+            var itemMatch = line.match(/^\s{4,}-\s+(.+)$/);
+            if (itemMatch && curSec && inItems) {
+                curSec.items.push(itemMatch[1].trim());
+            }
+        }
+        return doc;
+    }
+
+    function renderTermsDoc(doc) {
+        if (!termsModalEl) return;
+        var titleEl = termsModalEl.querySelector('#mlmzyTermsTitle');
+        var metaEl = termsModalEl.querySelector('#mlmzyTermsMeta');
+        var bodyEl = termsModalEl.querySelector('#mlmzyTermsBody');
+
+        titleEl.textContent = doc.title || '使用条款与隐私说明';
+        var metaParts = [];
+        if (doc.subtitle) metaParts.push(doc.subtitle);
+        if (doc.updated) metaParts.push('最后更新：' + doc.updated);
+        metaEl.textContent = metaParts.join(' · ');
+
+        var html = '';
+        for (var i = 0; i < doc.sections.length; i++) {
+            var sec = doc.sections[i];
+            html += '<section class="mlmzy-terms-sec">';
+            html += '<h3>' + escapeHtml(sec.heading) + '</h3>';
+            if (sec.items && sec.items.length) {
+                html += '<ul>';
+                for (var j = 0; j < sec.items.length; j++) {
+                    html += '<li>' + formatInline(sec.items[j]) + '</li>';
+                }
+                html += '</ul>';
+            }
+            html += '</section>';
+        }
+        if (doc.note) {
+            html += '<p class="mlmzy-terms-note">' + formatInline(doc.note) + '</p>';
+        }
+        bodyEl.innerHTML = html;
+    }
+
+    function ensureTermsModal() {
+        if (termsModalEl) return termsModalEl;
+        injectTermsStyles();
+        termsModalEl = document.createElement('div');
+        termsModalEl.className = 'mlmzy-terms-modal';
+        termsModalEl.id = 'mlmzyTermsModal';
+        termsModalEl.hidden = true;
+        termsModalEl.innerHTML =
+            '<div class="mlmzy-terms-backdrop" data-terms-close></div>' +
+            '<section class="mlmzy-terms-panel" role="dialog" aria-modal="true" aria-labelledby="mlmzyTermsTitle">' +
+                '<header class="mlmzy-terms-head">' +
+                    '<div>' +
+                        '<p class="mlmzy-terms-kicker">条款与隐私</p>' +
+                        '<h2 class="mlmzy-terms-title" id="mlmzyTermsTitle">使用条款与隐私说明</h2>' +
+                        '<p class="mlmzy-terms-meta" id="mlmzyTermsMeta" data-no-i18n></p>' +
+                    '</div>' +
+                    '<button class="mlmzy-terms-close" type="button" aria-label="关闭条款弹窗" data-terms-close>×</button>' +
+                '</header>' +
+                '<div class="mlmzy-terms-body" id="mlmzyTermsBody" data-no-i18n>正在加载条款内容…</div>' +
+                '<footer class="mlmzy-terms-foot">' +
+                    '<button class="mlmzy-terms-ok" type="button" data-terms-close>我知道了</button>' +
+                '</footer>' +
+            '</section>';
+        document.body.appendChild(termsModalEl);
+
+        termsModalEl.querySelectorAll('[data-terms-close]').forEach(function (el) {
+            el.addEventListener('click', closeTermsModal);
+        });
+        if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
+            window.SiteI18n.translateSubtree(termsModalEl);
+        }
+        return termsModalEl;
+    }
+
+    function openTermsModal() {
+        var modal = ensureTermsModal();
+        termsLastFocus = document.activeElement;
+        modal.hidden = false;
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('terms', modal);
+        var closeBtn = modal.querySelector('.mlmzy-terms-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+        if (termsCache) {
+            renderTermsDoc(termsCache);
+            return;
+        }
+        if (termsLoading) return;
+        termsLoading = true;
+        fetch(TERMS_YAML_URL, { cache: 'no-cache' })
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            })
+            .then(function (txt) {
+                termsCache = parseTermsYaml(txt);
+                renderTermsDoc(termsCache);
+            })
+            .catch(function () {
+                var bodyEl = modal.querySelector('#mlmzyTermsBody');
+                if (bodyEl) bodyEl.textContent = '条款内容加载失败，请刷新页面后重试。';
+            })
+            .finally(function () {
+                termsLoading = false;
+            });
+    }
+
+    function closeTermsModal() {
+        if (!termsModalEl || termsModalEl.hidden) return;
+        termsModalEl.hidden = true;
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('terms');
+        if (termsLastFocus && document.contains(termsLastFocus) && typeof termsLastFocus.focus === 'function') {
+            termsLastFocus.focus({ preventScroll: true });
+        }
+        termsLastFocus = null;
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-terms-open]')) {
+            e.preventDefault();
+            openTermsModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && termsModalEl && !termsModalEl.hidden) {
+            closeTermsModal();
+        }
+    });
+
+    window.openTermsModal = openTermsModal;
 })();

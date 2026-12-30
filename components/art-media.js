@@ -303,6 +303,7 @@
         modal.hidden = false;
         document.documentElement.classList.add('media-modal-open');
         document.body.classList.add('media-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('media', modal);
 
         var embed = toEmbedUrl(video.url);
         if (embed) {
@@ -323,6 +324,7 @@
         modal.hidden = true;
         document.documentElement.classList.remove('media-modal-open');
         document.body.classList.remove('media-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('media');
         player.src = 'about:blank';
         if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') {
             lastFocus.focus();

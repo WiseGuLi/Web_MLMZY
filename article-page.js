@@ -151,11 +151,16 @@
             }
         });
 
-        /* 阻止遮罩层上的触控/滚轮穿透到后方文章，同时避免切换 body overflow 引发整页重排卡顿 */
+        /* 阻止遮罩层与抽屉头部的触控/滚轮穿透到后方文章，同时避免切换 body overflow 引发整页重排卡顿 */
         var backdropEl = drawer.querySelector('.toc-drawer-backdrop');
         if (backdropEl) {
             backdropEl.addEventListener('touchmove', function (event) { event.preventDefault(); }, { passive: false });
             backdropEl.addEventListener('wheel', function (event) { event.preventDefault(); }, { passive: false });
+        }
+        var drawerHeadEl = drawer.querySelector('.toc-drawer-head');
+        if (drawerHeadEl) {
+            drawerHeadEl.addEventListener('touchmove', function (event) { event.preventDefault(); }, { passive: false });
+            drawerHeadEl.addEventListener('wheel', function (event) { event.preventDefault(); }, { passive: false });
         }
 
         document.addEventListener('keydown', function (event) {
@@ -164,12 +169,31 @@
             }
         });
 
+        /* 宽屏目录点击跳转后立即收起，鼠标移出或触控再次点击目录条时恢复可展开 */
+        rail.addEventListener('pointerleave', function () {
+            rail.classList.remove('is-dismissed');
+        });
+        rail.addEventListener('pointerdown', function (event) {
+            if (event.pointerType === 'touch' && rail.classList.contains('is-dismissed')) {
+                rail.classList.remove('is-dismissed');
+            }
+        }, { passive: true });
+        document.addEventListener('pointerdown', function (event) {
+            if (rail.classList.contains('is-dismissed') && !rail.contains(event.target)) {
+                rail.classList.remove('is-dismissed');
+            }
+        }, { passive: true });
+
         function handleTocJump(event) {
             var btn = event.target && event.target.closest ? event.target.closest('[data-toc-target]') : null;
             if (!btn) return;
             var targetId = btn.getAttribute('data-toc-target');
             var el = targetId ? document.getElementById(targetId) : null;
             if (!el) return;
+            if (typeof btn.blur === 'function') btn.blur();
+            if (rail.contains(btn)) {
+                rail.classList.add('is-dismissed');
+            }
             setTocDrawerOpen(false);
             setActiveTocId(targetId);
             el.scrollIntoView({ behavior: 'smooth', block: 'start' });

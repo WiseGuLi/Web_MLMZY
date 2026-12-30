@@ -716,7 +716,7 @@
     <div id="footer-placeholder"></div>
 
     <script>
-        fetch('/components/nav.html?v=153')
+        fetch('/components/nav.html?v=156')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -728,7 +728,7 @@
                 console.warn('顶栏加载失败:', err);
             });
 
-        fetch('/components/footer.html?v=153')
+        fetch('/components/footer.html?v=155')
             .then(function (res) {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1127,6 +1127,7 @@
                 modal.hidden = false;
                 document.documentElement.classList.add('video-modal-open');
                 document.body.classList.add('video-modal-open');
+                if (window.MlmzyModalLock) window.MlmzyModalLock.lock('video', modal);
 
                 var embed = toEmbedUrl(video.url);
                 if (embed) {
@@ -1150,6 +1151,7 @@
                 modal.hidden = true;
                 document.documentElement.classList.remove('video-modal-open');
                 document.body.classList.remove('video-modal-open');
+                if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('video');
                 player.src = 'about:blank';
 
                 if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === 'function') {
@@ -1182,7 +1184,7 @@
         })();
     </script>
 
-    <script src="/components/nav.js?v=153"></script>
+    <script src="/components/nav.js?v=156"></script>
     <script src="/components/resource-tabs.js?v=152"></script>
 </body>
 </html>
