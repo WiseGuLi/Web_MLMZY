@@ -729,6 +729,7 @@
             position: relative;
             z-index: 1;
             flex-shrink: 0;
+            padding-left: 38px;
             color: rgba(255, 250, 242, 0.8);
             font-size: 14px;
             text-align: right;
@@ -931,13 +932,12 @@
             display: none;
         }
 
-        /* 首页箴言左下角收藏五角星关键样式内联，最高层级与扩大点击热区，防止误触翻转箴言卡片 */
+        /* 首页箴言左下角收藏五角星关键样式内联：紧贴卡片平面，避免 3D 透视错位，同时保留最高层级与防误触热区 */
         .mlmzy-fav-btn--quote {
             position: absolute;
-            left: 14px;
-            bottom: 12px;
+            left: clamp(1rem, 2.2vw, 1.65rem);
+            bottom: clamp(1.05rem, 2.2vw, 1.6rem);
             z-index: 20;
-            transform: translateZ(36px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
