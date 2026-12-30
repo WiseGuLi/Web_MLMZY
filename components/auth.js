@@ -53,7 +53,7 @@
         var link = document.createElement('link');
         link.id = 'mlmzy-auth-css';
         link.rel = 'stylesheet';
-        link.href = '/components/auth.css?v=5';
+        link.href = '/components/auth.css?v=6';
         (document.head || document.documentElement).appendChild(link);
     }
 

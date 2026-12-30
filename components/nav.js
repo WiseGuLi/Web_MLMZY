@@ -1123,8 +1123,10 @@ var closeNavDetailsAnimated = null;
             if (document.getElementById('mlmzy-modal-lock-style')) return;
             var st = document.createElement('style');
             st.id = 'mlmzy-modal-lock-style';
+            /* 仅锁定 html 滚动（禁止给 body 设 overflow:hidden，否则 sticky 顶栏会在滚屏后跳出视口）；
+               触控与滚轮穿透已由下方捕获阶段监听器统一拦截。 */
             st.textContent =
-                'html.mlmzy-modal-lock,html.mlmzy-modal-lock body{' +
+                'html.mlmzy-modal-lock{' +
                 'overflow:hidden!important;overscroll-behavior:none!important;' +
                 '}';
             (document.head || document.documentElement).appendChild(st);
@@ -1143,7 +1145,6 @@ var closeNavDetailsAnimated = null;
         function syncClass() {
             var active = Boolean(getTop());
             document.documentElement.classList.toggle('mlmzy-modal-lock', active);
-            if (document.body) document.body.classList.toggle('mlmzy-modal-lock', active);
         }
 
         function findScrollable(target, boundary) {
@@ -1905,7 +1906,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=5';
+    s.src = '/components/auth.js?v=6';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

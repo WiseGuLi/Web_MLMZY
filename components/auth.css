@@ -250,8 +250,7 @@
 }
 
 /* ===== 登录 / 注册弹窗 ===== */
-html.mlmzy-auth-modal-open,
-html.mlmzy-auth-modal-open body {
+html.mlmzy-auth-modal-open {
     overflow: hidden;
     overscroll-behavior: none;
 }

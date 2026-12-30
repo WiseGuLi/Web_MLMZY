@@ -1533,8 +1533,7 @@
         }
 
         /* ===== 保密文献双密码验证弹窗（预留样式，开关未开启时不渲染 DOM） ===== */
-        html.secret-modal-open,
-        html.secret-modal-open body {
+        html.secret-modal-open {
             overflow: hidden;
             overscroll-behavior: none;
         }

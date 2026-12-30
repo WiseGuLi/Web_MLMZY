@@ -1111,8 +1111,7 @@
         line-height: 1.6;
     }
 
-    html.download-modal-open,
-    html.download-modal-open body {
+    html.download-modal-open {
         overflow: hidden;
         overscroll-behavior: none;
     }
@@ -1490,10 +1489,9 @@
             bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         }
 
+        /* 菜单打开时仅锁定 html 滚动（切勿对 body 设 overflow:hidden，否则 sticky 顶栏会在滚屏后跳回顶部） */
         html:has(.nav-toggle-input:checked),
-        html:has(.nav-toggle-input:checked) body,
-        html[data-mobile-nav="open"],
-        html[data-mobile-nav="open"] body {
+        html[data-mobile-nav="open"] {
             overflow: hidden !important;
             overscroll-behavior: none !important;
         }
@@ -1514,9 +1512,7 @@
     }
 
     html.ai-topbar-narrow:has(.nav-toggle-input:checked),
-    html.ai-topbar-narrow:has(.nav-toggle-input:checked) body,
-    html.ai-topbar-narrow[data-mobile-nav="open"],
-    html.ai-topbar-narrow[data-mobile-nav="open"] body {
+    html.ai-topbar-narrow[data-mobile-nav="open"] {
         overflow: hidden !important;
         overscroll-behavior: none !important;
     }
@@ -1957,8 +1953,7 @@
         transform: none;
     }
 
-    html[data-nav-position="bottom"][data-bottom-list="open"],
-    html[data-nav-position="bottom"][data-bottom-list="open"] body {
+    html[data-nav-position="bottom"][data-bottom-list="open"] {
         overflow: hidden !important;
         overscroll-behavior: none !important;
     }
