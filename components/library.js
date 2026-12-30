@@ -152,7 +152,7 @@
             var narrowMedia = window.matchMedia('(max-width: 700px)');
             var threeColMedia = window.matchMedia('(min-width: 1100px)');
             var VIEW_MODE_KEY = 'mlmzy-library-view-mode';
-            var COVER_MANIFEST_URL = '/data/pdf-covers.json?v=1';
+            var COVER_MANIFEST_URL = '/data/pdf-covers.json?v=2';
             var COVER_CACHE_NAME = 'mlmzy-pdf-covers-v1';
             var coverBase = 'https://b2.mlmzy.org/pdf-covers/';
             var coverSet = null;
@@ -202,12 +202,18 @@
             }
 
             function getBookCoverUrl(book) {
-                if (!book || book.secret || !coverSet) return '';
-                if (book.fileName && coverSet[book.fileName]) {
-                    return coverBase + encodeURIComponent(book.fileName + '.webp');
+                if (!book || book.secret) return '';
+                if (coverSet) {
+                    if (book.fileName && coverSet[book.fileName]) {
+                        return coverBase + encodeURIComponent(book.fileName + '.webp');
+                    }
+                    if (book.title && coverSet[book.title]) {
+                        return coverBase + encodeURIComponent(book.title + '.webp');
+                    }
                 }
-                if (book.title && coverSet[book.title]) {
-                    return coverBase + encodeURIComponent(book.title + '.webp');
+                /* 兜底：只要是非保密的 PDF 书籍，即便尚未更新 pdf-covers.json 也直接尝试按文件名读取 B2 封面，失败则自动降级为文字封面 */
+                if (book.fileName && book.formats && book.formats.indexOf('.pdf') !== -1) {
+                    return coverBase + encodeURIComponent(book.fileName + '.webp');
                 }
                 return '';
             }

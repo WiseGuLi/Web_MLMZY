@@ -629,7 +629,7 @@
                         '<label class="mlmzy-auth-label" for="mlmzyLoginPass">密码</label>' +
                         '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyLoginPass" type="password" autocomplete="current-password" placeholder="请输入密码" required />' +
-                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyLoginPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyLoginPass" aria-label="显示密码" title="显示密码">' + EYE_OFF_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-sub-row">' +
@@ -662,14 +662,14 @@
                         '<label class="mlmzy-auth-label" for="mlmzyResetPass">新密码</label>' +
                         '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyResetPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />' +
-                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass" aria-label="显示密码" title="显示密码">' + EYE_OFF_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyResetPass2">确认新密码</label>' +
                         '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyResetPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入新密码" required />' +
-                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass2" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass2" aria-label="显示密码" title="显示密码">' + EYE_OFF_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<p class="mlmzy-auth-hint" style="margin-bottom:10px;">重置成功后，该账号所有已登录设备将自动退出登录。</p>' +
@@ -703,14 +703,14 @@
                         '<label class="mlmzy-auth-label" for="mlmzyRegPass">设置密码</label>' +
                         '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyRegPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />' +
-                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass" aria-label="显示密码" title="显示密码">' + EYE_OFF_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyRegPass2">确认密码</label>' +
                         '<div class="mlmzy-auth-pass-wrap">' +
                             '<input class="mlmzy-auth-input" id="mlmzyRegPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入密码" required />' +
-                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass2" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyRegPass2" aria-label="显示密码" title="显示密码">' + EYE_OFF_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
@@ -740,7 +740,7 @@
                 if (!target) return;
                 var show = target.type === 'password';
                 target.type = show ? 'text' : 'password';
-                btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+                btn.innerHTML = show ? EYE_OPEN_SVG : EYE_OFF_SVG;
                 var tip = show ? '隐藏密码' : '显示密码';
                 btn.setAttribute('aria-label', tip);
                 btn.title = tip;
@@ -1065,7 +1065,9 @@
     // ===== 128×128 WebP 居中正方形头像压缩工具 =====
     function compressAvatarTo128Webp(file) {
         return new Promise(function (resolve, reject) {
-            if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+            var isImageMime = file && file.type && file.type.indexOf('image/') === 0;
+            var isImageExt = file && !file.type && /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+            if (!file || (!isImageMime && !isImageExt)) {
                 reject(new Error('请选择图片文件（JPG / PNG / WebP 等）。'));
                 return;
             }

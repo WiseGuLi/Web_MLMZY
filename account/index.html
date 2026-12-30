@@ -294,9 +294,24 @@
 
         /* 通用表单与按钮 */
         .acct-btn-row {
+            position: relative;
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
+        }
+
+        /* 视觉隐藏但保持可交互，避免手机浏览器 / WebView 因 display:none 拦截文件选择器 */
+        .acct-file-input-sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            opacity: 0;
         }
 
         .acct-btn {
@@ -700,9 +715,9 @@
                         <span class="acct-avatar-size" id="acctAvatarMeta">默认首字头像</span>
                     </div>
                     <div class="acct-avatar-controls">
-                        <input id="acctAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                        <input id="acctAvatarFile" class="acct-file-input-sr" type="file" accept="image/*" />
                         <div class="acct-btn-row">
-                            <button class="acct-btn" type="button" id="acctPickAvatarBtn">选择图片</button>
+                            <label class="acct-btn" for="acctAvatarFile" id="acctPickAvatarBtn" role="button" tabindex="0">选择图片</label>
                             <button class="acct-btn is-primary" type="button" id="acctSaveAvatarBtn" hidden>确认保存头像</button>
                             <button class="acct-btn" type="button" id="acctCancelAvatarBtn" hidden>取消</button>
                             <button class="acct-btn is-danger" type="button" id="acctResetAvatarBtn" hidden>恢复默认首字头像</button>
@@ -1130,15 +1145,15 @@
             }
 
             waitForAuth(function (auth) {
-                // 初始化所有密码框的小眼睛图标
+                // 初始化所有密码框的小眼睛图标（密码隐藏时默认闭眼，显示明文时睁眼）
                 document.querySelectorAll('[data-acct-eye]').forEach(function (btn) {
-                    btn.innerHTML = auth.eyeOpenSvg;
+                    btn.innerHTML = auth.eyeOffSvg;
                     btn.addEventListener('click', function () {
                         var input = document.getElementById(btn.getAttribute('data-acct-eye'));
                         if (!input) return;
                         var show = input.type === 'password';
                         input.type = show ? 'text' : 'password';
-                        btn.innerHTML = show ? auth.eyeOffSvg : auth.eyeOpenSvg;
+                        btn.innerHTML = show ? auth.eyeOpenSvg : auth.eyeOffSvg;
                         var tip = show ? '隐藏密码' : '显示密码';
                         btn.setAttribute('aria-label', tip);
                         btn.title = tip;
@@ -1149,10 +1164,15 @@
                 document.getElementById('acctOpenRegister').addEventListener('click', function () { auth.openModal('register'); });
                 logoutBtn.addEventListener('click', function () { auth.confirmLogout(); });
 
-                // 头像上传与恢复
+                // 头像上传与恢复（原生 label[for="acctAvatarFile"] 直接触发系统相册，兼容手机浏览器）
                 pickBtn.addEventListener('click', function () {
                     setStatus(avatarStatus, false, '');
-                    fileInput.click();
+                });
+                pickBtn.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        fileInput.click();
+                    }
                 });
 
                 fileInput.addEventListener('change', function () {

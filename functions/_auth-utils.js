@@ -369,10 +369,14 @@ export async function createDeviceSession(db, userId, request, rememberDays) {
     const days = normalizeRememberDays(rememberDays);
     const expiresAt = nowSec + days * 86400;
 
-    // 清理该用户已过期会话
+    const sid = randomHex(16);
+    const deviceLabel = parseDeviceLabel(request.headers.get('User-Agent') || '');
+    const ipMasked = maskClientIp(getClientIp(request));
+
+    // 清理该用户已过期会话，并去重同一设备（同系统浏览器 + 同网段）的旧会话，避免重复出现两条相同设备
     await db
-        .prepare('DELETE FROM user_sessions WHERE user_id = ? AND expires_at <= ?')
-        .bind(userId, nowSec)
+        .prepare('DELETE FROM user_sessions WHERE user_id = ? AND (expires_at <= ? OR (device_label = ? AND ip_masked = ?))')
+        .bind(userId, nowSec, deviceLabel, ipMasked)
         .run()
         .catch(() => {});
 
@@ -388,10 +392,6 @@ export async function createDeviceSession(db, userId, request, rememberDays) {
             await db.prepare('DELETE FROM user_sessions WHERE id = ?').bind(existing[i].id).run().catch(() => {});
         }
     }
-
-    const sid = randomHex(16);
-    const deviceLabel = parseDeviceLabel(request.headers.get('User-Agent') || '');
-    const ipMasked = maskClientIp(getClientIp(request));
 
     await db
         .prepare(

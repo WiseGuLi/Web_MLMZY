@@ -155,11 +155,27 @@ var closeNavDetailsAnimated = null;
         }, 80);
     }, { passive: true });
 
-    /* 收起手机菜单时，同时收起所有下拉列表 */
+    function dismissTextSelectionForNav() {
+        try {
+            var sel = window.getSelection && window.getSelection();
+            if (sel && sel.removeAllRanges) sel.removeAllRanges();
+        } catch (e) {}
+        try {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+        } catch (e) {}
+        if (window.MlmzyAI && typeof window.MlmzyAI.hideSelectionPop === 'function') {
+            window.MlmzyAI.hideSelectionPop();
+        }
+    }
+
+    /* 收起手机菜单时，同时收起所有下拉列表；展开时清除页面文字选区，收起系统复制胶囊与「问 AI」浮条 */
     document.addEventListener('change', function (event) {
         if (!event.target || event.target.id !== 'nav-toggle') return;
         if (event.target.checked) {
             document.documentElement.setAttribute('data-mobile-nav', 'open');
+            dismissTextSelectionForNav();
         } else {
             document.documentElement.removeAttribute('data-mobile-nav');
             closeMore();
@@ -749,6 +765,13 @@ var closeNavDetailsAnimated = null;
     function setListOpen(open) {
         if (open) {
             html.setAttribute('data-bottom-list', 'open');
+            try {
+                var sel = window.getSelection && window.getSelection();
+                if (sel && sel.removeAllRanges) sel.removeAllRanges();
+            } catch (e) {}
+            if (window.MlmzyAI && typeof window.MlmzyAI.hideSelectionPop === 'function') {
+                window.MlmzyAI.hideSelectionPop();
+            }
             if (button) {
                 button.setAttribute('aria-expanded', 'true');
                 button.setAttribute('aria-label', '收起导航列表');

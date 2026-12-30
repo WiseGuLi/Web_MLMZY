@@ -1713,7 +1713,13 @@
     }
 
     function checkSelectionPop() {
-        if (!cfg.selectionAsk || document.documentElement.getAttribute('data-ai-entry') === 'off') {
+        var rootEl = document.documentElement;
+        if (
+            !cfg.selectionAsk ||
+            rootEl.getAttribute('data-ai-entry') === 'off' ||
+            rootEl.getAttribute('data-mobile-nav') === 'open' ||
+            rootEl.getAttribute('data-bottom-list') === 'open'
+        ) {
             hideSelectionPop();
             return;
         }
@@ -1785,6 +1791,7 @@
     /* ===== 暴露供文章页等外部按钮直接调用（即使 AI 入口隐藏也可用） ===== */
     window.MlmzyAI = {
         open: function () { setOpen(true); },
+        hideSelectionPop: hideSelectionPop,
         summarizeArticle: function (title, content) {
             setOpen(true);
             var ctx = content
