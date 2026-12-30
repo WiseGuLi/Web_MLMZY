@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: GET / PATCH / DELETE /api/admin/users
 // 站长后台用户管理接口（需 X-Admin-Password 鉴权）
 
-import { assertSameOrigin, authorizeAdmin, jsonResponse } from '../../_auth-utils.js';
+import { assertSameOrigin, authorizeAdmin, jsonResponse, revokeAllSessions } from '../../_auth-utils.js';
 
 export async function onRequestGet(context) {
     const auth = authorizeAdmin(context);
@@ -130,6 +130,9 @@ export async function onRequestPatch(context) {
                 .prepare("UPDATE users SET status = ?, updated_at = datetime('now', '+8 hours') WHERE id = ?")
                 .bind(nextStatus, id)
                 .run();
+            if (action === 'disable') {
+                await revokeAllSessions(db, id).catch(() => {});
+            }
             return jsonResponse({ ok: true, status: nextStatus });
         }
 
@@ -185,6 +188,9 @@ export async function onRequestDelete(context) {
             await bucket.delete(String(user.avatar_key)).catch(() => {});
         }
 
+        await db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(id).run().catch(() => {});
+        await db.prepare('DELETE FROM user_ai_chats WHERE user_id = ?').bind(id).run().catch(() => {});
+        await db.prepare('DELETE FROM user_security WHERE user_id = ?').bind(id).run().catch(() => {});
         await db.prepare('DELETE FROM user_settings WHERE user_id = ?').bind(id).run().catch(() => {});
         await db.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
         return jsonResponse({ ok: true });

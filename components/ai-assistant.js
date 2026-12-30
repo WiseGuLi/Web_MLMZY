@@ -422,6 +422,10 @@
     var panelOpenedAt = 0;
     var activeAbort = null;
     var cssReady = false;
+    var cloudPushTimer = 0;
+    var cloudSyncing = false;
+    var cloudPulledUid = 0;
+    var CLOUD_RETENTION_MS = 14 * 86400 * 1000;
 
     function getPreset(key) {
         return PRESETS[key] || PRESETS.custom;
@@ -435,9 +439,126 @@
         return sessions[0];
     }
 
-    function saveSessions() {
+    function isAuthLoggedIn() {
+        return Boolean(window.MlmzyAuth && typeof window.MlmzyAuth.getUser === 'function' && window.MlmzyAuth.getUser());
+    }
+
+    function setCloudSyncHint(text) {
+        var el = document.getElementById('aiCloudSyncHint');
+        if (el) el.textContent = text;
+    }
+
+    function scheduleCloudPush() {
+        if (!isAuthLoggedIn()) return;
+        if (cloudPushTimer) window.clearTimeout(cloudPushTimer);
+        cloudPushTimer = window.setTimeout(function () {
+            cloudPushTimer = 0;
+            pushCloudChats(false);
+        }, 1600);
+    }
+
+    function pushCloudChats(manual) {
+        if (!isAuthLoggedIn() || cloudSyncing) return Promise.resolve();
+        var cutoff = Date.now() - CLOUD_RETENTION_MS;
+        var payloadChats = sessions.filter(function (s) {
+            return s && Array.isArray(s.messages) && s.messages.length > 0 && ((s.updatedAt || s.createdAt || 0) >= cutoff);
+        });
+        cloudSyncing = true;
+        if (manual) setCloudSyncHint('正在同步近 14 天对话至云端…');
+        return fetch('/api/auth/ai-chats', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chats: payloadChats })
+        }).then(function (r) {
+            return r.json().catch(function () { return null; });
+        }).then(function (data) {
+            if (data && data.ok) {
+                setCloudSyncHint('已云同步近 14 天对话（' + data.count + ' 个会话，不上传 API Key）');
+            }
+        }).catch(function () {
+            if (manual) setCloudSyncHint('云同步暂时不可用，已保存在本机浏览器。');
+        }).finally(function () {
+            cloudSyncing = false;
+        });
+    }
+
+    function mergeSessionsFromCloud(cloudList) {
+        if (!Array.isArray(cloudList) || !cloudList.length) return false;
+        var map = Object.create(null);
+        var changed = false;
+        sessions.forEach(function (s) {
+            if (s && s.id) map[s.id] = s;
+        });
+        cloudList.forEach(function (cs) {
+            if (!cs || !cs.id || !Array.isArray(cs.messages) || !cs.messages.length) return;
+            var local = map[cs.id];
+            if (!local) {
+                map[cs.id] = cs;
+                changed = true;
+            } else {
+                var cUpd = Number(cs.updatedAt || 0);
+                var lUpd = Number(local.updatedAt || 0);
+                var cLen = cs.messages.length;
+                var lLen = Array.isArray(local.messages) ? local.messages.length : 0;
+                if (cUpd > lUpd || (cUpd === lUpd && cLen > lLen)) {
+                    map[cs.id] = cs;
+                    changed = true;
+                }
+            }
+        });
+        if (!changed) return false;
+        var merged = Object.keys(map).map(function (k) { return map[k]; });
+        merged.sort(function (a, b) { return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0); });
+        var nonEmpty = merged.filter(function (s) { return s.messages && s.messages.length > 0; });
+        sessions = nonEmpty.length ? nonEmpty.slice(0, 30) : [makeEmptySession()];
+        if (!sessions.some(function (s) { return s.id === activeSessionId; })) {
+            activeSessionId = sessions[0].id;
+        }
+        writeJson(STORAGE_SESSIONS, sessions);
+        return true;
+    }
+
+    function pullCloudChats(manual) {
+        if (!isAuthLoggedIn()) {
+            setCloudSyncHint('本地对话记录（登录账号后自动云同步近 14 天记录，不上传 API Key）');
+            return Promise.resolve();
+        }
+        var u = window.MlmzyAuth.getUser();
+        if (!manual && u && cloudPulledUid === u.id) return Promise.resolve();
+        if (u) cloudPulledUid = u.id;
+        if (manual) setCloudSyncHint('正在从云端拉取近 14 天对话…');
+        return fetch('/api/auth/ai-chats', {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store'
+        }).then(function (r) {
+            return r.ok ? r.json() : null;
+        }).then(function (data) {
+            if (!data || !data.ok) return;
+            var didMerge = mergeSessionsFromCloud(data.chats || []);
+            if (didMerge) {
+                renderHistoryList();
+                renderMessages();
+            }
+            setCloudSyncHint('已云同步近 14 天对话（云端 ' + (data.chats ? data.chats.length : 0) + ' 个会话，不上传 API Key）');
+            var cutoff = Date.now() - CLOUD_RETENTION_MS;
+            var localRecent = sessions.filter(function (s) {
+                return s && s.messages && s.messages.length > 0 && ((s.updatedAt || s.createdAt || 0) >= cutoff);
+            });
+            if (localRecent.length > (data.chats ? data.chats.length : 0)) {
+                scheduleCloudPush();
+            }
+        }).catch(function () {
+            if (manual) setCloudSyncHint('云端拉取失败，当前仅显示本机对话。');
+        });
+    }
+
+    function saveSessions(skipCloudPush) {
         if (sessions.length > 30) sessions = sessions.slice(0, 30);
         writeJson(STORAGE_SESSIONS, sessions);
+        if (!skipCloudPush) scheduleCloudPush();
     }
 
     function saveStats() { writeJson(STORAGE_STATS, stats); }
@@ -531,11 +652,13 @@
             '<div class="ai-subbar">' +
                 '<span>对话历史与 Token 统计</span>' +
                 '<div class="ai-subbar-btns">' +
+                    '<button class="ai-mini-btn" type="button" id="aiBtnSyncNow" hidden>立即同步</button>' +
                     '<button class="ai-mini-btn" type="button" id="aiBtnClearAll">清空历史</button>' +
                     '<button class="ai-mini-btn" type="button" id="aiBtnBackFromHistory">返回</button>' +
                 '</div>' +
             '</div>' +
             '<div class="ai-scroll-pane">' +
+                '<p class="ai-help" id="aiCloudSyncHint" style="margin:0 0 10px;">本地对话记录（登录账号后自动云同步近 14 天记录，不上传 API Key）</p>' +
                 '<div class="ai-stats-card">' +
                     '<div class="ai-stats-head">' +
                         '<span>累计 Token 用量</span>' +
@@ -1692,13 +1815,25 @@
         });
 
         $('aiBtnClearAll').addEventListener('click', function () {
-            if (!window.confirm('确定清空本地保存的全部 AI 对话记录吗？')) return;
+            if (!window.confirm(isAuthLoggedIn() ? '确定清空本地及云端保存的全部 AI 对话记录吗？' : '确定清空本地保存的全部 AI 对话记录吗？')) return;
             sessions = [makeEmptySession()];
             activeSessionId = sessions[0].id;
-            saveSessions();
+            saveSessions(true);
+            if (isAuthLoggedIn()) {
+                fetch('/api/auth/ai-chats', { method: 'DELETE', credentials: 'same-origin', cache: 'no-store' }).then(function () {
+                    setCloudSyncHint('已清空本地及云端 AI 对话记录。');
+                }).catch(function () {});
+            }
             renderHistoryList();
             renderMessages();
         });
+
+        var syncNowBtn = $('aiBtnSyncNow');
+        if (syncNowBtn) {
+            syncNowBtn.addEventListener('click', function () {
+                pullCloudChats(true).then(function () { return pushCloudChats(true); });
+            });
+        }
 
         $('aiBtnResetStats').addEventListener('click', function () {
             if (!window.confirm('确定将累计 Token 统计清零吗？')) return;
@@ -1861,13 +1996,42 @@
         }
     }
 
+    function bindAuthCloudSync() {
+        if (!window.MlmzyAuth || typeof window.MlmzyAuth.onChange !== 'function') return false;
+        var onAuth = function (user) {
+            var btn = document.getElementById('aiBtnSyncNow');
+            if (btn) btn.hidden = !user;
+            if (user) {
+                pullCloudChats(false);
+            } else {
+                cloudPulledUid = 0;
+                setCloudSyncHint('本地对话记录（登录账号后自动云同步近 14 天记录，不上传 API Key）');
+            }
+        };
+        window.MlmzyAuth.onChange(onAuth);
+        if (window.MlmzyAuth.isLoaded()) onAuth(window.MlmzyAuth.getUser());
+        return true;
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
             mountUi();
             bindEvents();
+            if (!bindAuthCloudSync()) {
+                var t1 = 0, iv1 = window.setInterval(function () {
+                    t1 += 1;
+                    if (bindAuthCloudSync() || t1 > 80) window.clearInterval(iv1);
+                }, 150);
+            }
         });
     } else {
         mountUi();
         bindEvents();
+        if (!bindAuthCloudSync()) {
+            var t2 = 0, iv2 = window.setInterval(function () {
+                t2 += 1;
+                if (bindAuthCloudSync() || t2 > 80) window.clearInterval(iv2);
+            }, 150);
+        }
     }
 })();

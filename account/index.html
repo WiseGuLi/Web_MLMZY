@@ -21,6 +21,7 @@
             --red: #9e1414;
             --red-fill: #9e1414;
             --red-fill-hover: #1d1b19;
+            --red-soft: rgba(158, 20, 20, 0.08);
             --on-red: #fffaf2;
             --line: #e2ddd2;
             --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
@@ -48,7 +49,7 @@
         .account-page {
             flex: 1;
             width: 100%;
-            max-width: 820px;
+            max-width: 840px;
             margin: 0 auto;
             padding: 36px 1.25rem 84px;
         }
@@ -92,6 +93,19 @@
             border-top: 3px solid var(--red-fill);
         }
 
+        .acct-card--danger {
+            border-color: rgba(158, 20, 20, 0.35);
+        }
+
+        .acct-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
         .acct-card-title {
             font-family: var(--serif);
             font-size: 19px;
@@ -99,10 +113,14 @@
             margin-bottom: 6px;
         }
 
+        .acct-card-head .acct-card-title {
+            margin-bottom: 0;
+        }
+
         .acct-card-desc {
             color: var(--muted);
             font-size: 14px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         /* 游客欢迎态 */
@@ -195,7 +213,7 @@
 
         .acct-meta-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
             gap: 12px;
             margin-top: 20px;
             padding-top: 16px;
@@ -274,6 +292,7 @@
             min-width: 220px;
         }
 
+        /* 通用表单与按钮 */
         .acct-btn-row {
             display: flex;
             flex-wrap: wrap;
@@ -324,8 +343,149 @@
             color: var(--red);
         }
 
+        .acct-btn.is-danger:hover:not(:disabled) {
+            background: var(--red-soft);
+        }
+
+        .acct-field {
+            margin-bottom: 13px;
+            max-width: 460px;
+        }
+
+        .acct-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-soft);
+        }
+
+        .acct-input-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .acct-input {
+            width: 100%;
+            min-width: 0;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .acct-input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .acct-pass-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .acct-pass-wrap .acct-input {
+            padding-right: 44px;
+        }
+
+        .acct-eye-btn {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .acct-eye-btn:hover {
+            color: var(--red);
+            background: var(--red-soft);
+        }
+
+        .acct-eye-btn svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .acct-inline-btn {
+            flex-shrink: 0;
+            min-height: 42px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--paper-deep);
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .acct-inline-btn:hover:not(:disabled) {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .acct-inline-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .acct-sub-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 4px;
+            margin-bottom: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--paper-deep);
+        }
+
+        .acct-sub-tab {
+            min-height: 36px;
+            padding: 5px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .acct-sub-tab[aria-selected="true"] {
+            background: var(--red-fill);
+            color: var(--on-red);
+        }
+
+        .acct-turnstile-slot {
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+        }
+
         .acct-note {
-            margin-top: 12px;
+            margin-top: 10px;
             font-size: 14px;
             color: var(--muted);
             line-height: 1.6;
@@ -336,6 +496,7 @@
             padding: 10px 12px;
             border-radius: 6px;
             font-size: 14px;
+            line-height: 1.55;
         }
 
         .acct-status[hidden] {
@@ -358,28 +519,96 @@
             color: var(--red);
         }
 
-        /* 二期预告 */
-        .acct-roadmap {
+        /* 设备列表 */
+        .acct-device-list {
             list-style: none;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 10px;
         }
 
-        .acct-roadmap li {
+        .acct-device-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 14px;
             padding: 12px 14px;
-            border: 1px dashed var(--line);
+            border: 1px solid var(--line);
             border-radius: 6px;
             background: var(--paper);
-            color: var(--muted);
-            font-size: 14px;
         }
 
-        .acct-roadmap strong {
-            display: block;
-            color: var(--ink-soft);
-            margin-bottom: 2px;
+        .acct-device-item.is-current {
+            border-color: rgba(158, 20, 20, 0.45);
+        }
+
+        .acct-device-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .acct-device-name {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
             font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .acct-device-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--red-fill);
+            color: var(--on-red);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .acct-device-meta {
+            margin-top: 3px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* 危险操作折叠区 */
+        .acct-danger-details summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--red);
+        }
+
+        .acct-danger-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .acct-danger-body {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed rgba(158, 20, 20, 0.3);
+        }
+
+        .acct-terms-bar {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .acct-terms-bar a {
+            color: var(--red);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(158, 20, 20, 0.35);
         }
 
         @media (max-width: 600px) {
@@ -403,7 +632,7 @@
         <header class="account-header">
             <p class="account-kicker">测试版 · 个人中心</p>
             <h1 class="account-title">账号中心</h1>
-            <p class="account-sub">管理您的登录状态与个人头像（当前处于测试版一期）。</p>
+            <p class="account-sub">管理个人资料、头像、安全设置、在线设备与近 14 天 AI 对话云同步。</p>
         </header>
 
         <p class="is-loading" id="acctLoading" role="status">正在读取账号信息…</p>
@@ -418,7 +647,7 @@
                     </svg>
                 </div>
                 <h2 class="acct-card-title">当前为游客状态</h2>
-                <p class="acct-card-desc">注册并登录后，可设置个人专属头像并管理账号（不登录也可免费阅读全站全部文献）。</p>
+                <p class="acct-card-desc">注册并登录后，可设置个人头像、管理登录设备并开启近 14 天 AI 对话云同步（不登录也可免费阅读全站全部文献）。</p>
                 <div class="acct-guest-actions">
                     <button class="acct-btn is-primary" type="button" id="acctOpenLogin">立即登录</button>
                     <button class="acct-btn" type="button" id="acctOpenRegister">注册新账号</button>
@@ -428,6 +657,7 @@
 
         <!-- 已登录视图 -->
         <div id="acctLoggedInView" hidden>
+            <!-- 1. 账号概览 -->
             <section class="acct-card acct-card--accent">
                 <div class="acct-profile-top">
                     <div class="acct-avatar-lg" id="acctProfileAvatar"></div>
@@ -458,6 +688,7 @@
                 </div>
             </section>
 
+            <!-- 2. 个人头像 -->
             <section class="acct-card">
                 <h2 class="acct-card-title">个人头像设置</h2>
                 <p class="acct-card-desc">默认使用用户名首字作为头像；也可上传自定义图片，系统会自动居中裁剪并压缩为 128×128 WebP。</p>
@@ -481,21 +712,158 @@
                 </div>
             </section>
 
+            <!-- 3. 修改用户名 -->
             <section class="acct-card">
-                <h2 class="acct-card-title">后续规划（二期即将开放）</h2>
-                <p class="acct-card-desc">以下功能已在底层数据结构中预留，待一期账号系统稳定后逐步上线：</p>
-                <ul class="acct-roadmap">
-                    <li><strong>找回与修改密码</strong>支持通过注册邮箱验证码重置密码及修改当前密码。</li>
-                    <li><strong>全站设置云同步</strong>跨设备自动同步深浅色、字体、语言、阅读字号与 AI 偏好。</li>
-                    <li><strong>个人资料编辑</strong>支持按规则修改昵称、换绑邮箱与收藏夹同步。</li>
-                </ul>
+                <h2 class="acct-card-title">修改用户名</h2>
+                <p class="acct-card-desc" id="acctUsernameHint">支持 2～16 个中文、字母、数字或下划线，每 30 天限修改一次，不得与已有用户重复。</p>
+                <form id="acctChangeNameForm" novalidate>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctNewUsername">新用户名</label>
+                        <div class="acct-input-row">
+                            <input class="acct-input" id="acctNewUsername" type="text" maxlength="16" placeholder="输入新的用户名" required />
+                            <button class="acct-btn is-primary" id="acctChangeNameBtn" type="submit">保存用户名</button>
+                        </div>
+                    </div>
+                    <div class="acct-status" id="acctChangeNameStatus" role="status" aria-live="polite" hidden></div>
+                </form>
+            </section>
+
+            <!-- 4. 账号安全：修改密码 & 换绑邮箱 -->
+            <section class="acct-card">
+                <h2 class="acct-card-title">账号安全（修改密码 / 换绑邮箱）</h2>
+                <p class="acct-card-desc">修改密码或换绑邮箱成功后，系统会自动下线您的其他全部已登录设备，仅保留当前设备在线。</p>
+
+                <div class="acct-sub-tabs" role="tablist">
+                    <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="password" aria-selected="true">修改密码</button>
+                    <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="email" aria-selected="false">换绑邮箱</button>
+                </div>
+
+                <!-- 修改密码表单 -->
+                <form id="acctChangePassForm" novalidate>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctCurPass">当前密码</label>
+                        <div class="acct-pass-wrap">
+                            <input class="acct-input" id="acctCurPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
+                            <button class="acct-eye-btn" type="button" data-acct-eye="acctCurPass" aria-label="显示密码" title="显示密码"></button>
+                        </div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctNewPass">新密码</label>
+                        <div class="acct-pass-wrap">
+                            <input class="acct-input" id="acctNewPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
+                            <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass" aria-label="显示密码" title="显示密码"></button>
+                        </div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctNewPass2">确认新密码</label>
+                        <div class="acct-pass-wrap">
+                            <input class="acct-input" id="acctNewPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入新密码" required />
+                            <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass2" aria-label="显示密码" title="显示密码"></button>
+                        </div>
+                    </div>
+                    <button class="acct-btn is-primary" id="acctChangePassBtn" type="submit">确认修改密码</button>
+                    <div class="acct-status" id="acctChangePassStatus" role="status" aria-live="polite" hidden></div>
+                </form>
+
+                <!-- 换绑邮箱表单 -->
+                <form id="acctChangeEmailForm" novalidate hidden>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctEmailCurPass">当前密码</label>
+                        <div class="acct-pass-wrap">
+                            <input class="acct-input" id="acctEmailCurPass" type="password" autocomplete="current-password" placeholder="请先核验当前密码" required />
+                            <button class="acct-eye-btn" type="button" data-acct-eye="acctEmailCurPass" aria-label="显示密码" title="显示密码"></button>
+                        </div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctNewEmail">新邮箱地址</label>
+                        <input class="acct-input" id="acctNewEmail" type="email" autocomplete="email" placeholder="请输入要绑定的新邮箱" required />
+                    </div>
+                    <div class="acct-field">
+                        <span class="acct-label">人机验证（发验证码前完成）</span>
+                        <div class="acct-turnstile-slot" id="acctEmailTurnstile"></div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctNewEmailCode">新邮箱验证码</label>
+                        <div class="acct-input-row">
+                            <input class="acct-input" id="acctNewEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
+                            <button class="acct-inline-btn" id="acctSendEmailCodeBtn" type="button">获取验证码</button>
+                        </div>
+                    </div>
+                    <button class="acct-btn is-primary" id="acctChangeEmailBtn" type="submit">确认换绑邮箱</button>
+                    <div class="acct-status" id="acctChangeEmailStatus" role="status" aria-live="polite" hidden></div>
+                </form>
+            </section>
+
+            <!-- 5. 登录设备管理 -->
+            <section class="acct-card">
+                <div class="acct-card-head">
+                    <h2 class="acct-card-title">已登录设备管理</h2>
+                    <div class="acct-btn-row">
+                        <button class="acct-btn" type="button" id="acctRefreshDevicesBtn">刷新列表</button>
+                        <button class="acct-btn is-danger" type="button" id="acctKickOthersBtn">下线全部其他设备</button>
+                    </div>
+                </div>
+                <p class="acct-card-desc" id="acctDevicesDesc">单账号最多同时在线 3 台设备；超过上限登录新设备时，系统会自动下线最早登录的设备。</p>
+                <ul class="acct-device-list" id="acctDeviceList"></ul>
+                <div class="acct-status" id="acctDevicesStatus" role="status" aria-live="polite" hidden></div>
+            </section>
+
+            <!-- 6. AI 对话云同步（近 14 天） -->
+            <section class="acct-card">
+                <div class="acct-card-head">
+                    <h2 class="acct-card-title">AI 对话云同步（近 14 天）</h2>
+                    <div class="acct-btn-row">
+                        <button class="acct-btn" type="button" id="acctRefreshAiBtn">刷新状态</button>
+                        <button class="acct-btn is-danger" type="button" id="acctClearCloudAiBtn">清空云端对话</button>
+                    </div>
+                </div>
+                <p class="acct-card-desc">登录后，您在 AI 学习助手中最近 14 天内的对话文字会自动同步至云端（超期自动清理、单账号上限 30 个会话 / 400 KB）；<strong>您的 API Key 仅存本机，绝不上传云端</strong>。</p>
+                <p class="acct-note" id="acctCloudAiMeta" style="margin-top:0;">正在查询云端 AI 同步状态…</p>
+                <div class="acct-status" id="acctCloudAiStatus" role="status" aria-live="polite" hidden></div>
+            </section>
+
+            <!-- 7. 危险操作：注销账号 -->
+            <section class="acct-card acct-card--danger">
+                <details class="acct-danger-details" id="acctDeleteDetails">
+                    <summary>
+                        <span>危险操作：永久注销账号</span>
+                        <span style="font-size:14px;font-weight:500;">点击展开</span>
+                    </summary>
+                    <div class="acct-danger-body">
+                        <p class="acct-card-desc" style="color:var(--red);">警告：注销账号操作不可逆！确认后将永久删除您的账号、私有头像、全部登录会话与云端 AI 聊天记录，且无法找回。</p>
+                        <form id="acctDeleteForm" novalidate>
+                            <div class="acct-field">
+                                <label class="acct-label" for="acctDelPass">当前密码</label>
+                                <div class="acct-pass-wrap">
+                                    <input class="acct-input" id="acctDelPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
+                                    <button class="acct-eye-btn" type="button" data-acct-eye="acctDelPass" aria-label="显示密码" title="显示密码"></button>
+                                </div>
+                            </div>
+                            <div class="acct-field">
+                                <span class="acct-label">人机验证（向当前绑定邮箱发验证码）</span>
+                                <div class="acct-turnstile-slot" id="acctDelTurnstile"></div>
+                            </div>
+                            <div class="acct-field">
+                                <label class="acct-label" for="acctDelCode">邮箱注销验证码</label>
+                                <div class="acct-input-row">
+                                    <input class="acct-input" id="acctDelCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入发送到您当前邮箱的 6 位验证码" required />
+                                    <button class="acct-inline-btn" id="acctSendDelCodeBtn" type="button">发送注销验证码</button>
+                                </div>
+                            </div>
+                            <button class="acct-btn is-danger" id="acctDeleteBtn" type="submit">永久注销此账号</button>
+                            <div class="acct-status" id="acctDeleteStatus" role="status" aria-live="polite" hidden></div>
+                        </form>
+                    </div>
+                </details>
             </section>
         </div>
+
+        <p class="acct-terms-bar">使用账号服务即表示您已阅读并同意 <a href="#terms" data-terms-open>《使用条款与隐私说明》</a></p>
     </main>
 
     <div id="footer-placeholder"></div>
 
-    <script src="/components/nav.js?v=155"></script>
+    <script src="/components/nav.js?v=156"></script>
     <script>
         (function () {
             'use strict';
@@ -522,6 +890,23 @@
             var avatarStatus = document.getElementById('acctAvatarStatus');
 
             var pendingAvatar = null;
+            var emailTsId = null;
+            var emailTsToken = '';
+            var delTsId = null;
+            var delTsToken = '';
+            var loadedSubPanels = false;
+
+            function setStatus(el, ok, text) {
+                if (!el) return;
+                if (!text) {
+                    el.hidden = true;
+                    el.textContent = '';
+                    return;
+                }
+                el.hidden = false;
+                el.className = 'acct-status ' + (ok ? 'is-ok' : 'is-err');
+                el.textContent = text;
+            }
 
             function clearPendingAvatar() {
                 if (pendingAvatar && pendingAvatar.previewUrl) {
@@ -533,23 +918,159 @@
                 cancelBtn.hidden = true;
             }
 
-            function setAvatarStatus(ok, text) {
-                if (!text) {
-                    avatarStatus.hidden = true;
-                    avatarStatus.textContent = '';
-                    return;
-                }
-                avatarStatus.hidden = false;
-                avatarStatus.className = 'acct-status ' + (ok ? 'is-ok' : 'is-err');
-                avatarStatus.textContent = text;
+            function startBtnCooldown(btn, seconds, idleLabel) {
+                var left = Math.max(1, Math.floor(seconds));
+                btn.disabled = true;
+                btn.textContent = left + ' 秒后重试';
+                var timer = setInterval(function () {
+                    left -= 1;
+                    if (left <= 0) {
+                        clearInterval(timer);
+                        btn.disabled = false;
+                        btn.textContent = idleLabel;
+                    } else {
+                        btn.textContent = left + ' 秒后重试';
+                    }
+                }, 1000);
             }
 
-            function renderPage(user) {
+            function mountSlotTurnstile(auth, slotEl, currentId, onId, onToken) {
+                if (!slotEl) return;
+                onToken('');
+                if (currentId !== null && window.turnstile) {
+                    try { window.turnstile.remove(currentId); } catch (e) {}
+                    onId(null);
+                }
+                slotEl.innerHTML = '<span style="font-size:14px;color:var(--muted);">正在加载人机验证…</span>';
+                auth.fetchConfig().then(function (cfg) {
+                    if (!cfg.turnstileSiteKey) {
+                        slotEl.innerHTML = '<span style="font-size:14px;color:var(--muted);">人机验证密钥未配置。</span>';
+                        return;
+                    }
+                    return auth.ensureTurnstileScript().then(function (ts) {
+                        slotEl.innerHTML = '';
+                        var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                        var wid = ts.render(slotEl, {
+                            sitekey: cfg.turnstileSiteKey,
+                            theme: theme,
+                            callback: function (tok) { onToken(tok || ''); },
+                            'expired-callback': function () { onToken(''); },
+                            'error-callback': function () { onToken(''); }
+                        });
+                        onId(wid);
+                    });
+                }).catch(function () {
+                    slotEl.innerHTML = '<span style="font-size:14px;color:var(--muted);">人机验证加载失败，请刷新重试。</span>';
+                });
+            }
+
+            function loadDevices(auth) {
+                var listEl = document.getElementById('acctDeviceList');
+                var stEl = document.getElementById('acctDevicesStatus');
+                var descEl = document.getElementById('acctDevicesDesc');
+                listEl.innerHTML = '<li class="acct-device-item"><span class="acct-device-meta">正在读取在线设备…</span></li>';
+                setStatus(stEl, false, '');
+
+                auth.apiJson('GET', '/api/auth/sessions').then(function (res) {
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        listEl.innerHTML = '';
+                        setStatus(stEl, false, (res.data && res.data.error) || '读取设备列表失败。');
+                        return;
+                    }
+                    var items = Array.isArray(res.data.items) ? res.data.items : [];
+                    var maxDev = Number(res.data.maxDevices || 3);
+                    descEl.textContent = '当前在线 ' + items.length + ' / ' + maxDev + ' 台设备；超过上限登录新设备时，系统会自动下线最早登录的设备。';
+                    listEl.innerHTML = '';
+                    if (!items.length) {
+                        listEl.innerHTML = '<li class="acct-device-item"><span class="acct-device-meta">暂无已登记的设备会话（重新登录后将自动登记当前设备）。</span></li>';
+                        return;
+                    }
+                    items.forEach(function (dev) {
+                        var li = document.createElement('li');
+                        li.className = 'acct-device-item' + (dev.isCurrent ? ' is-current' : '');
+
+                        var main = document.createElement('div');
+                        main.className = 'acct-device-main';
+                        var nameRow = document.createElement('div');
+                        nameRow.className = 'acct-device-name';
+                        var labelSpan = document.createElement('span');
+                        labelSpan.setAttribute('data-no-i18n', '');
+                        labelSpan.textContent = dev.deviceLabel || '未知设备';
+                        nameRow.appendChild(labelSpan);
+                        if (dev.isCurrent) {
+                            var badge = document.createElement('span');
+                            badge.className = 'acct-device-badge';
+                            badge.textContent = '当前设备';
+                            nameRow.appendChild(badge);
+                        }
+
+                        var meta = document.createElement('div');
+                        meta.className = 'acct-device-meta';
+                        meta.setAttribute('data-no-i18n', '');
+                        meta.textContent = '网络：' + (dev.ipMasked || '未知') +
+                            ' · 登录：' + String(dev.createdAt || '').slice(0, 16) +
+                            ' · 最近活跃：' + String(dev.lastSeenAt || '').slice(0, 16);
+
+                        main.appendChild(nameRow);
+                        main.appendChild(meta);
+                        li.appendChild(main);
+
+                        if (!dev.isCurrent) {
+                            var kickBtn = document.createElement('button');
+                            kickBtn.type = 'button';
+                            kickBtn.className = 'acct-btn is-danger';
+                            kickBtn.textContent = '下线此设备';
+                            kickBtn.addEventListener('click', function () {
+                                if (!window.confirm('确定要强制下线设备「' + dev.deviceLabel + '」吗？')) return;
+                                kickBtn.disabled = true;
+                                auth.apiJson('DELETE', '/api/auth/sessions', { sessionId: dev.id }).then(function (r) {
+                                    if (!r.ok || !r.data || !r.data.ok) {
+                                        setStatus(stEl, false, (r.data && r.data.error) || '下线失败。');
+                                        return;
+                                    }
+                                    setStatus(stEl, true, r.data.message || '该设备已强制下线。');
+                                    loadDevices(auth);
+                                }).finally(function () { kickBtn.disabled = false; });
+                            });
+                            li.appendChild(kickBtn);
+                        }
+                        listEl.appendChild(li);
+                    });
+                }).catch(function () {
+                    listEl.innerHTML = '';
+                    setStatus(stEl, false, '网络异常，无法读取设备列表。');
+                });
+            }
+
+            function loadCloudAiInfo(auth) {
+                var metaEl = document.getElementById('acctCloudAiMeta');
+                var stEl = document.getElementById('acctCloudAiStatus');
+                metaEl.textContent = '正在查询云端 AI 同步状态…';
+                setStatus(stEl, false, '');
+
+                auth.apiJson('GET', '/api/auth/ai-chats').then(function (res) {
+                    if (!res.ok || !res.data || !res.data.ok) {
+                        metaEl.textContent = '云端同步状态查询失败。';
+                        return;
+                    }
+                    var chats = Array.isArray(res.data.chats) ? res.data.chats : [];
+                    var bytes = new Blob([JSON.stringify(chats)]).size;
+                    var kb = (bytes / 1024).toFixed(1);
+                    var maxKb = Math.round(Number(res.data.maxBytes || 409600) / 1024);
+                    var updated = String(res.data.updatedAt || '').slice(0, 16);
+                    metaEl.textContent = '云端已同步：' + chats.length + ' 个会话（约 ' + kb + ' KB / ' + maxKb + ' KB 上限，保留近 ' + (res.data.retentionDays || 14) + ' 天）' + (updated ? ' · 最近同步：' + updated : '');
+                }).catch(function () {
+                    metaEl.textContent = '网络异常，无法读取云端 AI 同步状态。';
+                });
+            }
+
+            function renderPage(user, auth) {
                 loadingEl.classList.remove('is-loading');
                 loadingEl.hidden = true;
 
                 if (!user) {
                     clearPendingAvatar();
+                    loadedSubPanels = false;
                     loggedInView.hidden = true;
                     guestCard.hidden = false;
                     return;
@@ -558,7 +1079,7 @@
                 guestCard.hidden = true;
                 loggedInView.hidden = false;
 
-                window.MlmzyAuth.renderAvatarInto(profileAvatar, user);
+                auth.renderAvatarInto(profileAvatar, user);
                 usernameEl.textContent = user.username || '';
                 emailEl.textContent = user.email || '';
                 userIdEl.textContent = '#' + user.id;
@@ -566,10 +1087,21 @@
                 lastLoginEl.textContent = String(user.lastLoginAt || '').slice(0, 16) || '-';
                 rememberDaysEl.textContent = (user.rememberDays || 30) + ' 天';
 
+                var nameHint = document.getElementById('acctUsernameHint');
+                if (user.usernameChangedAt) {
+                    nameHint.textContent = '上次修改时间：' + String(user.usernameChangedAt).slice(0, 16) + '（每 30 天限修改一次，2～16 字，支持中文/字母/数字/下划线）。';
+                }
+
                 if (!pendingAvatar) {
-                    window.MlmzyAuth.renderAvatarInto(avatarPreview, user);
+                    auth.renderAvatarInto(avatarPreview, user);
                     avatarMeta.textContent = user.hasAvatar ? '当前：自定义 128×128 头像' : '当前：默认首字头像';
                     resetBtn.hidden = !user.hasAvatar;
+                }
+
+                if (!loadedSubPanels) {
+                    loadedSubPanels = true;
+                    loadDevices(auth);
+                    loadCloudAiInfo(auth);
                 }
             }
 
@@ -578,10 +1110,8 @@
                 var tries = 0;
                 var timer = setInterval(function () {
                     tries += 1;
-                    if (window.MlmzyAuth) {
-                        clearInterval(timer);
-                        cb(window.MlmzyAuth);
-                    } else if (tries > 120) {
+                    if (window.MlmzyAuth) { clearInterval(timer); cb(window.MlmzyAuth); }
+                    else if (tries > 120) {
                         clearInterval(timer);
                         loadingEl.classList.remove('is-loading');
                         loadingEl.textContent = '账号模块加载失败，请刷新网页重试。';
@@ -590,18 +1120,28 @@
             }
 
             waitForAuth(function (auth) {
-                document.getElementById('acctOpenLogin').addEventListener('click', function () {
-                    auth.openModal('login');
-                });
-                document.getElementById('acctOpenRegister').addEventListener('click', function () {
-                    auth.openModal('register');
-                });
-                logoutBtn.addEventListener('click', function () {
-                    auth.confirmLogout();
+                // 初始化所有密码框的小眼睛图标
+                document.querySelectorAll('[data-acct-eye]').forEach(function (btn) {
+                    btn.innerHTML = auth.eyeOpenSvg;
+                    btn.addEventListener('click', function () {
+                        var input = document.getElementById(btn.getAttribute('data-acct-eye'));
+                        if (!input) return;
+                        var show = input.type === 'password';
+                        input.type = show ? 'text' : 'password';
+                        btn.innerHTML = show ? auth.eyeOffSvg : auth.eyeOpenSvg;
+                        var tip = show ? '隐藏密码' : '显示密码';
+                        btn.setAttribute('aria-label', tip);
+                        btn.title = tip;
+                    });
                 });
 
+                document.getElementById('acctOpenLogin').addEventListener('click', function () { auth.openModal('login'); });
+                document.getElementById('acctOpenRegister').addEventListener('click', function () { auth.openModal('register'); });
+                logoutBtn.addEventListener('click', function () { auth.confirmLogout(); });
+
+                // 头像上传与恢复
                 pickBtn.addEventListener('click', function () {
-                    setAvatarStatus(false, '');
+                    setStatus(avatarStatus, false, '');
                     fileInput.click();
                 });
 
@@ -609,7 +1149,7 @@
                     var file = fileInput.files && fileInput.files[0];
                     if (!file) return;
                     clearPendingAvatar();
-                    setAvatarStatus(true, '正在裁剪并压缩为 128×128 WebP…');
+                    setStatus(avatarStatus, true, '正在裁剪并压缩为 128×128 WebP…');
                     auth.compressAvatarTo128Webp(file).then(function (result) {
                         pendingAvatar = result;
                         avatarPreview.innerHTML = '';
@@ -622,16 +1162,16 @@
                         avatarMeta.textContent = '预览：128×128 · ' + kb + ' KB';
                         saveBtn.hidden = false;
                         cancelBtn.hidden = false;
-                        setAvatarStatus(true, '已压缩为 128×128（' + kb + ' KB），点击“确认保存头像”即可生效。');
+                        setStatus(avatarStatus, true, '已压缩为 128×128（' + kb + ' KB），点击“确认保存头像”即可生效。');
                     }).catch(function (err) {
-                        setAvatarStatus(false, (err && err.message) || '图片处理失败。');
+                        setStatus(avatarStatus, false, (err && err.message) || '图片处理失败。');
                     });
                 });
 
                 cancelBtn.addEventListener('click', function () {
                     clearPendingAvatar();
-                    setAvatarStatus(false, '');
-                    renderPage(auth.getUser());
+                    setStatus(avatarStatus, false, '');
+                    renderPage(auth.getUser(), auth);
                 });
 
                 saveBtn.addEventListener('click', function () {
@@ -640,10 +1180,10 @@
                     saveBtn.textContent = '正在保存…';
                     auth.uploadAvatarBlob(pendingAvatar.blob).then(function (user) {
                         clearPendingAvatar();
-                        setAvatarStatus(true, '头像已保存并同步至顶栏！');
-                        renderPage(user);
+                        setStatus(avatarStatus, true, '头像已保存并同步至顶栏！');
+                        renderPage(user, auth);
                     }).catch(function (err) {
-                        setAvatarStatus(false, (err && err.message) || '上传头像失败。');
+                        setStatus(avatarStatus, false, (err && err.message) || '上传头像失败。');
                     }).finally(function () {
                         saveBtn.disabled = false;
                         saveBtn.textContent = '确认保存头像';
@@ -655,33 +1195,286 @@
                     resetBtn.disabled = true;
                     auth.deleteAvatar().then(function (user) {
                         clearPendingAvatar();
-                        setAvatarStatus(true, '已恢复为默认首字头像。');
-                        renderPage(user);
+                        setStatus(avatarStatus, true, '已恢复为默认首字头像。');
+                        renderPage(user, auth);
                     }).catch(function (err) {
-                        setAvatarStatus(false, (err && err.message) || '恢复默认头像失败。');
+                        setStatus(avatarStatus, false, (err && err.message) || '恢复默认头像失败。');
+                    }).finally(function () { resetBtn.disabled = false; });
+                });
+
+                // 修改用户名
+                document.getElementById('acctChangeNameForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var inp = document.getElementById('acctNewUsername');
+                    var btn = document.getElementById('acctChangeNameBtn');
+                    var st = document.getElementById('acctChangeNameStatus');
+                    var val = (inp.value || '').trim();
+                    if (!val) { setStatus(st, false, '请输入新用户名。'); return; }
+                    btn.disabled = true;
+                    btn.textContent = '保存中…';
+                    setStatus(st, false, '');
+                    auth.apiJson('POST', '/api/auth/change-username', { username: val }).then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(st, false, (res.data && res.data.error) || '修改用户名失败。');
+                            return;
+                        }
+                        inp.value = '';
+                        auth.setUser(res.data.user, true);
+                        setStatus(st, true, res.data.message || '用户名已修改成功！');
+                    }).catch(function () {
+                        setStatus(st, false, '网络异常，请稍后重试。');
                     }).finally(function () {
-                        resetBtn.disabled = false;
+                        btn.disabled = false;
+                        btn.textContent = '保存用户名';
+                    });
+                });
+
+                // 安全子标签切换（修改密码 / 换绑邮箱）
+                var secTabs = document.querySelectorAll('[data-sec-tab]');
+                var passForm = document.getElementById('acctChangePassForm');
+                var emailForm = document.getElementById('acctChangeEmailForm');
+                secTabs.forEach(function (tab) {
+                    tab.addEventListener('click', function () {
+                        var mode = tab.getAttribute('data-sec-tab');
+                        secTabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
+                        passForm.hidden = mode !== 'password';
+                        emailForm.hidden = mode !== 'email';
+                        if (mode === 'email' && emailTsId === null) {
+                            mountSlotTurnstile(
+                                auth,
+                                document.getElementById('acctEmailTurnstile'),
+                                emailTsId,
+                                function (id) { emailTsId = id; },
+                                function (tok) { emailTsToken = tok; }
+                            );
+                        }
+                    });
+                });
+
+                // 修改密码
+                passForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var cur = document.getElementById('acctCurPass').value || '';
+                    var next = document.getElementById('acctNewPass').value || '';
+                    var next2 = document.getElementById('acctNewPass2').value || '';
+                    var btn = document.getElementById('acctChangePassBtn');
+                    var st = document.getElementById('acctChangePassStatus');
+                    if (!cur || !next) { setStatus(st, false, '请填写当前密码和新密码。'); return; }
+                    if (next !== next2) { setStatus(st, false, '两次输入的新密码不一致。'); return; }
+                    btn.disabled = true;
+                    btn.textContent = '正在提交…';
+                    setStatus(st, false, '');
+                    auth.apiJson('POST', '/api/auth/change-password', {
+                        currentPassword: cur,
+                        newPassword: next
+                    }).then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(st, false, (res.data && res.data.error) || '修改密码失败。');
+                            return;
+                        }
+                        passForm.reset();
+                        setStatus(st, true, res.data.message || '密码修改成功！其他设备已自动退出。');
+                        loadDevices(auth);
+                    }).catch(function () {
+                        setStatus(st, false, '网络异常，请稍后重试。');
+                    }).finally(function () {
+                        btn.disabled = false;
+                        btn.textContent = '确认修改密码';
+                    });
+                });
+
+                // 换绑邮箱：发验证码
+                var sendEmailCodeBtn = document.getElementById('acctSendEmailCodeBtn');
+                var emailStatus = document.getElementById('acctChangeEmailStatus');
+                sendEmailCodeBtn.addEventListener('click', function () {
+                    var newEmail = (document.getElementById('acctNewEmail').value || '').trim();
+                    if (!newEmail) { setStatus(emailStatus, false, '请先输入新邮箱地址。'); return; }
+                    if (!emailTsToken) { setStatus(emailStatus, false, '请先完成上方人机验证。'); return; }
+                    sendEmailCodeBtn.disabled = true;
+                    sendEmailCodeBtn.textContent = '发送中…';
+                    setStatus(emailStatus, false, '');
+                    auth.apiJson('POST', '/api/auth/send-code', {
+                        email: newEmail,
+                        purpose: 'change_email',
+                        turnstileToken: emailTsToken
+                    }).then(function (res) {
+                        emailTsToken = '';
+                        if (emailTsId !== null && window.turnstile) { try { window.turnstile.reset(emailTsId); } catch (err) {} }
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(emailStatus, false, (res.data && res.data.error) || '发送验证码失败。');
+                            var retry = res.data && res.data.retryAfter ? Number(res.data.retryAfter) : 0;
+                            if (retry > 0) startBtnCooldown(sendEmailCodeBtn, retry, '获取验证码');
+                            else { sendEmailCodeBtn.disabled = false; sendEmailCodeBtn.textContent = '获取验证码'; }
+                            return;
+                        }
+                        setStatus(emailStatus, true, res.data.message || '验证码已发送至新邮箱。');
+                        startBtnCooldown(sendEmailCodeBtn, Number(res.data.cooldown || 60), '获取验证码');
+                    }).catch(function () {
+                        setStatus(emailStatus, false, '网络异常，请稍后重试。');
+                        sendEmailCodeBtn.disabled = false;
+                        sendEmailCodeBtn.textContent = '获取验证码';
+                    });
+                });
+
+                // 换绑邮箱：提交
+                emailForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var curPass = document.getElementById('acctEmailCurPass').value || '';
+                    var newEmail = (document.getElementById('acctNewEmail').value || '').trim();
+                    var code = (document.getElementById('acctNewEmailCode').value || '').trim();
+                    var btn = document.getElementById('acctChangeEmailBtn');
+                    if (!curPass || !newEmail || !code) { setStatus(emailStatus, false, '请完整填写当前密码、新邮箱与 6 位验证码。'); return; }
+                    btn.disabled = true;
+                    btn.textContent = '正在换绑…';
+                    auth.apiJson('POST', '/api/auth/change-email', {
+                        currentPassword: curPass,
+                        newEmail: newEmail,
+                        code: code
+                    }).then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(emailStatus, false, (res.data && res.data.error) || '换绑邮箱失败。');
+                            return;
+                        }
+                        emailForm.reset();
+                        auth.setUser(res.data.user, true);
+                        setStatus(emailStatus, true, res.data.message || '邮箱换绑成功！');
+                        loadDevices(auth);
+                    }).catch(function () {
+                        setStatus(emailStatus, false, '网络异常，请稍后重试。');
+                    }).finally(function () {
+                        btn.disabled = false;
+                        btn.textContent = '确认换绑邮箱';
+                    });
+                });
+
+                // 设备管理按钮
+                document.getElementById('acctRefreshDevicesBtn').addEventListener('click', function () {
+                    loadDevices(auth);
+                });
+                document.getElementById('acctKickOthersBtn').addEventListener('click', function () {
+                    if (!window.confirm('确定下线除当前设备之外的所有其他已登录设备吗？')) return;
+                    var btn = document.getElementById('acctKickOthersBtn');
+                    var st = document.getElementById('acctDevicesStatus');
+                    btn.disabled = true;
+                    auth.apiJson('DELETE', '/api/auth/sessions', { allOthers: true }).then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(st, false, (res.data && res.data.error) || '操作失败。');
+                            return;
+                        }
+                        setStatus(st, true, res.data.message || '已下线所有其他设备。');
+                        loadDevices(auth);
+                    }).catch(function () {
+                        setStatus(st, false, '网络异常，请稍后重试。');
+                    }).finally(function () { btn.disabled = false; });
+                });
+
+                // AI 云同步管理
+                document.getElementById('acctRefreshAiBtn').addEventListener('click', function () {
+                    loadCloudAiInfo(auth);
+                });
+                document.getElementById('acctClearCloudAiBtn').addEventListener('click', function () {
+                    if (!window.confirm('确定清空云端保存的近 14 天 AI 聊天记录吗？（不影响本机浏览器内已保存的本地记录）')) return;
+                    var btn = document.getElementById('acctClearCloudAiBtn');
+                    var st = document.getElementById('acctCloudAiStatus');
+                    btn.disabled = true;
+                    auth.apiJson('DELETE', '/api/auth/ai-chats').then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(st, false, (res.data && res.data.error) || '清空失败。');
+                            return;
+                        }
+                        setStatus(st, true, res.data.message || '云端 AI 聊天记录已清空。');
+                        loadCloudAiInfo(auth);
+                    }).catch(function () {
+                        setStatus(st, false, '网络异常，请稍后重试。');
+                    }).finally(function () { btn.disabled = false; });
+                });
+
+                // 危险操作：注销账号（展开时才加载 Turnstile）
+                var delDetails = document.getElementById('acctDeleteDetails');
+                delDetails.addEventListener('toggle', function () {
+                    if (delDetails.open && delTsId === null) {
+                        mountSlotTurnstile(
+                            auth,
+                            document.getElementById('acctDelTurnstile'),
+                            delTsId,
+                            function (id) { delTsId = id; },
+                            function (tok) { delTsToken = tok; }
+                        );
+                    }
+                });
+
+                var sendDelCodeBtn = document.getElementById('acctSendDelCodeBtn');
+                var delStatus = document.getElementById('acctDeleteStatus');
+                sendDelCodeBtn.addEventListener('click', function () {
+                    if (!delTsToken) { setStatus(delStatus, false, '请先完成上方人机验证。'); return; }
+                    sendDelCodeBtn.disabled = true;
+                    sendDelCodeBtn.textContent = '发送中…';
+                    setStatus(delStatus, false, '');
+                    auth.apiJson('POST', '/api/auth/send-code', {
+                        purpose: 'delete_account',
+                        turnstileToken: delTsToken
+                    }).then(function (res) {
+                        delTsToken = '';
+                        if (delTsId !== null && window.turnstile) { try { window.turnstile.reset(delTsId); } catch (err) {} }
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(delStatus, false, (res.data && res.data.error) || '发送注销验证码失败。');
+                            var retry = res.data && res.data.retryAfter ? Number(res.data.retryAfter) : 0;
+                            if (retry > 0) startBtnCooldown(sendDelCodeBtn, retry, '发送注销验证码');
+                            else { sendDelCodeBtn.disabled = false; sendDelCodeBtn.textContent = '发送注销验证码'; }
+                            return;
+                        }
+                        setStatus(delStatus, true, res.data.message || '注销验证码已发送至您的绑定邮箱。');
+                        startBtnCooldown(sendDelCodeBtn, Number(res.data.cooldown || 60), '发送注销验证码');
+                    }).catch(function () {
+                        setStatus(delStatus, false, '网络异常，请稍后重试。');
+                        sendDelCodeBtn.disabled = false;
+                        sendDelCodeBtn.textContent = '发送注销验证码';
+                    });
+                });
+
+                document.getElementById('acctDeleteForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var curPass = document.getElementById('acctDelPass').value || '';
+                    var code = (document.getElementById('acctDelCode').value || '').trim();
+                    var btn = document.getElementById('acctDeleteBtn');
+                    if (!curPass || !code) { setStatus(delStatus, false, '请输入当前密码和 6 位注销验证码。'); return; }
+                    if (!window.confirm('最后确认：确定永久注销当前账号吗？账号、头像和云端记录将被彻底删除且不可恢复！')) return;
+                    btn.disabled = true;
+                    btn.textContent = '正在注销…';
+                    auth.apiJson('POST', '/api/auth/delete-account', {
+                        currentPassword: curPass,
+                        code: code
+                    }).then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            setStatus(delStatus, false, (res.data && res.data.error) || '注销账号失败。');
+                            return;
+                        }
+                        auth.setUser(null, true);
+                        window.alert(res.data.message || '账号已永久注销。');
+                    }).catch(function () {
+                        setStatus(delStatus, false, '网络异常，请稍后重试。');
+                    }).finally(function () {
+                        btn.disabled = false;
+                        btn.textContent = '永久注销此账号';
                     });
                 });
 
                 auth.onChange(function (user) {
-                    renderPage(user);
+                    renderPage(user, auth);
                 });
 
-                // 账号中心页面每次打开主动向后端核对一次最新登录态与头像版本
                 auth.refresh(true).then(function (user) {
-                    renderPage(user);
+                    renderPage(user, auth);
                 });
             });
 
-            // 加载共享顶栏与页脚
             fetch('/components/nav.html?v=154')
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
                     document.getElementById('nav-placeholder').innerHTML = html;
                 });
 
-            fetch('/components/footer.html?v=153')
+            fetch('/components/footer.html?v=155')
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
                     document.getElementById('footer-placeholder').innerHTML = html;

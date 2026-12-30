@@ -1528,13 +1528,215 @@ var closeNavDetailsAnimated = null;
     }
 })();
 
+/* 全站「使用条款与隐私说明」弹窗（正文读取自 /data/terms.yaml，无目录） */
+(function () {
+    'use strict';
+
+    var TERMS_YAML_URL = '/data/terms.yaml?v=1';
+    var termsModalEl = null;
+    var termsCache = null;
+    var termsLoading = false;
+
+    function injectTermsStyles() {
+        if (document.getElementById('mlmzy-terms-modal-style')) return;
+        var st = document.createElement('style');
+        st.id = 'mlmzy-terms-modal-style';
+        st.textContent =
+            '.mlmzy-terms-modal{position:fixed;inset:0;z-index:1650;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);}' +
+            '.mlmzy-terms-modal[hidden]{display:none!important;}' +
+            '.mlmzy-terms-backdrop{position:absolute;inset:0;background:rgba(14,14,16,0.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}' +
+            '.mlmzy-terms-panel{position:relative;z-index:1;width:min(620px,100%);max-height:min(82dvh,720px);display:flex;flex-direction:column;border:1px solid var(--line,#e2ddd2);border-top:3px solid var(--red-fill,#9e1414);border-radius:10px;background:var(--card,#fffefb);color:var(--ink,#1d1b19);box-shadow:0 22px 54px rgba(0,0,0,0.28);overflow:hidden;}' +
+            '.mlmzy-terms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line,#e2ddd2);flex-shrink:0;}' +
+            '.mlmzy-terms-kicker{margin:0 0 2px;color:var(--red,#9e1414);font-size:14px;font-weight:700;letter-spacing:0.05em;}' +
+            '.mlmzy-terms-title{margin:0;font-family:var(--serif,serif);font-size:21px;font-weight:700;line-height:1.3;}' +
+            '.mlmzy-terms-meta{margin:4px 0 0;color:var(--muted,#68625b);font-size:14px;line-height:1.45;}' +
+            '.mlmzy-terms-close{width:34px;height:34px;border:1px solid var(--line,#e2ddd2);border-radius:6px;background:var(--paper,#faf9f5);color:var(--ink-soft,#302d2a);font-size:20px;line-height:1;cursor:pointer;flex-shrink:0;}' +
+            '.mlmzy-terms-close:hover{border-color:var(--red,#9e1414);color:var(--red,#9e1414);}' +
+            '.mlmzy-terms-body{padding:16px 20px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.75;color:var(--ink-soft,#302d2a);}' +
+            '.mlmzy-terms-sec{margin-bottom:18px;}' +
+            '.mlmzy-terms-sec:last-child{margin-bottom:0;}' +
+            '.mlmzy-terms-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--serif,serif);font-size:17px;font-weight:700;color:var(--ink,#1d1b19);line-height:1.4;}' +
+            '.mlmzy-terms-sec h3::before{content:"";width:4px;height:16px;border-radius:1px;background:var(--red,#9e1414);flex-shrink:0;}' +
+            '.mlmzy-terms-sec ul{margin:0 0 0 1.2rem;padding:0;}' +
+            '.mlmzy-terms-sec li{margin-bottom:7px;font-size:15px;line-height:1.7;}' +
+            '.mlmzy-terms-sec li:last-child{margin-bottom:0;}' +
+            '.mlmzy-terms-sec strong{color:var(--ink,#1d1b19);}' +
+            '.mlmzy-terms-note{margin-top:16px;padding:11px 14px;border-left:3px solid var(--red,#9e1414);border-radius:4px;background:var(--paper-deep,#f1efe9);color:var(--ink-soft,#302d2a);font-size:14px;line-height:1.65;}' +
+            '.mlmzy-terms-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line,#e2ddd2);background:var(--paper,#faf9f5);flex-shrink:0;}' +
+            '.mlmzy-terms-ok{min-height:38px;padding:6px 20px;border:1px solid var(--red-fill,#9e1414);border-radius:6px;background:var(--red-fill,#9e1414);color:var(--on-red,#fffaf2);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;}' +
+            '.mlmzy-terms-ok:hover{background:var(--red-fill-hover,#1d1b19);border-color:var(--red-fill-hover,#1d1b19);}' +
+            '@media(max-width:520px){.mlmzy-terms-head{padding:14px 16px 12px;}.mlmzy-terms-body{padding:14px 16px 16px;}.mlmzy-terms-foot{padding:10px 16px;}}';
+        (document.head || document.documentElement).appendChild(st);
+    }
+
+    function escapeHtml(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatInline(s) {
+        return escapeHtml(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function parseTermsYaml(text) {
+        var doc = { title: '使用条款与隐私说明', subtitle: '', updated: '', note: '', sections: [] };
+        var lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+        var curSec = null;
+        var inItems = false;
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            var trim = line.trim();
+            if (!trim || trim.charAt(0) === '#') continue;
+
+            if (/^title:\s*/.test(line)) { doc.title = line.replace(/^title:\s*/, '').trim(); continue; }
+            if (/^subtitle:\s*/.test(line)) { doc.subtitle = line.replace(/^subtitle:\s*/, '').trim(); continue; }
+            if (/^updated:\s*/.test(line)) { doc.updated = line.replace(/^updated:\s*/, '').trim(); continue; }
+            if (/^note:\s*/.test(line)) { doc.note = line.replace(/^note:\s*/, '').trim(); continue; }
+            if (/^sections:\s*$/.test(line)) { curSec = null; inItems = false; continue; }
+
+            var headMatch = line.match(/^\s*-\s+heading:\s*(.+)$/);
+            if (headMatch) {
+                curSec = { heading: headMatch[1].trim(), items: [] };
+                doc.sections.push(curSec);
+                inItems = false;
+                continue;
+            }
+            if (/^\s*items:\s*$/.test(line)) {
+                inItems = true;
+                continue;
+            }
+            var itemMatch = line.match(/^\s{4,}-\s+(.+)$/);
+            if (itemMatch && curSec && inItems) {
+                curSec.items.push(itemMatch[1].trim());
+            }
+        }
+        return doc;
+    }
+
+    function renderTermsDoc(doc) {
+        if (!termsModalEl) return;
+        var titleEl = termsModalEl.querySelector('#mlmzyTermsTitle');
+        var metaEl = termsModalEl.querySelector('#mlmzyTermsMeta');
+        var bodyEl = termsModalEl.querySelector('#mlmzyTermsBody');
+
+        titleEl.textContent = doc.title || '使用条款与隐私说明';
+        var metaParts = [];
+        if (doc.subtitle) metaParts.push(doc.subtitle);
+        if (doc.updated) metaParts.push('最后更新：' + doc.updated);
+        metaEl.textContent = metaParts.join(' · ');
+
+        var html = '';
+        for (var i = 0; i < doc.sections.length; i++) {
+            var sec = doc.sections[i];
+            html += '<section class="mlmzy-terms-sec">';
+            html += '<h3>' + escapeHtml(sec.heading) + '</h3>';
+            if (sec.items && sec.items.length) {
+                html += '<ul>';
+                for (var j = 0; j < sec.items.length; j++) {
+                    html += '<li>' + formatInline(sec.items[j]) + '</li>';
+                }
+                html += '</ul>';
+            }
+            html += '</section>';
+        }
+        if (doc.note) {
+            html += '<p class="mlmzy-terms-note">' + formatInline(doc.note) + '</p>';
+        }
+        bodyEl.innerHTML = html;
+    }
+
+    function ensureTermsModal() {
+        if (termsModalEl) return termsModalEl;
+        injectTermsStyles();
+        termsModalEl = document.createElement('div');
+        termsModalEl.className = 'mlmzy-terms-modal';
+        termsModalEl.id = 'mlmzyTermsModal';
+        termsModalEl.hidden = true;
+        termsModalEl.innerHTML =
+            '<div class="mlmzy-terms-backdrop" data-terms-close></div>' +
+            '<section class="mlmzy-terms-panel" role="dialog" aria-modal="true" aria-labelledby="mlmzyTermsTitle">' +
+                '<header class="mlmzy-terms-head">' +
+                    '<div>' +
+                        '<p class="mlmzy-terms-kicker">条款与隐私</p>' +
+                        '<h2 class="mlmzy-terms-title" id="mlmzyTermsTitle">使用条款与隐私说明</h2>' +
+                        '<p class="mlmzy-terms-meta" id="mlmzyTermsMeta" data-no-i18n></p>' +
+                    '</div>' +
+                    '<button class="mlmzy-terms-close" type="button" aria-label="关闭条款弹窗" data-terms-close>×</button>' +
+                '</header>' +
+                '<div class="mlmzy-terms-body" id="mlmzyTermsBody" data-no-i18n>正在加载条款内容…</div>' +
+                '<footer class="mlmzy-terms-foot">' +
+                    '<button class="mlmzy-terms-ok" type="button" data-terms-close>我知道了</button>' +
+                '</footer>' +
+            '</section>';
+        document.body.appendChild(termsModalEl);
+
+        termsModalEl.querySelectorAll('[data-terms-close]').forEach(function (el) {
+            el.addEventListener('click', closeTermsModal);
+        });
+        if (window.SiteI18n && typeof window.SiteI18n.translateSubtree === 'function') {
+            window.SiteI18n.translateSubtree(termsModalEl);
+        }
+        return termsModalEl;
+    }
+
+    function openTermsModal() {
+        var modal = ensureTermsModal();
+        modal.hidden = false;
+        if (termsCache) {
+            renderTermsDoc(termsCache);
+            return;
+        }
+        if (termsLoading) return;
+        termsLoading = true;
+        fetch(TERMS_YAML_URL, { cache: 'default' })
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            })
+            .then(function (txt) {
+                termsCache = parseTermsYaml(txt);
+                renderTermsDoc(termsCache);
+            })
+            .catch(function () {
+                var bodyEl = modal.querySelector('#mlmzyTermsBody');
+                if (bodyEl) bodyEl.textContent = '条款内容加载失败，请刷新页面后重试。';
+            })
+            .finally(function () {
+                termsLoading = false;
+            });
+    }
+
+    function closeTermsModal() {
+        if (termsModalEl) termsModalEl.hidden = true;
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-terms-open]')) {
+            e.preventDefault();
+            openTermsModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && termsModalEl && !termsModalEl.hidden) {
+            closeTermsModal();
+        }
+    });
+
+    window.openTermsModal = openTermsModal;
+})();
+
 /* 按需加载 Beta AI 理论学习助手（独立模块） */
 (function () {
     'use strict';
     if (document.getElementById('mlmzy-ai-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-ai-script';
-    s.src = '/components/ai-assistant.js?v=6';
+    s.src = '/components/ai-assistant.js?v=7';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -1545,7 +1747,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=3';
+    s.src = '/components/auth.js?v=4';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

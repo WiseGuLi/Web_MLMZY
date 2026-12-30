@@ -1,13 +1,16 @@
 // Cloudflare Pages Function: POST /api/auth/login
-// 支持用户名或邮箱 + 密码登录，并支持自选 7/14/30/60/90 天免登录时长
+// 支持用户名或邮箱 + 密码登录、15 分钟防爆破保护、多设备上限限制（超出自动踢出最早设备）
 
 import {
     LOGIN_FAIL_MAX_PER_TARGET,
     LOGIN_FAIL_WINDOW_SECONDS,
+    MAX_ACTIVE_DEVICES,
     assertSameOrigin,
     buildSessionCookie,
+    createDeviceSession,
     formatPublicUser,
     getClientIp,
+    getUserSecurity,
     isHttpsRequest,
     jsonResponse,
     normalizeRememberDays,
@@ -35,12 +38,8 @@ export async function onRequestPost(context) {
 
     const env = context.env || {};
     const db = env.USERS_DB;
-    if (!db) {
-        return jsonResponse({ ok: false, error: '账号数据库尚未绑定（USERS_DB）。' }, 503);
-    }
-    if (!env.AUTH_JWT_SECRET) {
-        return jsonResponse({ ok: false, error: '认证密钥尚未配置（AUTH_JWT_SECRET）。' }, 503);
-    }
+    if (!db) return jsonResponse({ ok: false, error: '账号数据库尚未绑定（USERS_DB）。' }, 503);
+    if (!env.AUTH_JWT_SECRET) return jsonResponse({ ok: false, error: '认证密钥尚未配置（AUTH_JWT_SECRET）。' }, 503);
 
     let body = null;
     try {
@@ -54,7 +53,6 @@ export async function onRequestPost(context) {
     if (!identifier || !password) {
         return jsonResponse({ ok: false, error: '请输入用户名（或邮箱）和密码。' }, 400);
     }
-    // 防止恶意超长密码触发高耗时 PBKDF2 耗尽 CPU
     if (identifier.length > 120 || password.length > 64) {
         return jsonResponse({ ok: false, error: '用户名/邮箱或密码不正确。' }, 401);
     }
@@ -67,7 +65,6 @@ export async function onRequestPost(context) {
     const targetHash = await sha256Hex(`${lower}|${env.AUTH_JWT_SECRET}`);
 
     try {
-        // 登录防爆破检查：同 IP 或同账号 15 分钟内失败 >= 8 次则临时锁定（在 PBKDF2 前拦截，保护 CPU 与密码）
         try {
             const failRow = await db
                 .prepare(
@@ -76,10 +73,7 @@ export async function onRequestPost(context) {
                 .bind(ipHash, targetHash, nowSec - LOGIN_FAIL_WINDOW_SECONDS)
                 .first();
             if (Number((failRow && failRow.cnt) || 0) >= LOGIN_FAIL_MAX_PER_TARGET) {
-                return jsonResponse(
-                    { ok: false, error: '密码连续错误次数过多，请 15 分钟后再试。' },
-                    429
-                );
+                return jsonResponse({ ok: false, error: '密码连续错误次数过多，请 15 分钟后再试。' }, 429);
             }
         } catch {
             await ensureLoginFailuresTable(db).catch(() => {});
@@ -92,11 +86,7 @@ export async function onRequestPost(context) {
                     .prepare('INSERT INTO login_failures (ip_hash, target_hash, created_at_ts) VALUES (?, ?, ?)')
                     .bind(ipHash, targetHash, nowSec)
                     .run();
-                await db
-                    .prepare('DELETE FROM login_failures WHERE created_at_ts < ?')
-                    .bind(nowSec - 86400)
-                    .run()
-                    .catch(() => {});
+                await db.prepare('DELETE FROM login_failures WHERE created_at_ts < ?').bind(nowSec - 86400).run().catch(() => {});
             } catch {}
         };
 
@@ -124,7 +114,6 @@ export async function onRequestPost(context) {
             return jsonResponse({ ok: false, error: '该账号已被停用，如有疑问请联系站长。' }, 403);
         }
 
-        // 登录成功，清空该目标的历史失败计数
         await db
             .prepare('DELETE FROM login_failures WHERE ip_hash = ? AND target_hash = ?')
             .bind(ipHash, targetHash)
@@ -144,23 +133,34 @@ export async function onRequestPost(context) {
             .bind(row.id)
             .first();
 
+        const sess = await createDeviceSession(db, Number(row.id), context.request, rememberDays);
+        const sec = await getUserSecurity(db, Number(row.id));
+
         const token = await signSessionToken(
             {
                 uid: Number(row.id),
+                sid: sess.sid,
+                tv: sess.tokenVersion,
                 u: String(row.username),
-                days: rememberDays,
-                iat: nowSec,
-                exp: nowSec + rememberDays * 86400
+                days: sess.rememberDays,
+                iat: sess.nowSec,
+                exp: sess.expiresAt
             },
             env.AUTH_JWT_SECRET
         );
-        const cookie = buildSessionCookie(token, rememberDays, isHttpsRequest(context.request));
+        const cookie = buildSessionCookie(token, sess.rememberDays, isHttpsRequest(context.request));
+
+        const msg = sess.evictedCount > 0
+            ? `登录成功（已达 ${MAX_ACTIVE_DEVICES} 台设备上限，已自动下线最早登录的旧设备）。`
+            : '登录成功！';
 
         return jsonResponse(
             {
                 ok: true,
-                message: '登录成功！',
-                user: formatPublicUser(freshRow || row, rememberDays)
+                message: msg,
+                user: formatPublicUser(freshRow || row, sess.rememberDays, {
+                    usernameChangedAt: sec.usernameChangedAt
+                })
             },
             200,
             { 'Set-Cookie': cookie }

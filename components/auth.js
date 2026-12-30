@@ -26,7 +26,9 @@
         turnstileToken: '',
         turnstileLoading: false,
         cooldownSec: 0,
-        cooldownTimer: 0
+        cooldownTimer: 0,
+        resetCooldownSec: 0,
+        resetCooldownTimer: 0
     };
 
     var popoverEl = null;
@@ -51,7 +53,7 @@
         var link = document.createElement('link');
         link.id = 'mlmzy-auth-css';
         link.rel = 'stylesheet';
-        link.href = '/components/auth.css?v=3';
+        link.href = '/components/auth.css?v=4';
         (document.head || document.documentElement).appendChild(link);
     }
 
@@ -499,7 +501,7 @@
                 return;
             }
             return ensureTurnstileScript().then(function (ts) {
-                if (!modalEl || modalEl.hidden || state.modalTab !== 'register') return;
+                if (!modalEl || modalEl.hidden || (state.modalTab !== 'register' && state.modalTab !== 'reset')) return;
                 container.innerHTML = '';
                 var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
                 state.turnstileWidgetId = ts.render(container, {
@@ -599,12 +601,52 @@
                             '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyLoginPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
                         '</div>' +
                     '</div>' +
+                    '<div class="mlmzy-auth-sub-row">' +
+                        '<button class="mlmzy-auth-link-btn" type="button" id="mlmzyGoResetBtn">忘记密码？</button>' +
+                    '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<span class="mlmzy-auth-label">保持登录时长</span>' +
                         '<div id="mlmzyLoginDaysSlot"></div>' +
                     '</div>' +
                     '<div class="mlmzy-auth-msg" id="mlmzyLoginMsg" role="status" aria-live="polite" hidden></div>' +
                     '<button class="mlmzy-auth-btn is-primary mlmzy-auth-submit" id="mlmzyLoginSubmit" type="submit">登录</button>' +
+                '</form>' +
+                '<form id="mlmzyResetForm" novalidate hidden>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyResetEmail">注册邮箱</label>' +
+                        '<input class="mlmzy-auth-input" id="mlmzyResetEmail" type="email" autocomplete="email" placeholder="请输入注册时绑定的邮箱" required />' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<span class="mlmzy-auth-label">人机验证（发验证码前完成）</span>' +
+                        '<div class="mlmzy-auth-turnstile-box" id="mlmzyResetTurnstile"></div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyResetCode">邮箱验证码</label>' +
+                        '<div class="mlmzy-auth-input-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyResetCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="输入 6 位数字验证码" required />' +
+                            '<button class="mlmzy-auth-inline-btn" id="mlmzySendResetCodeBtn" type="button">获取验证码</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyResetPass">新密码</label>' +
+                        '<div class="mlmzy-auth-pass-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyResetPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="mlmzy-auth-field">' +
+                        '<label class="mlmzy-auth-label" for="mlmzyResetPass2">确认新密码</label>' +
+                        '<div class="mlmzy-auth-pass-wrap">' +
+                            '<input class="mlmzy-auth-input" id="mlmzyResetPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入新密码" required />' +
+                            '<button class="mlmzy-auth-eye-btn" type="button" data-toggle-pass="mlmzyResetPass2" aria-label="显示密码" title="显示密码">' + EYE_OPEN_SVG + '</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<p class="mlmzy-auth-hint" style="margin-bottom:10px;">重置成功后，该账号所有已登录设备将自动退出登录。</p>' +
+                    '<div class="mlmzy-auth-msg" id="mlmzyResetMsg" role="status" aria-live="polite" hidden></div>' +
+                    '<button class="mlmzy-auth-btn is-primary mlmzy-auth-submit" id="mlmzyResetSubmit" type="submit">确认重置密码</button>' +
+                    '<div class="mlmzy-auth-sub-row" style="margin-top:10px;margin-bottom:0;justify-content:center;">' +
+                        '<button class="mlmzy-auth-link-btn" type="button" id="mlmzyBackToLoginBtn">返回登录</button>' +
+                    '</div>' +
                 '</form>' +
                 '<form id="mlmzyRegisterForm" novalidate hidden>' +
                     '<div class="mlmzy-auth-field">' +
@@ -647,6 +689,7 @@
                     '<div class="mlmzy-auth-msg" id="mlmzyRegMsg" role="status" aria-live="polite" hidden></div>' +
                     '<button class="mlmzy-auth-btn is-primary mlmzy-auth-submit" id="mlmzyRegSubmit" type="submit">完成注册并登录</button>' +
                 '</form>' +
+                '<p class="mlmzy-auth-terms-foot">继续登录或注册即表示您已阅读并同意 <a href="#terms" data-terms-open>《使用条款与隐私说明》</a></p>' +
             '</section>';
 
         document.body.appendChild(modalEl);
@@ -676,6 +719,92 @@
         modalEl.querySelectorAll('[data-auth-tab]').forEach(function (tabBtn) {
             tabBtn.addEventListener('click', function () {
                 switchModalTab(tabBtn.getAttribute('data-auth-tab'));
+            });
+        });
+
+        modalEl.querySelector('#mlmzyGoResetBtn').addEventListener('click', function () {
+            switchModalTab('reset');
+        });
+
+        modalEl.querySelector('#mlmzyBackToLoginBtn').addEventListener('click', function () {
+            switchModalTab('login');
+        });
+
+        // 忘记密码：发送验证码
+        var sendResetBtn = modalEl.querySelector('#mlmzySendResetCodeBtn');
+        var resetMsg = modalEl.querySelector('#mlmzyResetMsg');
+        sendResetBtn.addEventListener('click', function () {
+            if (state.resetCooldownSec > 0) return;
+            var email = (modalEl.querySelector('#mlmzyResetEmail').value || '').trim();
+            if (!email) { showModalMsg(resetMsg, false, '请先输入注册邮箱。'); return; }
+            if (!state.turnstileToken) { showModalMsg(resetMsg, false, '请先完成上方人机验证后再获取验证码。'); return; }
+            sendResetBtn.disabled = true;
+            sendResetBtn.textContent = '发送中…';
+            showModalMsg(resetMsg, false, '');
+
+            apiJson('POST', '/api/auth/send-code', {
+                email: email,
+                purpose: 'reset_password',
+                turnstileToken: state.turnstileToken
+            }).then(function (res) {
+                resetTurnstile();
+                if (!res.ok || !res.data || !res.data.ok) {
+                    var retry = res.data && res.data.retryAfter ? Number(res.data.retryAfter) : 0;
+                    showModalMsg(resetMsg, false, (res.data && res.data.error) || '发送验证码失败，请稍后重试。');
+                    if (retry > 0) startResetCooldown(sendResetBtn, retry);
+                    else { sendResetBtn.disabled = false; sendResetBtn.textContent = '获取验证码'; }
+                    return;
+                }
+                showModalMsg(resetMsg, true, res.data.message || '验证码已发送，请查收邮箱。');
+                startResetCooldown(sendResetBtn, Number(res.data.cooldown || 60));
+            }).catch(function () {
+                resetTurnstile();
+                showModalMsg(resetMsg, false, '网络异常，无法连接验证码服务。');
+                sendResetBtn.disabled = false;
+                sendResetBtn.textContent = '获取验证码';
+            });
+        });
+
+        // 忘记密码：提交重置
+        var resetForm = modalEl.querySelector('#mlmzyResetForm');
+        var resetSubmit = modalEl.querySelector('#mlmzyResetSubmit');
+        resetForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = (modalEl.querySelector('#mlmzyResetEmail').value || '').trim();
+            var code = (modalEl.querySelector('#mlmzyResetCode').value || '').trim();
+            var newPassword = modalEl.querySelector('#mlmzyResetPass').value || '';
+            var newPassword2 = modalEl.querySelector('#mlmzyResetPass2').value || '';
+
+            if (!email) { showModalMsg(resetMsg, false, '请输入注册邮箱。'); return; }
+            if (!/^\d{6}$/.test(code)) { showModalMsg(resetMsg, false, '请输入 6 位数字邮箱验证码。'); return; }
+            if (newPassword !== newPassword2) { showModalMsg(resetMsg, false, '两次输入的新密码不一致。'); return; }
+
+            resetSubmit.disabled = true;
+            resetSubmit.textContent = '正在重置…';
+            showModalMsg(resetMsg, false, '');
+
+            apiJson('POST', '/api/auth/reset-password', {
+                email: email,
+                code: code,
+                newPassword: newPassword
+            }).then(function (res) {
+                if (!res.ok || !res.data || !res.data.ok) {
+                    showModalMsg(resetMsg, false, (res.data && res.data.error) || '重置密码失败。');
+                    return;
+                }
+                setUser(null, true);
+                modalEl.querySelector('#mlmzyLoginId').value = email;
+                modalEl.querySelector('#mlmzyLoginPass').value = '';
+                modalEl.querySelector('#mlmzyResetCode').value = '';
+                modalEl.querySelector('#mlmzyResetPass').value = '';
+                modalEl.querySelector('#mlmzyResetPass2').value = '';
+                switchModalTab('login');
+                showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), true, res.data.message || '密码已重置，请使用新密码登录。');
+            }).catch(function () {
+                showModalMsg(resetMsg, false, '网络异常，请稍后重试。');
+            }).finally(function () {
+                resetSubmit.disabled = false;
+                resetSubmit.textContent = '确认重置密码';
             });
         });
 
@@ -749,8 +878,8 @@
                     return;
                 }
                 setUser(res.data.user, true);
-                showModalMsg(loginMsg, true, '登录成功！');
-                setTimeout(function () { closeModal(); }, 450);
+                showModalMsg(loginMsg, true, res.data.message || '登录成功！');
+                setTimeout(function () { closeModal(); }, 650);
             }).catch(function () {
                 showModalMsg(loginMsg, false, '网络异常，请稍后重试。');
             }).finally(function () {
@@ -827,20 +956,48 @@
         }, 1000);
     }
 
+    function startResetCooldown(btn, seconds) {
+        if (state.resetCooldownTimer) clearInterval(state.resetCooldownTimer);
+        state.resetCooldownSec = Math.max(1, Math.floor(seconds));
+        btn.disabled = true;
+        btn.textContent = state.resetCooldownSec + ' 秒后重试';
+        state.resetCooldownTimer = setInterval(function () {
+            state.resetCooldownSec -= 1;
+            if (state.resetCooldownSec <= 0) {
+                clearInterval(state.resetCooldownTimer);
+                state.resetCooldownTimer = 0;
+                state.resetCooldownSec = 0;
+                btn.disabled = false;
+                btn.textContent = '获取验证码';
+            } else {
+                btn.textContent = state.resetCooldownSec + ' 秒后重试';
+            }
+        }, 1000);
+    }
+
     function switchModalTab(tab) {
         if (!modalEl) return;
-        state.modalTab = tab === 'register' ? 'register' : 'login';
+        state.modalTab = tab === 'register' ? 'register' : (tab === 'reset' ? 'reset' : 'login');
         var isReg = state.modalTab === 'register';
-        modalEl.querySelector('#mlmzyAuthModalTitle').textContent = isReg ? '注册新账号' : '账号登录';
-        modalEl.querySelector('#mlmzyLoginForm').hidden = isReg;
+        var isReset = state.modalTab === 'reset';
+        modalEl.querySelector('#mlmzyAuthModalTitle').textContent = isReset ? '重置登录密码' : (isReg ? '注册新账号' : '账号登录');
+        modalEl.querySelector('#mlmzyLoginForm').hidden = isReg || isReset;
         modalEl.querySelector('#mlmzyRegisterForm').hidden = !isReg;
+        modalEl.querySelector('#mlmzyResetForm').hidden = !isReset;
         modalEl.querySelectorAll('[data-auth-tab]').forEach(function (b) {
             b.setAttribute('aria-selected', String(b.getAttribute('data-auth-tab') === state.modalTab));
         });
         showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, '');
         showModalMsg(modalEl.querySelector('#mlmzyRegMsg'), false, '');
+        showModalMsg(modalEl.querySelector('#mlmzyResetMsg'), false, '');
         if (isReg) {
             mountTurnstile(modalEl.querySelector('#mlmzyRegTurnstile'), modalEl.querySelector('#mlmzyRegMsg'));
+        } else if (isReset) {
+            mountTurnstile(modalEl.querySelector('#mlmzyResetTurnstile'), modalEl.querySelector('#mlmzyResetMsg'));
+        } else if (state.turnstileWidgetId !== null && window.turnstile) {
+            try { window.turnstile.remove(state.turnstileWidgetId); } catch (e) {}
+            state.turnstileWidgetId = null;
+            state.turnstileToken = '';
         }
     }
 
@@ -1010,6 +1167,12 @@
         getUser: function () { return state.user; },
         isLoaded: function () { return state.loaded; },
         refresh: refresh,
+        setUser: setUser,
+        apiJson: apiJson,
+        fetchConfig: fetchConfig,
+        ensureTurnstileScript: ensureTurnstileScript,
+        eyeOpenSvg: EYE_OPEN_SVG,
+        eyeOffSvg: EYE_OFF_SVG,
         openModal: openModal,
         closeModal: closeModal,
         logout: logout,

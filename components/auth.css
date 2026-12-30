@@ -541,6 +541,51 @@ html[data-theme="dark"] .mlmzy-auth-msg.is-ok {
     margin-top: 4px;
 }
 
+.mlmzy-auth-sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: -4px 0 10px;
+}
+
+.mlmzy-auth-link-btn {
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--red, #9e1414);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.mlmzy-auth-link-btn:hover,
+.mlmzy-auth-link-btn:focus-visible {
+    text-decoration: underline;
+    outline: none;
+}
+
+.mlmzy-auth-terms-foot {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line, #e2ddd2);
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted, #68625b);
+    line-height: 1.5;
+}
+
+.mlmzy-auth-terms-foot a {
+    color: var(--red, #9e1414);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(158, 20, 20, 0.35);
+}
+
+.mlmzy-auth-terms-foot a:hover {
+    border-bottom-color: var(--red, #9e1414);
+}
+
 @media (max-width: 480px) {
     .mlmzy-auth-dialog {
         padding: 18px 16px 16px;

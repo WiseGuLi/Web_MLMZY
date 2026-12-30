@@ -16,6 +16,13 @@ export const CODE_MAX_ATTEMPTS = 5; // 单个验证码最多输错 5 次
 export const LOGIN_FAIL_WINDOW_SECONDS = 900; // 登录防爆破窗口：15 分钟
 export const LOGIN_FAIL_MAX_PER_TARGET = 8; // 同账号或同 IP 15 分钟内最多输错 8 次
 
+// 二期安全与云同步常量
+export const MAX_ACTIVE_DEVICES = 3; // 单账号最多同时在线设备数（超出自动踢出最早设备）
+export const USERNAME_CHANGE_COOLDOWN_DAYS = 30; // 用户名每 30 天限改 1 次
+export const AI_CHAT_RETENTION_DAYS = 14; // 云端 AI 聊天记录仅保留近 14 天
+export const AI_CHAT_MAX_SESSIONS = 30; // 单用户云端最多保留 30 个会话
+export const AI_CHAT_MAX_BYTES = 409600; // 单用户云端 AI 对话上限 400 KB（防撑爆 D1）
+
 const RESERVED_USERNAMES = [
     'admin', 'administrator', 'root', 'system', 'sysadmin', 'superuser',
     'moderator', 'staff', 'official', 'support', 'webmaster', 'owner',
@@ -211,6 +218,44 @@ export function getClientIp(request) {
     return '0.0.0.0';
 }
 
+export function maskClientIp(ip) {
+    const s = String(ip || '').trim();
+    if (!s || s === '0.0.0.0') return '未知网络';
+    if (s.includes('.')) {
+        const parts = s.split('.');
+        if (parts.length === 4) return `${parts[0]}.${parts[1]}.*.*`;
+    }
+    if (s.includes(':')) {
+        const parts = s.split(':').filter(Boolean);
+        return parts.slice(0, 2).join(':') + ':*:*';
+    }
+    return '已脱敏';
+}
+
+export function parseDeviceLabel(uaRaw) {
+    const ua = String(uaRaw || '');
+    if (!ua) return '未知设备';
+    if (/MLMZYApp\//i.test(ua)) return '安卓客户端 (App)';
+
+    let os = '未知系统';
+    if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows NT/i.test(ua)) os = 'Windows';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let browser = '浏览器';
+    if (/EdgA?|Edge\//i.test(ua)) browser = 'Edge';
+    else if (/MicroMessenger/i.test(ua)) browser = '微信内置浏览器';
+    else if (/QQ\//i.test(ua)) browser = 'QQ 内置浏览器';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+    else if (/Chrome\/|CriOS\//i.test(ua)) browser = 'Chrome';
+    else if (/Safari\//i.test(ua)) browser = 'Safari';
+
+    return `${os} · ${browser}`;
+}
+
 export function isHttpsRequest(request) {
     try {
         return new URL(request.url).protocol === 'https:';
@@ -219,10 +264,6 @@ export function isHttpsRequest(request) {
     }
 }
 
-/**
- * 同源校验（防御跨站 CSRF 伪造状态变更请求）：
- * 若请求带了 Origin 头，必须与当前站点同源；同时允许同站浏览器正常发出的无 Origin 请求（配合 SameSite=Lax Cookie）。
- */
 export function assertSameOrigin(request) {
     const origin = request.headers.get('Origin');
     if (!origin) return { ok: true };
@@ -236,9 +277,6 @@ export function assertSameOrigin(request) {
     };
 }
 
-/**
- * 解析 D1 中存的 UTC+8 时间字符串（YYYY-MM-DD HH:MM:SS）为毫秒时间戳
- */
 export function parseUtc8TimestampMs(str) {
     if (!str || typeof str !== 'string') return 0;
     const iso = str.trim().replace(' ', 'T') + '+08:00';
@@ -246,6 +284,177 @@ export function parseUtc8TimestampMs(str) {
     return Number.isFinite(ts) ? ts : 0;
 }
 
+// ===== 二期 D1 表自动初始化（幂等，无需手动迁移旧表） =====
+export async function ensureUserSecurityTable(db) {
+    await db
+        .prepare(
+            "CREATE TABLE IF NOT EXISTS user_security (user_id INTEGER PRIMARY KEY, token_version INTEGER NOT NULL DEFAULT 1, username_changed_at TEXT NOT NULL DEFAULT '')"
+        )
+        .run();
+}
+
+export async function ensureUserSessionsTable(db) {
+    await db
+        .prepare(
+            "CREATE TABLE IF NOT EXISTS user_sessions (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, device_label TEXT NOT NULL DEFAULT '', ip_masked TEXT NOT NULL DEFAULT '', expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')), last_seen_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')))"
+        )
+        .run();
+    await db
+        .prepare('CREATE INDEX IF NOT EXISTS idx_user_sessions_uid ON user_sessions (user_id, expires_at)')
+        .run();
+}
+
+export async function ensureUserAiChatsTable(db) {
+    await db
+        .prepare(
+            "CREATE TABLE IF NOT EXISTS user_ai_chats (user_id INTEGER PRIMARY KEY, chats_json TEXT NOT NULL DEFAULT '[]', updated_at_ts INTEGER NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')))"
+        )
+        .run();
+}
+
+export async function getUserSecurity(db, userId) {
+    await ensureUserSecurityTable(db);
+    let row = await db
+        .prepare('SELECT token_version, username_changed_at FROM user_security WHERE user_id = ?')
+        .bind(userId)
+        .first();
+    if (!row) {
+        await db
+            .prepare("INSERT OR IGNORE INTO user_security (user_id, token_version, username_changed_at) VALUES (?, 1, '')")
+            .bind(userId)
+            .run();
+        row = { token_version: 1, username_changed_at: '' };
+    }
+    return {
+        tokenVersion: Number(row.token_version || 1),
+        usernameChangedAt: String(row.username_changed_at || '')
+    };
+}
+
+export async function bumpUserTokenVersion(db, userId) {
+    const sec = await getUserSecurity(db, userId);
+    const nextTv = sec.tokenVersion + 1;
+    await db
+        .prepare('UPDATE user_security SET token_version = ? WHERE user_id = ?')
+        .bind(nextTv, userId)
+        .run();
+    return nextTv;
+}
+
+export async function createDeviceSession(db, userId, request, rememberDays) {
+    await ensureUserSessionsTable(db);
+    const sec = await getUserSecurity(db, userId);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const days = normalizeRememberDays(rememberDays);
+    const expiresAt = nowSec + days * 86400;
+
+    // 清理该用户已过期会话
+    await db
+        .prepare('DELETE FROM user_sessions WHERE user_id = ? AND expires_at <= ?')
+        .bind(userId, nowSec)
+        .run()
+        .catch(() => {});
+
+    // 设备数上限保护：超过 MAX_ACTIVE_DEVICES 时自动挤掉最早登录的旧设备
+    const existingRes = await db
+        .prepare('SELECT id FROM user_sessions WHERE user_id = ? ORDER BY created_at ASC, id ASC')
+        .bind(userId)
+        .all();
+    const existing = Array.isArray(existingRes && existingRes.results) ? existingRes.results : [];
+    const overflow = existing.length - (MAX_ACTIVE_DEVICES - 1);
+    if (overflow > 0) {
+        for (let i = 0; i < overflow; i++) {
+            await db.prepare('DELETE FROM user_sessions WHERE id = ?').bind(existing[i].id).run().catch(() => {});
+        }
+    }
+
+    const sid = randomHex(16);
+    const deviceLabel = parseDeviceLabel(request.headers.get('User-Agent') || '');
+    const ipMasked = maskClientIp(getClientIp(request));
+
+    await db
+        .prepare(
+            'INSERT INTO user_sessions (id, user_id, device_label, ip_masked, expires_at) VALUES (?, ?, ?, ?, ?)'
+        )
+        .bind(sid, userId, deviceLabel, ipMasked, expiresAt)
+        .run();
+
+    return {
+        sid,
+        tokenVersion: sec.tokenVersion,
+        rememberDays: days,
+        nowSec,
+        expiresAt,
+        deviceLabel,
+        ipMasked,
+        evictedCount: Math.max(0, overflow)
+    };
+}
+
+export async function revokeOtherSessions(db, userId, keepSid) {
+    await ensureUserSessionsTable(db);
+    if (keepSid) {
+        await db
+            .prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?')
+            .bind(userId, keepSid)
+            .run();
+    } else {
+        await db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(userId).run();
+    }
+    return await bumpUserTokenVersion(db, userId);
+}
+
+export async function revokeAllSessions(db, userId) {
+    await ensureUserSessionsTable(db);
+    await db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(userId).run();
+    return await bumpUserTokenVersion(db, userId);
+}
+
+// ===== 通用邮箱验证码核验助手（注册 / 重置密码 / 换绑邮箱 / 注销账号共用） =====
+export async function verifyEmailCode(db, email, purpose, code, secret) {
+    const cleanCode = String(code || '').trim();
+    if (!/^\d{6}$/.test(cleanCode)) {
+        return { ok: false, status: 400, error: '请输入 6 位数字邮箱验证码。' };
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    const codeRow = await db
+        .prepare(
+            'SELECT id, code_hash, attempts, expires_at FROM email_codes WHERE email = ? AND purpose = ? AND used = 0 ORDER BY id DESC LIMIT 1'
+        )
+        .bind(email, purpose)
+        .first();
+
+    if (!codeRow) {
+        return { ok: false, status: 400, error: '请先获取邮箱验证码。' };
+    }
+    if (nowSec > Number(codeRow.expires_at || 0)) {
+        await db.prepare('UPDATE email_codes SET used = 1 WHERE id = ?').bind(codeRow.id).run();
+        return { ok: false, status: 400, error: '验证码已过期，请重新获取。' };
+    }
+    if (Number(codeRow.attempts || 0) >= CODE_MAX_ATTEMPTS) {
+        await db.prepare('UPDATE email_codes SET used = 1 WHERE id = ?').bind(codeRow.id).run();
+        return { ok: false, status: 400, error: '验证码输错次数过多，请重新获取。' };
+    }
+
+    const expectedHash = await sha256Hex(`${email}|${purpose}|${cleanCode}|${secret}`);
+    if (!constantTimeEqual(expectedHash, String(codeRow.code_hash || ''))) {
+        const nextAttempts = Number(codeRow.attempts || 0) + 1;
+        const markUsed = nextAttempts >= CODE_MAX_ATTEMPTS ? 1 : 0;
+        await db
+            .prepare('UPDATE email_codes SET attempts = ?, used = ? WHERE id = ?')
+            .bind(nextAttempts, markUsed, codeRow.id)
+            .run();
+        return {
+            ok: false,
+            status: 400,
+            error: markUsed ? '验证码输错次数过多，请重新获取验证码。' : '邮箱验证码不正确，请核对后再试。'
+        };
+    }
+
+    return { ok: true, codeRowId: codeRow.id };
+}
+
+// ===== JWT 签名与 Cookie 管理 =====
 async function hmacSign(data, secret) {
     const key = await crypto.subtle.importKey(
         'raw',
@@ -327,7 +536,7 @@ export function buildClearSessionCookie(isHttps) {
     return attrs.join('; ');
 }
 
-export function formatPublicUser(row, rememberDays = DEFAULT_REMEMBER_DAYS) {
+export function formatPublicUser(row, rememberDays = DEFAULT_REMEMBER_DAYS, extra = {}) {
     const hasAvatar = Boolean(row && row.avatar_key);
     const avatarVer = Number((row && row.avatar_ver) || 0);
     return {
@@ -340,7 +549,10 @@ export function formatPublicUser(row, rememberDays = DEFAULT_REMEMBER_DAYS) {
         role: String(row.role || 'user'),
         createdAt: String(row.created_at || ''),
         lastLoginAt: String(row.last_login_at || ''),
-        rememberDays: normalizeRememberDays(rememberDays)
+        rememberDays: normalizeRememberDays(rememberDays),
+        usernameChangedAt: String(extra.usernameChangedAt || ''),
+        maxDevices: MAX_ACTIVE_DEVICES,
+        aiRetentionDays: AI_CHAT_RETENTION_DAYS
     };
 }
 
@@ -354,18 +566,49 @@ export async function getSessionPayload(context) {
 
 export async function getAuthenticatedUser(context) {
     const payload = await getSessionPayload(context);
-    if (!payload) return { ok: false, reason: 'no_session', payload: null, row: null };
+    if (!payload) return { ok: false, reason: 'no_session', payload: null, row: null, security: null };
     const db = context.env && context.env.USERS_DB;
-    if (!db) return { ok: false, reason: 'no_db', payload, row: null };
+    if (!db) return { ok: false, reason: 'no_db', payload, row: null, security: null };
+
     const row = await db
         .prepare(
             'SELECT id, username, email, avatar_key, avatar_ver, role, status, created_at, last_login_at FROM users WHERE id = ?'
         )
         .bind(payload.uid)
         .first();
-    if (!row) return { ok: false, reason: 'not_found', payload, row: null };
-    if (row.status !== 'active') return { ok: false, reason: 'disabled', payload, row };
-    return { ok: true, reason: 'ok', payload, row };
+    if (!row) return { ok: false, reason: 'not_found', payload, row: null, security: null };
+    if (row.status !== 'active') return { ok: false, reason: 'disabled', payload, row, security: null };
+
+    // 校验 token_version（修改/重置密码后立即让所有旧端会话失效）
+    const security = await getUserSecurity(db, row.id);
+    const tokenTv = typeof payload.tv === 'number' ? payload.tv : 1;
+    if (tokenTv !== security.tokenVersion) {
+        return { ok: false, reason: 'session_revoked', payload, row, security };
+    }
+
+    // 校验设备会话存在性（二期登录签发均带 sid；被踢出或超过设备上限挤掉后立刻失效）
+    if (payload.sid) {
+        await ensureUserSessionsTable(db);
+        const nowSec = Math.floor(Date.now() / 1000);
+        const sess = await db
+            .prepare('SELECT id, expires_at, last_seen_at FROM user_sessions WHERE id = ? AND user_id = ?')
+            .bind(String(payload.sid), row.id)
+            .first();
+        if (!sess || Number(sess.expires_at || 0) <= nowSec) {
+            return { ok: false, reason: 'session_revoked', payload, row, security };
+        }
+        // 超过 10 分钟才刷新一次 last_seen_at，节省 D1 写入额度
+        const lastSeenMs = parseUtc8TimestampMs(sess.last_seen_at);
+        if (!lastSeenMs || Date.now() - lastSeenMs > 600000) {
+            await db
+                .prepare("UPDATE user_sessions SET last_seen_at = datetime('now', '+8 hours') WHERE id = ?")
+                .bind(sess.id)
+                .run()
+                .catch(() => {});
+        }
+    }
+
+    return { ok: true, reason: 'ok', payload, row, security };
 }
 
 export async function verifyTurnstileToken(token, ip, env) {

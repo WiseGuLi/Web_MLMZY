@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: GET /api/auth/me
-// 查询当前登录用户状态与最新资料（头像版本号、停用状态等）
+// 查询当前登录用户状态、设备会话有效性及最新资料
 
 import {
     DEFAULT_REMEMBER_DAYS,
@@ -14,7 +14,7 @@ export async function onRequestGet(context) {
     const auth = await getAuthenticatedUser(context);
     if (!auth.ok) {
         const headers = {};
-        if (auth.reason === 'not_found' || auth.reason === 'disabled') {
+        if (auth.reason === 'not_found' || auth.reason === 'disabled' || auth.reason === 'session_revoked') {
             headers['Set-Cookie'] = buildClearSessionCookie(isHttpsRequest(context.request));
         }
         return jsonResponse(
@@ -22,6 +22,7 @@ export async function onRequestGet(context) {
                 ok: true,
                 loggedIn: false,
                 disabled: auth.reason === 'disabled',
+                revoked: auth.reason === 'session_revoked',
                 user: null
             },
             200,
@@ -32,6 +33,8 @@ export async function onRequestGet(context) {
     return jsonResponse({
         ok: true,
         loggedIn: true,
-        user: formatPublicUser(auth.row, days)
+        user: formatPublicUser(auth.row, days, {
+            usernameChangedAt: auth.security ? auth.security.usernameChangedAt : ''
+        })
     });
 }
