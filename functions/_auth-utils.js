@@ -284,16 +284,23 @@ export function parseUtc8TimestampMs(str) {
     return Number.isFinite(ts) ? ts : 0;
 }
 
-// ===== 二期 D1 表自动初始化（幂等，无需手动迁移旧表） =====
+// ===== 二期 D1 表自动初始化（每个 Worker 实例仅建表一次，避免每次读请求重复跑 DDL 争锁或浪费写额度） =====
+let ensuredSecurityTable = false;
+let ensuredSessionsTable = false;
+let ensuredAiChatsTable = false;
+
 export async function ensureUserSecurityTable(db) {
+    if (ensuredSecurityTable) return;
     await db
         .prepare(
             "CREATE TABLE IF NOT EXISTS user_security (user_id INTEGER PRIMARY KEY, token_version INTEGER NOT NULL DEFAULT 1, username_changed_at TEXT NOT NULL DEFAULT '')"
         )
         .run();
+    ensuredSecurityTable = true;
 }
 
 export async function ensureUserSessionsTable(db) {
+    if (ensuredSessionsTable) return;
     await db
         .prepare(
             "CREATE TABLE IF NOT EXISTS user_sessions (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, device_label TEXT NOT NULL DEFAULT '', ip_masked TEXT NOT NULL DEFAULT '', expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')), last_seen_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')))"
@@ -302,14 +309,17 @@ export async function ensureUserSessionsTable(db) {
     await db
         .prepare('CREATE INDEX IF NOT EXISTS idx_user_sessions_uid ON user_sessions (user_id, expires_at)')
         .run();
+    ensuredSessionsTable = true;
 }
 
 export async function ensureUserAiChatsTable(db) {
+    if (ensuredAiChatsTable) return;
     await db
         .prepare(
             "CREATE TABLE IF NOT EXISTS user_ai_chats (user_id INTEGER PRIMARY KEY, chats_json TEXT NOT NULL DEFAULT '[]', updated_at_ts INTEGER NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')))"
         )
         .run();
+    ensuredAiChatsTable = true;
 }
 
 export async function getUserSecurity(db, userId) {
@@ -570,45 +580,56 @@ export async function getAuthenticatedUser(context) {
     const db = context.env && context.env.USERS_DB;
     if (!db) return { ok: false, reason: 'no_db', payload, row: null, security: null };
 
-    const row = await db
-        .prepare(
-            'SELECT id, username, email, avatar_key, avatar_ver, role, status, created_at, last_login_at FROM users WHERE id = ?'
-        )
-        .bind(payload.uid)
-        .first();
-    if (!row) return { ok: false, reason: 'not_found', payload, row: null, security: null };
-    if (row.status !== 'active') return { ok: false, reason: 'disabled', payload, row, security: null };
-
-    // 校验 token_version（修改/重置密码后立即让所有旧端会话失效）
-    const security = await getUserSecurity(db, row.id);
-    const tokenTv = typeof payload.tv === 'number' ? payload.tv : 1;
-    if (tokenTv !== security.tokenVersion) {
-        return { ok: false, reason: 'session_revoked', payload, row, security };
-    }
-
-    // 校验设备会话存在性（二期登录签发均带 sid；被踢出或超过设备上限挤掉后立刻失效）
-    if (payload.sid) {
-        await ensureUserSessionsTable(db);
-        const nowSec = Math.floor(Date.now() / 1000);
-        const sess = await db
-            .prepare('SELECT id, expires_at, last_seen_at FROM user_sessions WHERE id = ? AND user_id = ?')
-            .bind(String(payload.sid), row.id)
+    try {
+        const row = await db
+            .prepare(
+                'SELECT id, username, email, avatar_key, avatar_ver, role, status, created_at, last_login_at FROM users WHERE id = ?'
+            )
+            .bind(payload.uid)
             .first();
-        if (!sess || Number(sess.expires_at || 0) <= nowSec) {
+        if (!row) return { ok: false, reason: 'not_found', payload, row: null, security: null };
+        if (row.status !== 'active') return { ok: false, reason: 'disabled', payload, row, security: null };
+
+        // 校验 token_version（修改/重置密码后立即让所有旧端会话失效）
+        const security = await getUserSecurity(db, row.id);
+        const tokenTv = typeof payload.tv === 'number' ? payload.tv : 1;
+        if (tokenTv !== security.tokenVersion) {
             return { ok: false, reason: 'session_revoked', payload, row, security };
         }
-        // 超过 10 分钟才刷新一次 last_seen_at，节省 D1 写入额度
-        const lastSeenMs = parseUtc8TimestampMs(sess.last_seen_at);
-        if (!lastSeenMs || Date.now() - lastSeenMs > 600000) {
-            await db
-                .prepare("UPDATE user_sessions SET last_seen_at = datetime('now', '+8 hours') WHERE id = ?")
-                .bind(sess.id)
-                .run()
-                .catch(() => {});
-        }
-    }
 
-    return { ok: true, reason: 'ok', payload, row, security };
+        // 校验设备会话存在性（二期登录签发均带 sid；被踢出或超过设备上限挤掉后立刻失效）
+        if (payload.sid) {
+            await ensureUserSessionsTable(db);
+            const nowSec = Math.floor(Date.now() / 1000);
+            const sess = await db
+                .prepare('SELECT id, expires_at, last_seen_at FROM user_sessions WHERE id = ? AND user_id = ?')
+                .bind(String(payload.sid), row.id)
+                .first();
+            if (!sess || Number(sess.expires_at || 0) <= nowSec) {
+                return { ok: false, reason: 'session_revoked', payload, row, security };
+            }
+            // 超过 10 分钟才刷新一次 last_seen_at，节省 D1 写入额度
+            const lastSeenMs = parseUtc8TimestampMs(sess.last_seen_at);
+            if (!lastSeenMs || Date.now() - lastSeenMs > 600000) {
+                await db
+                    .prepare("UPDATE user_sessions SET last_seen_at = datetime('now', '+8 hours') WHERE id = ?")
+                    .bind(sess.id)
+                    .run()
+                    .catch(() => {});
+            }
+        }
+
+        return { ok: true, reason: 'ok', payload, row, security };
+    } catch (err) {
+        return {
+            ok: false,
+            reason: 'db_error',
+            error: String((err && err.message) || 'database error'),
+            payload,
+            row: null,
+            security: null
+        };
+    }
 }
 
 export async function verifyTurnstileToken(token, ip, env) {
