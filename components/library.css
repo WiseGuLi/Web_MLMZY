@@ -1874,6 +1874,53 @@
             display: none;
         }
 
+        /* HTML 文献文字封面：淡黄色假书样式（书脊 + 书名 + HTML 标签） */
+        .book-cover-placeholder.is-html {
+            border-top: 0;
+            border-left: 8px solid #d6b65e;
+            background: linear-gradient(155deg, #fdf6dc 0%, #f5e5b0 100%);
+            color: #3b2d14;
+            justify-content: flex-start;
+            gap: 14px;
+            box-shadow: inset 2px 0 6px rgba(138, 102, 24, 0.12);
+        }
+
+        .book-cover-placeholder.is-html .book-cover-ph-tag {
+            background: rgba(255, 252, 240, 0.78);
+            border-color: #d6b65e;
+            color: #7c5610;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .book-cover-placeholder.is-html .book-cover-ph-title {
+            color: #2f230d;
+            margin-top: auto;
+            margin-bottom: auto;
+            -webkit-line-clamp: 5;
+        }
+
+        html[data-theme="dark"] .book-cover-placeholder.is-html {
+            border-left-color: #9e7d2c;
+            background: linear-gradient(155deg, #3c3420 0%, #2b2415 100%);
+            color: #f4e7c3;
+            box-shadow: inset 2px 0 6px rgba(0, 0, 0, 0.35);
+        }
+
+        html[data-theme="dark"] .book-cover-placeholder.is-html .book-cover-ph-tag {
+            background: rgba(20, 17, 10, 0.55);
+            border-color: #8c6d23;
+            color: #ecd086;
+        }
+
+        html[data-theme="dark"] .book-cover-placeholder.is-html .book-cover-ph-title {
+            color: #f6ebd0;
+        }
+
+        .book-cover-trigger--placeholder {
+            cursor: pointer;
+        }
+
         .book-cover-ph-tag {
             display: inline-block;
             align-self: flex-start;
@@ -1988,7 +2035,7 @@
             }
         }
 
-        /* ===== 封面放大预览弹窗 ===== */
+        /* ===== 封面放大预览弹窗（含简介与引用） ===== */
         .cover-lightbox {
             position: fixed;
             inset: 0;
@@ -2014,17 +2061,21 @@
         .cover-lightbox-panel {
             position: relative;
             z-index: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            max-width: min(560px, 92vw);
+            width: min(520px, 92vw);
             max-height: calc(100dvh - 36px);
-            padding: 18px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: 20px;
             border: 1px solid var(--line);
             border-radius: 8px;
             background: var(--card);
             color: var(--ink);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .cover-lightbox-panel.has-detail {
+            width: min(820px, 94vw);
         }
 
         .cover-lightbox-close {
@@ -2050,11 +2101,28 @@
             outline: none;
         }
 
+        .cover-lightbox-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        @media (min-width: 720px) {
+            .cover-lightbox-panel.has-detail .cover-lightbox-body {
+                display: grid;
+                grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
+                align-items: start;
+                gap: 24px;
+            }
+        }
+
         .cover-lightbox-stage {
             display: flex;
             align-items: center;
             justify-content: center;
-            max-height: 74dvh;
+            width: 100%;
+            max-height: 70dvh;
             overflow: hidden;
             border-radius: 4px;
             background: var(--paper-deep);
@@ -2063,28 +2131,77 @@
         .cover-lightbox-img {
             display: block;
             max-width: 100%;
-            max-height: 74dvh;
+            max-height: 70dvh;
             width: auto;
             height: auto;
             object-fit: contain;
         }
 
+        .cover-lightbox-img[hidden] {
+            display: none;
+        }
+
+        .cover-lightbox-fallback {
+            width: 240px;
+            max-width: 100%;
+            aspect-ratio: 3 / 4.2;
+        }
+
+        .cover-lightbox-fallback[hidden] {
+            display: none;
+        }
+
         .cover-lightbox-meta {
             width: 100%;
-            margin-top: 12px;
             text-align: center;
+        }
+
+        .cover-lightbox-panel.has-detail .cover-lightbox-meta {
+            text-align: left;
+            padding-right: 28px;
         }
 
         .cover-lightbox-title {
             font-family: var(--serif);
-            font-size: 17px;
+            font-size: 20px;
             font-weight: 700;
             line-height: 1.4;
             color: var(--ink);
         }
 
         .cover-lightbox-author {
-            margin-top: 4px;
+            margin-top: 6px;
             font-size: 14px;
             color: var(--muted);
+        }
+
+        .cover-lightbox-author[hidden] {
+            display: none;
+        }
+
+        .cover-lightbox-desc {
+            margin-top: 14px;
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--ink-soft);
+        }
+
+        .cover-lightbox-desc[hidden] {
+            display: none;
+        }
+
+        .cover-lightbox-quote {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-left: 3px solid var(--red);
+            border-radius: 0 4px 4px 0;
+            background: var(--paper-deep);
+            font-family: var(--serif);
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        .cover-lightbox-quote[hidden] {
+            display: none;
         }

@@ -1383,12 +1383,17 @@
                 return details;
             }
 
-            /* ===== 封面放大预览弹窗 ===== */
+            /* ===== 封面放大预览弹窗（含简介与引用） ===== */
             var coverLightboxState = {
                 el: null,
+                panel: null,
+                stage: null,
                 img: null,
+                fallback: null,
                 title: null,
                 author: null,
+                desc: null,
+                quote: null,
                 closeBtn: null,
                 lastFocus: null
             };
@@ -1396,7 +1401,14 @@
             function closeCoverLightbox() {
                 if (!coverLightboxState.el || coverLightboxState.el.hidden) return;
                 coverLightboxState.el.hidden = true;
-                if (coverLightboxState.img) coverLightboxState.img.removeAttribute('src');
+                if (coverLightboxState.img) {
+                    coverLightboxState.img.removeAttribute('src');
+                    coverLightboxState.img.hidden = false;
+                }
+                if (coverLightboxState.fallback) {
+                    coverLightboxState.fallback.hidden = true;
+                    coverLightboxState.fallback.innerHTML = '';
+                }
                 if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('cover-lightbox');
                 if (coverLightboxState.lastFocus && typeof coverLightboxState.lastFocus.focus === 'function') {
                     coverLightboxState.lastFocus.focus({ preventScroll: true });
@@ -1416,19 +1428,29 @@
                     '<div class="cover-lightbox-backdrop" data-cover-close="1"></div>' +
                     '<div class="cover-lightbox-panel">' +
                         '<button type="button" class="cover-lightbox-close" data-cover-close="1" aria-label="关闭封面预览">×</button>' +
-                        '<div class="cover-lightbox-stage">' +
-                            '<img class="cover-lightbox-img" alt="" decoding="async" />' +
-                        '</div>' +
-                        '<div class="cover-lightbox-meta">' +
-                            '<h3 class="cover-lightbox-title" id="coverLightboxTitle"></h3>' +
-                            '<p class="cover-lightbox-author"></p>' +
+                        '<div class="cover-lightbox-body">' +
+                            '<div class="cover-lightbox-stage">' +
+                                '<img class="cover-lightbox-img" alt="" decoding="async" />' +
+                                '<div class="cover-lightbox-fallback" hidden></div>' +
+                            '</div>' +
+                            '<div class="cover-lightbox-meta">' +
+                                '<h3 class="cover-lightbox-title" id="coverLightboxTitle"></h3>' +
+                                '<p class="cover-lightbox-author"></p>' +
+                                '<p class="cover-lightbox-desc" hidden></p>' +
+                                '<blockquote class="cover-lightbox-quote" hidden></blockquote>' +
+                            '</div>' +
                         '</div>' +
                     '</div>';
                 document.body.appendChild(wrap);
                 coverLightboxState.el = wrap;
+                coverLightboxState.panel = wrap.querySelector('.cover-lightbox-panel');
+                coverLightboxState.stage = wrap.querySelector('.cover-lightbox-stage');
                 coverLightboxState.img = wrap.querySelector('.cover-lightbox-img');
+                coverLightboxState.fallback = wrap.querySelector('.cover-lightbox-fallback');
                 coverLightboxState.title = wrap.querySelector('.cover-lightbox-title');
                 coverLightboxState.author = wrap.querySelector('.cover-lightbox-author');
+                coverLightboxState.desc = wrap.querySelector('.cover-lightbox-desc');
+                coverLightboxState.quote = wrap.querySelector('.cover-lightbox-quote');
                 coverLightboxState.closeBtn = wrap.querySelector('.cover-lightbox-close');
 
                 wrap.addEventListener('click', function (ev) {
@@ -1442,14 +1464,52 @@
                 return wrap;
             }
 
-            function openCoverLightbox(book, coverUrl) {
-                if (!coverUrl) return;
+            function openCoverLightbox(book, coverUrl, placeholderNode) {
                 ensureCoverLightbox();
                 coverLightboxState.lastFocus = document.activeElement;
-                coverLightboxState.img.src = coverUrl;
-                coverLightboxState.img.alt = '《' + book.title + '》封面';
+
+                if (coverUrl) {
+                    coverLightboxState.img.src = coverUrl;
+                    coverLightboxState.img.alt = '《' + book.title + '》封面';
+                    coverLightboxState.img.hidden = false;
+                    coverLightboxState.fallback.hidden = true;
+                    coverLightboxState.fallback.innerHTML = '';
+                } else if (placeholderNode) {
+                    coverLightboxState.img.removeAttribute('src');
+                    coverLightboxState.img.hidden = true;
+                    coverLightboxState.fallback.innerHTML = '';
+                    var clone = placeholderNode.cloneNode(true);
+                    clone.hidden = false;
+                    coverLightboxState.fallback.appendChild(clone);
+                    coverLightboxState.fallback.hidden = false;
+                } else {
+                    return;
+                }
+
                 coverLightboxState.title.textContent = '《' + book.title + '》';
                 coverLightboxState.author.textContent = book.authorDisplay || '';
+                coverLightboxState.author.hidden = !book.authorDisplay;
+
+                var hasDesc = LIB.showDescription !== false && !!book.description;
+                var hasQuote = LIB.showDescription !== false && !!book.quote;
+
+                if (hasDesc) {
+                    coverLightboxState.desc.textContent = book.description;
+                    coverLightboxState.desc.hidden = false;
+                } else {
+                    coverLightboxState.desc.textContent = '';
+                    coverLightboxState.desc.hidden = true;
+                }
+
+                if (hasQuote) {
+                    coverLightboxState.quote.textContent = '“' + book.quote + '”';
+                    coverLightboxState.quote.hidden = false;
+                } else {
+                    coverLightboxState.quote.textContent = '';
+                    coverLightboxState.quote.hidden = true;
+                }
+
+                coverLightboxState.panel.classList.toggle('has-detail', hasDesc || hasQuote);
                 coverLightboxState.el.hidden = false;
                 if (window.MlmzyModalLock) window.MlmzyModalLock.lock('cover-lightbox', coverLightboxState.el);
                 if (coverLightboxState.closeBtn) coverLightboxState.closeBtn.focus({ preventScroll: true });
@@ -1459,29 +1519,32 @@
                 var wrap = document.createElement('div');
                 wrap.className = 'book-cover-wrap';
 
+                var isHtmlOnly = !book.secret && book.formats.indexOf('.html') !== -1 && book.formats.indexOf('.pdf') === -1;
                 var placeholder = document.createElement('div');
-                placeholder.className = 'book-cover-placeholder';
+                placeholder.className = 'book-cover-placeholder' + (isHtmlOnly ? ' is-html' : '');
                 var phTag = document.createElement('span');
                 phTag.className = 'book-cover-ph-tag';
-                phTag.textContent = book.secret ? '保密文献' : '暂无封面';
+                phTag.textContent = book.secret ? '保密文献' : (isHtmlOnly ? 'HTML' : '暂无封面');
                 var phTitle = document.createElement('span');
                 phTitle.className = 'book-cover-ph-title';
                 phTitle.textContent = book.title;
-                var phAuthor = document.createElement('span');
-                phAuthor.className = 'book-cover-ph-author';
-                phAuthor.textContent = book.authorDisplay || '';
                 placeholder.appendChild(phTag);
                 placeholder.appendChild(phTitle);
-                if (book.authorDisplay) placeholder.appendChild(phAuthor);
-                wrap.appendChild(placeholder);
+                if (!isHtmlOnly && book.authorDisplay) {
+                    var phAuthor = document.createElement('span');
+                    phAuthor.className = 'book-cover-ph-author';
+                    phAuthor.textContent = book.authorDisplay;
+                    placeholder.appendChild(phAuthor);
+                }
 
                 var coverUrl = getBookCoverUrl(book);
                 if (coverUrl) {
                     placeholder.hidden = true;
+                    wrap.appendChild(placeholder);
                     var trigger = document.createElement('button');
                     trigger.type = 'button';
                     trigger.className = 'book-cover-trigger';
-                    trigger.setAttribute('aria-label', '放大预览《' + book.title + '》封面');
+                    trigger.setAttribute('aria-label', '放大预览《' + book.title + '》封面与简介');
 
                     var img = document.createElement('img');
                     img.className = 'book-cover-img';
@@ -1493,16 +1556,32 @@
                         warmBrowserCoverCache(coverUrl);
                     });
                     img.addEventListener('error', function () {
-                        trigger.remove();
+                        img.remove();
                         placeholder.hidden = false;
+                        trigger.classList.add('book-cover-trigger--placeholder');
+                        trigger.appendChild(placeholder);
                     });
                     img.src = coverUrl;
 
                     trigger.appendChild(img);
                     trigger.addEventListener('click', function () {
-                        openCoverLightbox(book, coverUrl);
+                        if (img.parentNode === trigger && img.complete && img.naturalWidth > 0) {
+                            openCoverLightbox(book, coverUrl, null);
+                        } else {
+                            openCoverLightbox(book, '', placeholder);
+                        }
                     });
                     wrap.appendChild(trigger);
+                } else {
+                    var phBtn = document.createElement('button');
+                    phBtn.type = 'button';
+                    phBtn.className = 'book-cover-trigger book-cover-trigger--placeholder';
+                    phBtn.setAttribute('aria-label', '查看《' + book.title + '》简介与引用');
+                    phBtn.appendChild(placeholder);
+                    phBtn.addEventListener('click', function () {
+                        openCoverLightbox(book, '', placeholder);
+                    });
+                    wrap.appendChild(phBtn);
                 }
 
                 return wrap;
