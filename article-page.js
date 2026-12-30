@@ -600,6 +600,28 @@
         return downloadStatsPromise;
     }
 
+    function buildArticleFavBtnHtml(category, article) {
+        var href = articleHref(category, article);
+        var favId = 'article::' + category.slug + '::' + article.title;
+        var active = Boolean(window.MlmzyCollections && window.MlmzyCollections.has(favId));
+        var label = active ? ('取消收藏：' + article.title) : ('收藏：' + article.title);
+        return '<button type="button" class="mlmzy-fav-btn mlmzy-fav-btn--compact' + (active ? ' is-active' : '') + '"' +
+            ' data-article-fav="1"' +
+            ' data-fav-id="' + escapeHtml(favId) + '"' +
+            ' data-fav-label="' + escapeHtml(article.title) + '"' +
+            ' data-fav-title="' + escapeHtml(article.title) + '"' +
+            ' data-fav-cat="' + escapeHtml(category.name) + '"' +
+            ' data-fav-author="' + escapeHtml(article.author || '') + '"' +
+            ' data-fav-url="' + escapeHtml(href) + '"' +
+            ' aria-pressed="' + String(active) + '"' +
+            ' aria-label="' + escapeHtml(label) + '"' +
+            ' title="' + escapeHtml(label) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<polygon points="12 2.6 14.9 8.5 21.4 9.4 16.7 14 17.8 20.5 12 17.4 6.2 20.5 7.3 14 2.6 9.4 9.1 8.5 12 2.6"></polygon>' +
+            '</svg>' +
+        '</button>';
+    }
+
     function renderCategory(category) {
         setDownloadStatsVisible(false);
         renderTabs(category.slug);
@@ -611,7 +633,10 @@
                 var href = articleHref(category, article);
                 return '<li class="article-row">' +
                     '<h2 class="article-row-title">' + escapeHtml(article.title) + '</h2>' +
-                    '<a class="read-btn" href="' + href + '" data-route="' + href + '">阅读</a>' +
+                    '<div class="article-row-ops">' +
+                        buildArticleFavBtnHtml(category, article) +
+                        '<a class="read-btn" href="' + href + '" data-route="' + href + '">阅读</a>' +
+                    '</div>' +
                 '</li>';
             }).join('') + '</ul>'
             : '<p class="empty-note">这个分类暂时还没有文章。</p>';
@@ -620,6 +645,9 @@
             '<h1 class="category-title">' + escapeHtml(category.name) + '</h1>' +
             '<p class="category-intro">' + escapeHtml(category.intro) + '</p>' +
             articles;
+        if (window.MlmzyCollections && typeof window.MlmzyCollections.syncButtons === 'function') {
+            window.MlmzyCollections.syncButtons();
+        }
     }
 
     function renderArticleHeading(category, article) {
@@ -647,6 +675,7 @@
         }
         metaItems.push('<button class="article-copy-link" type="button" data-copy-article data-copy-url="' +
             escapeHtml(articleUrl) + '">复制文章链接</button>');
+        metaItems.push(buildArticleFavBtnHtml(category, article));
         var meta = metaItems.length
             ? '<p class="article-meta">' + metaItems.join('') + '</p>'
             : '';
@@ -938,6 +967,22 @@
             } else {
                 window.alert('AI 学习助手正在加载，请稍候再试。');
             }
+            return;
+        }
+
+        var favArtBtn = event.target.closest('[data-article-fav]');
+        if (favArtBtn) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!window.MlmzyCollections) return;
+            window.MlmzyCollections.toggle({
+                id: favArtBtn.getAttribute('data-fav-id') || '',
+                type: 'article',
+                title: favArtBtn.getAttribute('data-fav-title') || '',
+                url: favArtBtn.getAttribute('data-fav-url') || '',
+                author: favArtBtn.getAttribute('data-fav-author') || '',
+                meta: favArtBtn.getAttribute('data-fav-cat') || ''
+            });
             return;
         }
 

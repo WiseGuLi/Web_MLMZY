@@ -1372,6 +1372,43 @@
                 var actions = document.createElement('div');
                 actions.className = 'book-actions';
 
+                /* 极简黄色五角星收藏按钮（位于“获取”按钮左侧） */
+                var libPath = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/?$/, '/') : '/library/';
+                var libName = (LIB && LIB.title) ? LIB.title : '文库';
+                var favId = 'book::' + libPath + '::' + book.title;
+                var favUrl = libPath + '?=' + encodeURIComponent(book.title);
+                var favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.className = 'mlmzy-fav-btn';
+                favBtn.setAttribute('data-fav-id', favId);
+                favBtn.setAttribute('data-fav-label', book.title);
+                favBtn.innerHTML =
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<polygon points="12 2.6 14.9 8.5 21.4 9.4 16.7 14 17.8 20.5 12 17.4 6.2 20.5 7.3 14 2.6 9.4 9.1 8.5 12 2.6"></polygon>' +
+                    '</svg>';
+                var syncThisFav = function () {
+                    var active = Boolean(window.MlmzyCollections && window.MlmzyCollections.has(favId));
+                    favBtn.classList.toggle('is-active', active);
+                    favBtn.setAttribute('aria-pressed', String(active));
+                    favBtn.title = active ? ('取消收藏：《' + book.title + '》') : ('收藏：《' + book.title + '》');
+                    favBtn.setAttribute('aria-label', favBtn.title);
+                };
+                syncThisFav();
+                favBtn.addEventListener('click', function (ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (!window.MlmzyCollections) return;
+                    window.MlmzyCollections.toggle({
+                        id: favId,
+                        type: 'book',
+                        title: book.title,
+                        url: favUrl,
+                        author: book.authorDisplay || '',
+                        meta: libName
+                    });
+                });
+                actions.appendChild(favBtn);
+
                 var files = book.formats.map(function (format) {
                     return {
                         format: format,

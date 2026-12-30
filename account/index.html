@@ -859,11 +859,20 @@
         </div>
 
         <p class="acct-terms-bar">使用账号服务即表示您已阅读并同意 <a href="#terms" data-terms-open>《使用条款与隐私说明》</a></p>
+        <!-- 我的收藏（游客与已登录用户均可直接使用，登录后自动云同步） -->
+        <section class="acct-card" id="acctCollectionsCard">
+            <div class="acct-card-head">
+                <h2 class="acct-card-title">我的收藏</h2>
+                <a class="acct-btn" href="/account/collection">独立页查看 →</a>
+            </div>
+            <p class="acct-card-desc">集中管理已收藏的文章、文库书籍与学习箴言；未登录时保存在本机，登录后可与云端同步并在冲突时自主选择。</p>
+            <div id="acctCollectionsMount"></div>
+        </section>
     </main>
 
     <div id="footer-placeholder"></div>
 
-    <script src="/components/nav.js?v=158"></script>
+    <script src="/components/nav.js?v=160"></script>
     <script>
         (function () {
             'use strict';
@@ -1468,7 +1477,26 @@
                 });
             });
 
-            fetch('/components/nav.html?v=157')
+            (function mountAccountCollections() {
+                var mountEl = document.getElementById('acctCollectionsMount');
+                if (!mountEl) return;
+                var tryMount = function () {
+                    if (window.MlmzyCollections && typeof window.MlmzyCollections.mountManager === 'function') {
+                        window.MlmzyCollections.mountManager(mountEl);
+                        return true;
+                    }
+                    return false;
+                };
+                if (!tryMount()) {
+                    var n = 0;
+                    var iv = window.setInterval(function () {
+                        n += 1;
+                        if (tryMount() || n > 100) window.clearInterval(iv);
+                    }, 100);
+                }
+            })();
+
+            fetch('/components/nav.html?v=158')
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
                     document.getElementById('nav-placeholder').innerHTML = html;

@@ -24,8 +24,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://api.deepseek.com/v1',
-            models: ['deepseek-chat', 'deepseek-reasoner'],
-            defaultModel: 'deepseek-chat',
+            models: ['deepseek-flash', 'deepseek-v4-pro', 'deepseek-chat', 'deepseek-reasoner'],
+            defaultModel: 'deepseek-flash',
             guide: '',
             keyUrl: 'https://platform.deepseek.com/api_keys'
         },
@@ -37,8 +37,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://api.siliconflow.cn/v1',
-            models: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3', 'THUDM/glm-4-9b-chat'],
-            defaultModel: 'Qwen/Qwen2.5-7B-Instruct',
+            models: ['deepseek-ai/DeepSeek-V4.1-Flash-1214', 'deepseek-ai/DeepSeek-V4-Pro', 'Qwen/Qwen3.8-Flash', 'Qwen/Qwen3.8-Max', 'zai-org/GLM-5.3-Flash'],
+            defaultModel: 'deepseek-ai/DeepSeek-V4.1-Flash-1214',
             guide: '',
             keyUrl: 'https://cloud.siliconflow.cn/account/ak'
         },
@@ -50,8 +50,8 @@
             apiType: 'openai',
             supportsStreamUsage: false,
             baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-            models: ['glm-4-flash', 'glm-4-plus', 'glm-4-air'],
-            defaultModel: 'glm-4-flash',
+            models: ['glm-5.3-flash', 'glm-5.3', 'glm-5.2', 'glm-4.7-flash'],
+            defaultModel: 'glm-5.3-flash',
             guide: '',
             keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys'
         },
@@ -63,8 +63,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-            models: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
-            defaultModel: 'qwen-plus',
+            models: ['qwen3.8-flash', 'qwen4-max', 'qwen3.8-max', 'qwen3.7-plus'],
+            defaultModel: 'qwen3.8-flash',
             guide: '',
             keyUrl: 'https://bailian.console.aliyun.com/'
         },
@@ -76,8 +76,8 @@
             apiType: 'openai',
             supportsStreamUsage: false,
             baseUrl: 'https://api.moonshot.cn/v1',
-            models: ['moonshot-v1-8k', 'moonshot-v1-32k'],
-            defaultModel: 'moonshot-v1-8k',
+            models: ['Kimi-K3.1-Pro', 'kimi-k2-turbo-preview', 'moonshot-v1-auto'],
+            defaultModel: 'Kimi-K3.1-Pro',
             guide: '',
             keyUrl: 'https://platform.moonshot.cn/console/api-keys'
         },
@@ -89,8 +89,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://api.openai.com/v1',
-            models: ['gpt-4o-mini', 'gpt-4o', 'o3-mini'],
-            defaultModel: 'gpt-4o-mini',
+            models: ['gpt-6-luna', 'gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.1-terra'],
+            defaultModel: 'gpt-6-luna',
             guide: '',
             keyUrl: 'https://platform.openai.com/api-keys'
         },
@@ -102,8 +102,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-            models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
-            defaultModel: 'gemini-2.5-flash',
+            models: ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite'],
+            defaultModel: 'gemini-3.8-flash',
             guide: '',
             keyUrl: 'https://aistudio.google.com/app/apikey'
         },
@@ -115,8 +115,8 @@
             apiType: 'anthropic',
             supportsStreamUsage: true,
             baseUrl: 'https://api.anthropic.com/v1',
-            models: ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
-            defaultModel: 'claude-3-7-sonnet-latest',
+            models: ['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5', 'claude-fable-5-2'],
+            defaultModel: 'claude-sonnet-5-6',
             guide: '',
             keyUrl: 'https://console.anthropic.com/settings/keys'
         },
@@ -128,8 +128,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://api.x.ai/v1',
-            models: ['grok-3-mini', 'grok-3'],
-            defaultModel: 'grok-3-mini',
+            models: ['grok-4.6', 'grok-4.7', 'grok-4.3', 'grok-4.20'],
+            defaultModel: 'grok-4.6',
             guide: '',
             keyUrl: 'https://console.x.ai/'
         },
@@ -141,8 +141,8 @@
             apiType: 'openai',
             supportsStreamUsage: true,
             baseUrl: 'https://openrouter.ai/api/v1',
-            models: ['deepseek/deepseek-chat-v3-0324:free', 'google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.7-sonnet'],
-            defaultModel: 'deepseek/deepseek-chat-v3-0324:free',
+            models: ['deepseek/deepseek-v4.1-flash-1214', 'google/gemini-4-neon', 'openai/gpt-6-luna', 'anthropic/claude-sonnet-5.6'],
+            defaultModel: 'deepseek/deepseek-v4.1-flash-1214',
             guide: '',
             keyUrl: 'https://openrouter.ai/keys'
         },
@@ -738,7 +738,7 @@
                 '</div>' +
                 '<div class="ai-field">' +
                     '<label for="aiModelInput">模型名称（可点下方快捷切换或手填）</label>' +
-                    '<input type="text" id="aiModelInput" autocomplete="off" placeholder="例如 deepseek-chat" />' +
+                    '<input type="text" id="aiModelInput" autocomplete="off" placeholder="例如 deepseek-flash" />' +
                     '<div class="ai-model-chips" id="aiModelChips"></div>' +
                 '</div>' +
                 '<div class="ai-btn-row">' +
@@ -1265,7 +1265,7 @@
             } else {
                 guide.innerHTML =
                     '<h3>随时开始理论学习对话</h3>' +
-                    '<p>当前记忆最近 <strong>' + cfg.contextTurns + ' 轮</strong>上下文。你可以直接提问、询问站内资料入口，或点击上方「总结本页」。</p>';
+                    '<p>当前记忆最近 <strong id="aiGuideTurnsVal">' + cfg.contextTurns + ' 轮</strong>上下文。你可以直接提问、询问站内资料入口，或点击上方「总结本页」。</p>';
                 box.appendChild(guide);
             }
             return;
@@ -1701,9 +1701,16 @@
         }
     }
 
-    /* ===== 划词快捷解释 ===== */
+    /* ===== 划词快捷解释（手机端自动避让系统复制/分享选择胶囊与拖动手柄） ===== */
     var lastSelectedText = '';
+    var selCheckTimer = 0;
     function hideSelectionPop() { selPopEl.hidden = true; }
+
+    function isCoarseTouchDevice() {
+        return isMobileOrApp() ||
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+            document.documentElement.getAttribute('data-input') === 'touch';
+    }
 
     function checkSelectionPop() {
         if (!cfg.selectionAsk || document.documentElement.getAttribute('data-ai-entry') === 'off') {
@@ -1722,11 +1729,42 @@
         var rect = sel.getRangeAt(0).getBoundingClientRect();
         if (!rect || (!rect.width && !rect.height)) { hideSelectionPop(); return; }
         lastSelectedText = text;
-        var left = Math.max(10, Math.min(window.innerWidth - 150, rect.left + rect.width / 2 - 64));
-        var top = rect.top > 48 ? (rect.top - 44) : Math.min(window.innerHeight - 46, rect.bottom + 8);
+
+        var vw = document.documentElement.clientWidth || window.innerWidth;
+        var vh = window.innerHeight;
+        var popW = 136;
+        var popH = 38;
+        var left = Math.max(10, Math.min(vw - popW - 10, rect.left + rect.width / 2 - popW / 2));
+        var top;
+
+        if (isCoarseTouchDevice()) {
+            /* 手机端系统“复制/分享/全选”胶囊通常弹在选区正上方约 50~70px 处；
+               因此优先放到选区下方（并留出 30px 避开选区水滴手柄），下方放不下再放选区更上方或贴底栏上方 */
+            var isBottomNav = document.documentElement.getAttribute('data-nav-position') === 'bottom';
+            var safeTop = isBottomNav ? 12 : 66;
+            var safeBottom = vh - (isBottomNav ? 72 : 18) - popH;
+            if (rect.bottom + 30 <= safeBottom) {
+                top = rect.bottom + 30;
+            } else if (rect.top - 110 >= safeTop) {
+                top = rect.top - 110;
+            } else {
+                top = Math.max(safeTop, safeBottom);
+            }
+        } else {
+            top = rect.top > 56 ? (rect.top - 44) : Math.min(vh - popH - 10, rect.bottom + 10);
+        }
+
         selPopEl.style.left = Math.round(left) + 'px';
         selPopEl.style.top = Math.round(top) + 'px';
         selPopEl.hidden = false;
+    }
+
+    function scheduleSelectionCheck(delay) {
+        if (selCheckTimer) window.clearTimeout(selCheckTimer);
+        selCheckTimer = window.setTimeout(function () {
+            selCheckTimer = 0;
+            checkSelectionPop();
+        }, delay);
     }
 
     selPopEl.addEventListener('click', function () {
@@ -1737,8 +1775,11 @@
         sendChatMessage('请结合上下文通俗解释下面这段文字的含义与理论背景：\n\n“' + text + '”', extractPageContext());
     });
 
-    document.addEventListener('mouseup', function () { window.setTimeout(checkSelectionPop, 20); });
-    document.addEventListener('touchend', function () { window.setTimeout(checkSelectionPop, 80); });
+    document.addEventListener('mouseup', function () { scheduleSelectionCheck(20); });
+    document.addEventListener('touchend', function () { scheduleSelectionCheck(160); });
+    document.addEventListener('selectionchange', function () {
+        if (isCoarseTouchDevice()) scheduleSelectionCheck(220);
+    });
     document.addEventListener('mousedown', function (e) { if (e.target !== selPopEl) hideSelectionPop(); });
 
     /* ===== 暴露供文章页等外部按钮直接调用（即使 AI 入口隐藏也可用） ===== */
@@ -1781,7 +1822,10 @@
         $('aiModelPill').addEventListener('click', function () { setView('settings'); });
         $('aiBtnBackFromHistory').addEventListener('click', function () { setView('chat'); });
         $('aiBtnBackFromExport').addEventListener('click', function () { setView('chat'); });
-        $('aiBtnBackFromSettings').addEventListener('click', function () { setView('chat'); });
+        $('aiBtnBackFromSettings').addEventListener('click', function () {
+            setView('chat');
+            renderMessages();
+        });
 
         $('aiBtnNewChat').addEventListener('click', function () {
             var s = makeEmptySession();
@@ -1857,12 +1901,16 @@
             renderModelChips($('aiPresetSelect').value, this.value.trim());
         });
 
-        $('aiContextTurns').addEventListener('input', function () {
-            var v = Math.max(3, Math.min(10, parseInt(this.value, 10) || 5));
+        function onContextTurnsChange() {
+            var v = Math.max(3, Math.min(10, parseInt($('aiContextTurns').value, 10) || 5));
             $('aiContextTurnsVal').textContent = v + ' 轮';
             cfg.contextTurns = v;
             saveCfg();
-        });
+            var guideTurns = $('aiGuideTurnsVal');
+            if (guideTurns) guideTurns.textContent = v + ' 轮';
+        }
+        $('aiContextTurns').addEventListener('input', onContextTurnsChange);
+        $('aiContextTurns').addEventListener('change', onContextTurnsChange);
 
         $('aiBallStyleSelect').addEventListener('change', function () {
             cfg.ballStyle = this.value === 'text' ? 'text' : 'icon';

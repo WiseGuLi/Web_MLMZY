@@ -1040,6 +1040,13 @@
             bottom: 122px;
         }
 
+        .article-row-ops {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
         .article-body h1 {
             font-size: 1.55em;
         }
@@ -1511,11 +1518,11 @@
     <script src="/components/markdown-it/markdown-it-cjk-friendly.min.js?v=152"></script>
     <script src="/components/markdown-it/texmath.js?v=152"></script>
     <script src="/components/katex/katex.min.js?v=152"></script>
-    <script src="/article-page.js?v=155"></script>
+    <script src="/article-page.js?v=156"></script>
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=157')
+        fetch('/components/nav.html?v=158')
             .then(res => {
                 if (!res.ok) throw new Error('网络响应失败');
                 return res.text();
@@ -1540,6 +1547,6 @@
             });
     </script>
 
-    <script src="/components/nav.js?v=158"></script>
+    <script src="/components/nav.js?v=160"></script>
 </body>
 </html>

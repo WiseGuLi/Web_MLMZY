@@ -102,6 +102,8 @@
         var ns = 'http://www.w3.org/2000/svg';
         var svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '20');
+        svg.setAttribute('height', '20');
         svg.setAttribute('fill', 'none');
         svg.setAttribute('stroke', 'currentColor');
         svg.setAttribute('stroke-width', '1.9');
@@ -149,6 +151,9 @@
             img.className = imgClass;
             img.src = user.avatarUrl;
             img.alt = user.username || '用户头像';
+            img.width = 34;
+            img.height = 34;
+            img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;';
             img.draggable = false;
             img.onerror = showInitial;
             container.appendChild(img);
@@ -312,7 +317,18 @@
         var actions = document.createElement('div');
         actions.className = 'mlmzy-auth-pop-actions';
 
+        var favCount = (window.MlmzyCollections && typeof window.MlmzyCollections.count === 'function')
+            ? window.MlmzyCollections.count()
+            : 0;
+        var favLabel = favCount > 0 ? ('我的收藏（' + favCount + '）') : '我的收藏';
+
         if (state.user) {
+            var colLinkUser = document.createElement('a');
+            colLinkUser.className = 'mlmzy-auth-btn';
+            colLinkUser.href = '/account/collection';
+            colLinkUser.textContent = favLabel;
+            actions.appendChild(colLinkUser);
+
             var acctLink = document.createElement('a');
             acctLink.className = 'mlmzy-auth-btn is-primary';
             acctLink.href = '/account/';
@@ -353,6 +369,12 @@
             row.appendChild(loginBtn);
             row.appendChild(regBtn);
             actions.appendChild(row);
+
+            var colLinkGuest = document.createElement('a');
+            colLinkGuest.className = 'mlmzy-auth-btn';
+            colLinkGuest.href = '/account/collection';
+            colLinkGuest.textContent = favLabel;
+            actions.appendChild(colLinkGuest);
 
             var centerLink = document.createElement('a');
             centerLink.className = 'mlmzy-auth-btn';
@@ -457,7 +479,16 @@
         if (!window.confirm('确定要退出登录吗？退出后当前浏览器将恢复为游客状态。')) {
             return Promise.resolve(false);
         }
-        return logout();
+        var shouldClearLocalFavs = false;
+        if (window.MlmzyCollections && typeof window.MlmzyCollections.count === 'function' && window.MlmzyCollections.count() > 0) {
+            shouldClearLocalFavs = window.confirm('是否同时清空本机浏览器中保存的收藏记录？\n（点击“取消”将保留本机收藏，方便离线继续查看）');
+        }
+        return logout().then(function (ok) {
+            if (shouldClearLocalFavs && window.MlmzyCollections && typeof window.MlmzyCollections.clearLocal === 'function') {
+                window.MlmzyCollections.clearLocal();
+            }
+            return ok;
+        });
     }
 
     // ===== Cloudflare Turnstile 按需加载 =====

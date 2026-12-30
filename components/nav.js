@@ -1895,7 +1895,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-ai-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-ai-script';
-    s.src = '/components/ai-assistant.js?v=8';
+    s.src = '/components/ai-assistant.js?v=9';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -1906,7 +1906,18 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=6';
+    s.src = '/components/auth.js?v=8';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+})();
+
+/* 按需加载 Beta 收藏夹与云同步模块（独立模块） */
+(function () {
+    'use strict';
+    if (document.getElementById('mlmzy-collections-script')) return;
+    var s = document.createElement('script');
+    s.id = 'mlmzy-collections-script';
+    s.src = '/components/collections.js?v=1';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

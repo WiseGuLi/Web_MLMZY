@@ -288,6 +288,7 @@ export function parseUtc8TimestampMs(str) {
 let ensuredSecurityTable = false;
 let ensuredSessionsTable = false;
 let ensuredAiChatsTable = false;
+let ensuredCollectionsTable = false;
 
 export async function ensureUserSecurityTable(db) {
     if (ensuredSecurityTable) return;
@@ -320,6 +321,16 @@ export async function ensureUserAiChatsTable(db) {
         )
         .run();
     ensuredAiChatsTable = true;
+}
+
+export async function ensureUserCollectionsTable(db) {
+    if (ensuredCollectionsTable) return;
+    await db
+        .prepare(
+            "CREATE TABLE IF NOT EXISTS user_collections (user_id INTEGER PRIMARY KEY, items_json TEXT NOT NULL DEFAULT '[]', item_count INTEGER NOT NULL DEFAULT 0, updated_at_ts INTEGER NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now', '+8 hours')))"
+        )
+        .run();
+    ensuredCollectionsTable = true;
 }
 
 export async function getUserSecurity(db, userId) {

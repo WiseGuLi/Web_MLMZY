@@ -2107,7 +2107,12 @@
                             </span>
                         </div>
                         <blockquote id="quoteTextPrimary">没有革命的理论，<br>就不会有革命的运动。</blockquote>
-                        <p class="quote-author" id="quoteSourcePrimary">—— 列宁《怎么办？》</p>
+                        <p class="quote-author" id="quoteSourcePrimary" style="padding-right:44px;">—— 列宁《怎么办？》</p>
+                        <button type="button" class="mlmzy-fav-btn mlmzy-fav-btn--quote" id="quoteFavBtn" aria-label="收藏这条箴言" title="收藏这条箴言" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="12 2.6 14.9 8.5 21.4 9.4 16.7 14 17.8 20.5 12 17.4 6.2 20.5 7.3 14 2.6 9.4 9.1 8.5 12 2.6"></polygon>
+                            </svg>
+                        </button>
                     </aside>
 
                     <div class="hero-ledger" aria-label="站内实时藏书与文献统计">
@@ -2729,9 +2734,43 @@
                     });
                 }
 
+                var quoteFavBtn = document.getElementById('quoteFavBtn');
+                var defaultQuoteObj = { text: '没有革命的理论，就不会有革命的运动。', source: '列宁《怎么办？》' };
+
+                function syncQuoteFavBtn(quote) {
+                    if (!quoteFavBtn || !quote || !quote.text) return;
+                    var id = 'quote::' + quote.text.replace(/\s+/g, ' ').trim().slice(0, 180);
+                    quoteFavBtn.setAttribute('data-fav-id', id);
+                    quoteFavBtn.setAttribute('data-fav-label', quote.source || '学习箴言');
+                    var active = Boolean(window.MlmzyCollections && window.MlmzyCollections.has(id));
+                    quoteFavBtn.classList.toggle('is-active', active);
+                    quoteFavBtn.setAttribute('aria-pressed', String(active));
+                    quoteFavBtn.title = active ? '取消收藏这条箴言' : '收藏这条箴言';
+                    quoteFavBtn.setAttribute('aria-label', quoteFavBtn.title);
+                }
+
+                if (quoteFavBtn) {
+                    syncQuoteFavBtn(defaultQuoteObj);
+                    quoteFavBtn.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        var q = currentQuote || defaultQuoteObj;
+                        if (!q || !q.text || !window.MlmzyCollections) return;
+                        var id = 'quote::' + q.text.replace(/\s+/g, ' ').trim().slice(0, 180);
+                        window.MlmzyCollections.toggle({
+                            id: id,
+                            type: 'quote',
+                            title: q.text,
+                            source: q.source || '',
+                            url: '/'
+                        });
+                    });
+                }
+
                 function renderQuote(quote) {
                     quotePrimary.textContent = '“' + quote.text + '”';
                     sourcePrimary.textContent = '—— ' + quote.source;
+                    syncQuoteFavBtn(quote);
                     fitQuoteText();
                 }
 
@@ -2766,8 +2805,12 @@
                     doneTimer = window.setTimeout(finishFlip, 650);
                 }
 
-                card.addEventListener('click', flipCard);
+                card.addEventListener('click', function (event) {
+                    if (event.target && event.target.closest && event.target.closest('#quoteFavBtn')) return;
+                    flipCard();
+                });
                 card.addEventListener('keydown', function (event) {
+                    if (event.target && event.target.closest && event.target.closest('#quoteFavBtn')) return;
                     if (event.key !== 'Enter' && event.key !== ' ') return;
                     event.preventDefault();
                     flipCard();
@@ -3066,7 +3109,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=157')
+        fetch('/components/nav.html?v=158')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
@@ -3187,6 +3230,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=158"></script>
+    <script src="/components/nav.js?v=160"></script>
 </body>
 </html>
