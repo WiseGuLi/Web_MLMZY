@@ -2389,7 +2389,7 @@
                         <h3>学习与多媒体资源</h3>
                         <p class="dir-intro">聚合视频科普、国内外资料库、新闻媒体与公民宪法法律索引。</p>
                         <ul class="dir-list">
-                            <li><a href="/resources/websites/"><span class="dir-item-name">左翼网站与多媒体</span><span class="dir-item-note">精选外站索引</span></a></li>
+                            <li><a href="/resources/websites/"><span class="dir-item-name">网站与多媒体</span><span class="dir-item-note">精选外站索引</span></a></li>
                             <li><a href="/resources/video/"><span class="dir-item-name">站内视频</span><span class="dir-item-note">宣传片 / 科普</span></a></li>
                             <li><a href="/resources/media/"><span class="dir-item-name">新闻媒体</span><span class="dir-item-note">资讯来源整理</span></a></li>
                             <li><a href="/resources/database/"><span class="dir-item-name">公开资料库</span><span class="dir-item-note">档案与文献库</span></a></li>
@@ -3066,7 +3066,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=155')
+        fetch('/components/nav.html?v=156')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
@@ -3187,6 +3187,6 @@
             });
         })();
     </script>
-    <script src="/components/nav.js?v=156"></script>
+    <script src="/components/nav.js?v=157"></script>
 </body>
 </html>

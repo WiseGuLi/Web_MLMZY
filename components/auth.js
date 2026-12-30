@@ -53,7 +53,7 @@
         var link = document.createElement('link');
         link.id = 'mlmzy-auth-css';
         link.rel = 'stylesheet';
-        link.href = '/components/auth.css?v=4';
+        link.href = '/components/auth.css?v=5';
         (document.head || document.documentElement).appendChild(link);
     }
 
@@ -1001,21 +1001,34 @@
         }
     }
 
+    var authModalLastFocus = null;
+
     function openModal(tab) {
         closePopover();
         ensureModal();
+        authModalLastFocus = document.activeElement;
         modalEl.hidden = false;
+        document.documentElement.classList.add('mlmzy-auth-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('auth', modalEl);
         switchModalTab(tab || 'login');
+        var closeBtn = modalEl.querySelector('.mlmzy-auth-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
 
     function closeModal() {
-        if (!modalEl) return;
+        if (!modalEl || modalEl.hidden) return;
         modalEl.hidden = true;
+        document.documentElement.classList.remove('mlmzy-auth-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('auth');
         if (state.turnstileWidgetId !== null && window.turnstile) {
             try { window.turnstile.remove(state.turnstileWidgetId); } catch (e) {}
             state.turnstileWidgetId = null;
             state.turnstileToken = '';
         }
+        if (authModalLastFocus && document.contains(authModalLastFocus) && typeof authModalLastFocus.focus === 'function') {
+            authModalLastFocus.focus({ preventScroll: true });
+        }
+        authModalLastFocus = null;
     }
 
     // ===== 128×128 WebP 居中正方形头像压缩工具 =====

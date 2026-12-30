@@ -171,7 +171,7 @@
         '   - 入门学习：[从“0”学习马列毛主义](/tutorial/from-zero/)\n' +
         '   - 重点专题：[马列毛主义基本纲要](/topics/outline/)、[国际共产主义运动编年史](/topics/international/)、[纪念毛泽东逝世50周年](/topics/mao-50/)\n' +
         '   - 革命文艺：[革命文艺总览](/revolutionary-art/)（含革命歌曲、革命美术、电影、舞蹈）\n' +
-        '   - 多媒体与扩展资源：[左翼网站与多媒体资源](/resources/websites/)、[视频课程](/resources/video/)、[宪法与法律参考](/resources/law/)、[数据库](/resources/database/)\n' +
+        '   - 多媒体与扩展资源：[网站与多媒体资源](/resources/websites/)、[视频课程](/resources/video/)、[宪法与法律参考](/resources/law/)、[数据库](/resources/database/)\n' +
         '   - 全站检索与网站地图：[导航检索](/navigation/)\n' +
         '   - 社区互动与联系：[公告](/announcement/)、[投稿](/contribute/)、[调查问卷/投票/名称征集](/feedback/)、[关于本站](/about/)\n' +
         '3. 回答简洁有条理，默认使用简体中文（除非用户要求其他语言）。';
@@ -796,7 +796,6 @@
     }
 
     function applyBallPosition() {
-        var sbW = getScrollbarWidth();
         var topPx = Math.round(Math.max(64, Math.min(window.innerHeight - 68, window.innerHeight * ballPos.topRatio)));
         ballEl.style.top = topPx + 'px';
         ballEl.classList.remove('dock-left', 'dock-right');
@@ -805,9 +804,10 @@
             ballEl.style.left = '0px';
             ballEl.style.right = 'auto';
         } else {
+            /* 使用 right: 0 锚定到视口内容区右边界，自动紧贴滚动条内侧，切页异步增高出现滚动条时绝不藏进滚动条后方 */
             ballEl.classList.add('dock-right');
-            ballEl.style.left = Math.max(8, window.innerWidth - sbW - 48) + 'px';
-            ballEl.style.right = 'auto';
+            ballEl.style.left = 'auto';
+            ballEl.style.right = '0px';
         }
     }
 
@@ -838,10 +838,11 @@
                 moved = true;
                 ballEl.classList.add('is-dragging');
                 ballEl.classList.remove('dock-left', 'dock-right');
+                ballEl.style.right = 'auto';
             }
             if (!moved) return false;
-            var sbW = getScrollbarWidth();
-            var nextL = Math.max(0, Math.min(window.innerWidth - sbW - 48, origL + dx));
+            var clientW = document.documentElement.clientWidth || Math.max(1, window.innerWidth - getScrollbarWidth());
+            var nextL = Math.max(0, Math.min(clientW - 48, origL + dx));
             var nextT = Math.max(54, Math.min(window.innerHeight - 54, origT + dy));
             ballEl.style.left = Math.round(nextL) + 'px';
             ballEl.style.top = Math.round(nextT) + 'px';
@@ -851,9 +852,9 @@
         function endMove(e, isTouch) {
             if (!dragging) return;
             dragging = false;
-            ballEl.classList.remove('is-dragging');
             suppressClickUntil = Date.now() + 450;
             if (!moved) {
+                ballEl.classList.remove('is-dragging');
                 /* 触屏轻点必须阻止延迟触发的合成 click，防止穿透落到刚弹出的遮罩层上瞬间把窗口关掉 */
                 if (isTouch && e && e.cancelable) {
                     try { e.preventDefault(); } catch (err) {}
@@ -863,11 +864,17 @@
                 return;
             }
             var rect = ballEl.getBoundingClientRect();
-            var sbW = getScrollbarWidth();
-            var usableW = Math.max(1, window.innerWidth - sbW);
-            ballPos.side = (rect.left + rect.width / 2) < (usableW / 2) ? 'left' : 'right';
+            var clientW = document.documentElement.clientWidth || Math.max(1, window.innerWidth - getScrollbarWidth());
+            ballPos.side = (rect.left + rect.width / 2) < (clientW / 2) ? 'left' : 'right';
             ballPos.topRatio = Math.max(0.08, Math.min(0.88, rect.top / Math.max(1, window.innerHeight)));
             writeJson(STORAGE_BALL, ballPos);
+            if (ballPos.side === 'right') {
+                var curRight = Math.max(0, clientW - rect.right);
+                ballEl.style.left = 'auto';
+                ballEl.style.right = Math.round(curRight) + 'px';
+                void ballEl.offsetWidth;
+            }
+            ballEl.classList.remove('is-dragging');
             applyBallPosition();
         }
 
@@ -1988,7 +1995,7 @@
             var link = document.createElement('link');
             link.id = 'mlmzy-ai-css';
             link.rel = 'stylesheet';
-            link.href = '/components/ai-assistant.css?v=6';
+            link.href = '/components/ai-assistant.css?v=7';
             link.onload = revealAfterCss;
             link.onerror = revealAfterCss;
             (document.head || document.documentElement).appendChild(link);

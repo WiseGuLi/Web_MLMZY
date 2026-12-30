@@ -32,7 +32,7 @@
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         padding: 0 2rem;
-        height: 60px;
+        height: 62px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -49,7 +49,7 @@
         bottom: 0;
         left: 0;
         right: 0;
-        height: calc(60px + env(safe-area-inset-bottom, 0px));
+        height: calc(62px + env(safe-area-inset-bottom, 0px));
         padding-bottom: env(safe-area-inset-bottom, 0px);
         border-top: 1px solid var(--nav-border, rgba(0, 0, 0, 0.06));
         border-bottom: 0;
@@ -58,11 +58,11 @@
     }
 
     html[data-nav-position="bottom"] body {
-        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
     }
 
     html[data-nav-position="bottom"] .site-back-to-top {
-        bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(90px + env(safe-area-inset-bottom, 0px));
     }
 
     @keyframes nav-rise {
@@ -982,11 +982,16 @@
         inset: 0;
         background: rgba(0, 0, 0, 0.58);
         backdrop-filter: blur(2px);
+        touch-action: none;
     }
 
     .download-modal-panel {
         position: relative;
         width: min(520px, 100%);
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         padding: 24px;
         border: 1px solid var(--line, #e2ddd2);
         border-radius: 8px;
@@ -1106,8 +1111,10 @@
         line-height: 1.6;
     }
 
-    html.download-modal-open {
+    html.download-modal-open,
+    html.download-modal-open body {
         overflow: hidden;
+        overscroll-behavior: none;
     }
 
     html[data-app="android"] #downloadModal [data-install-app] {
@@ -1385,7 +1392,7 @@
 
     @container mlmzy-topbar (min-width: 1366px) {
         .nav-links {
-            gap: 3px;
+            gap: 4px;
         }
 
         .nav-links > li {
@@ -1396,7 +1403,7 @@
         .nav-more > details > summary {
             width: auto;
             height: 34px;
-            padding: 6px 9px;
+            padding: 6px 11px;
             justify-content: center;
         }
 
@@ -1406,7 +1413,7 @@
         }
     }
 
-    /* ===== 中等屏幕：统一左右内边距微幅收紧，避免栏目拥挤（按顶栏自身宽度自动触发） ===== */
+    /* ===== 中等屏幕：统一左右内边距微微收紧，避免栏目拥挤（按顶栏自身宽度自动触发） ===== */
     @media (min-width: 1120px) and (max-width: 1365px) {
         .top-bar {
             padding: 0 0.5rem 0 1.25rem;
@@ -1430,8 +1437,8 @@
         .nav-links > li > a,
         .nav-more > details > summary {
             width: auto;
-            height: 33px;
-            padding: 5px 7px;
+            height: 34px;
+            padding: 5px 9px;
             gap: 4px;
             font-size: 14px;
             justify-content: center;
@@ -1484,8 +1491,11 @@
         }
 
         html:has(.nav-toggle-input:checked),
-        html[data-mobile-nav="open"] {
-            overflow: hidden;
+        html:has(.nav-toggle-input:checked) body,
+        html[data-mobile-nav="open"],
+        html[data-mobile-nav="open"] body {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
         }
     }
 
@@ -1504,8 +1514,11 @@
     }
 
     html.ai-topbar-narrow:has(.nav-toggle-input:checked),
-    html.ai-topbar-narrow[data-mobile-nav="open"] {
-        overflow: hidden;
+    html.ai-topbar-narrow:has(.nav-toggle-input:checked) body,
+    html.ai-topbar-narrow[data-mobile-nav="open"],
+    html.ai-topbar-narrow[data-mobile-nav="open"] body {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
     }
 
     @container mlmzy-topbar (max-width: 1119px) {
@@ -1531,9 +1544,11 @@
             margin-left: -2px;
         }
 
-        /* “外观”不进入折叠菜单，改用顶栏上的单一快捷按钮 */
-        .nav-links .nav-appearance {
-            display: none;
+        /* “外观”“AI”“账号头像”在窄屏顶栏快捷区已展示，不重复进入折叠菜单 */
+        .nav-links .nav-appearance,
+        .nav-links .nav-ai-entry,
+        .nav-links .nav-user-entry {
+            display: none !important;
         }
 
         .nav-quick-appearance {
@@ -1616,8 +1631,10 @@
             background: var(--nav-drawer-bg, #fbfaf7);
             border-top: 1px solid var(--line, rgba(0, 0, 0, 0.06));
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            overflow-x: hidden;
             overflow-y: auto;
             overscroll-behavior: contain;
+            touch-action: pan-y;
             z-index: 999;
             opacity: 0;
             visibility: hidden;
@@ -1743,6 +1760,7 @@
             font-size: 15px;
             font-weight: 500;
             color: var(--nav-ink, #1f1f1f);
+            white-space: normal;
         }
 
         .nav-sub .appearance-toggle {
@@ -1898,8 +1916,10 @@
         height: calc(100dvh - 56px);
         margin: 0;
         padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+        overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
+        touch-action: pan-y;
         -webkit-overflow-scrolling: touch;
         background: var(--nav-drawer-bg, #fbfaf7);
         border-top: 1px solid var(--line, rgba(0, 0, 0, 0.06));
@@ -1913,8 +1933,8 @@
 
     @media (min-width: 1120px) {
         html[data-nav-position="bottom"] .nav-links {
-            height: calc(100vh - 60px);
-            height: calc(100dvh - 60px);
+            height: calc(100vh - 62px);
+            height: calc(100dvh - 62px);
         }
     }
 
@@ -1937,8 +1957,10 @@
         transform: none;
     }
 
-    html[data-nav-position="bottom"][data-bottom-list="open"] {
-        overflow: hidden;
+    html[data-nav-position="bottom"][data-bottom-list="open"],
+    html[data-nav-position="bottom"][data-bottom-list="open"] body {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
     }
 
     html[data-nav-position="bottom"] .nav-links li {
@@ -2019,14 +2041,17 @@
         border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.05));
         font-size: 15px;
         font-weight: 500;
+        white-space: normal;
     }
 
     html[data-nav-position="bottom"] .nav-sub .appearance-toggle {
         min-height: 48px;
     }
 
-    html[data-nav-position="bottom"] .nav-links .nav-appearance {
-        display: none;
+    html[data-nav-position="bottom"] .nav-links .nav-appearance,
+    html[data-nav-position="bottom"] .nav-links .nav-ai-entry,
+    html[data-nav-position="bottom"] .nav-links .nav-user-entry {
+        display: none !important;
     }
 
     html[data-nav-position="bottom"][data-bottom-list="open"] .bottom-menu-btn span:nth-child(1) {

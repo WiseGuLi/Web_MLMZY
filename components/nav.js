@@ -1114,6 +1114,145 @@ var closeNavDetailsAnimated = null;
         link.remove();
     }
 
+    /* ===== 统一弹窗背景锁屏工具（支持多层嵌套弹窗，彻底禁止滚动/点击/键盘操作后方内容） ===== */
+    var MlmzyModalLock = (function () {
+        var stack = [];
+        var touchStartY = 0;
+
+        function ensureLockStyle() {
+            if (document.getElementById('mlmzy-modal-lock-style')) return;
+            var st = document.createElement('style');
+            st.id = 'mlmzy-modal-lock-style';
+            st.textContent =
+                'html.mlmzy-modal-lock,html.mlmzy-modal-lock body{' +
+                'overflow:hidden!important;overscroll-behavior:none!important;' +
+                '}';
+            (document.head || document.documentElement).appendChild(st);
+        }
+
+        function getTop() {
+            for (var i = stack.length - 1; i >= 0; i--) {
+                var item = stack[i];
+                if (item && item.el && !item.el.hidden && document.contains(item.el)) {
+                    return item.el;
+                }
+            }
+            return null;
+        }
+
+        function syncClass() {
+            var active = Boolean(getTop());
+            document.documentElement.classList.toggle('mlmzy-modal-lock', active);
+            if (document.body) document.body.classList.toggle('mlmzy-modal-lock', active);
+        }
+
+        function findScrollable(target, boundary) {
+            var node = target;
+            while (node && node !== boundary && node !== document.body && node !== document.documentElement) {
+                if (node.nodeType === 1) {
+                    var cs = window.getComputedStyle(node);
+                    var oy = cs ? cs.overflowY : '';
+                    if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && node.scrollHeight > node.clientHeight + 1) {
+                        return node;
+                    }
+                }
+                node = node.parentNode;
+            }
+            return null;
+        }
+
+        document.addEventListener('wheel', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (!topEl.contains(e.target)) {
+                e.preventDefault();
+                return;
+            }
+            var scroller = findScrollable(e.target, topEl);
+            if (!scroller) {
+                e.preventDefault();
+                return;
+            }
+            if ((e.deltaY < 0 && scroller.scrollTop <= 0) ||
+                (e.deltaY > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) {
+                e.preventDefault();
+            }
+        }, { capture: true, passive: false });
+
+        document.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length === 1) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { capture: true, passive: true });
+
+        document.addEventListener('touchmove', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (!topEl.contains(e.target)) {
+                e.preventDefault();
+                return;
+            }
+            var scroller = findScrollable(e.target, topEl);
+            if (!scroller) {
+                e.preventDefault();
+                return;
+            }
+            if (e.touches && e.touches.length === 1) {
+                var dy = e.touches[0].clientY - touchStartY;
+                if ((dy > 0 && scroller.scrollTop <= 0) ||
+                    (dy < 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) {
+                    e.preventDefault();
+                }
+            }
+        }, { capture: true, passive: false });
+
+        document.addEventListener('keydown', function (e) {
+            var topEl = getTop();
+            if (!topEl) return;
+            if (e.key === 'Tab') {
+                var focusables = Array.prototype.slice.call(
+                    topEl.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')
+                ).filter(function (el) {
+                    return el.offsetParent !== null || el === document.activeElement;
+                });
+                if (!focusables.length) {
+                    e.preventDefault();
+                    return;
+                }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey) {
+                    if (!topEl.contains(document.activeElement) || document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    }
+                } else if (!topEl.contains(document.activeElement) || document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+                return;
+            }
+            if (!topEl.contains(document.activeElement) &&
+                (e.key === ' ' || e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home' || e.key === 'End' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                e.preventDefault();
+            }
+        }, true);
+
+        return {
+            lock: function (id, el) {
+                ensureLockStyle();
+                stack = stack.filter(function (item) { return item.id !== id; });
+                stack.push({ id: id, el: el });
+                syncClass();
+            },
+            unlock: function (id) {
+                stack = stack.filter(function (item) { return item.id !== id; });
+                syncClass();
+            }
+        };
+    })();
+    window.MlmzyModalLock = MlmzyModalLock;
+
     function openModal() {
         var current = getModal();
         if (!current) return;
@@ -1132,6 +1271,7 @@ var closeNavDetailsAnimated = null;
         });
         current.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        MlmzyModalLock.lock('download', current);
         var status = getStatus();
         if (status) status.hidden = true;
         var confirmBox = getConfirmBox();
@@ -1149,6 +1289,7 @@ var closeNavDetailsAnimated = null;
         }
         current.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        MlmzyModalLock.unlock('download');
         var confirmBox = getConfirmBox();
         if (confirmBox) confirmBox.hidden = true;
         if (lastFocus && typeof lastFocus.focus === 'function') {
@@ -1271,6 +1412,7 @@ var closeNavDetailsAnimated = null;
         if (!m || m.hidden) return;
         m.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        MlmzyModalLock.unlock('apk-update');
     }
 
     function openApkUpdateModal(info, currentVer) {
@@ -1296,6 +1438,9 @@ var closeNavDetailsAnimated = null;
         }
         m.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        MlmzyModalLock.lock('apk-update', m);
+        var closeBtn = m.querySelector('.download-modal-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
 
     function syncDownloadModalFromInfo(info) {
@@ -1437,6 +1582,7 @@ var closeNavDetailsAnimated = null;
         syncLangUI();
         current.hidden = false;
         document.documentElement.classList.add('download-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('lang', current);
         var closeButton = current.querySelector('.download-modal-close');
         if (closeButton) closeButton.focus({ preventScroll: true });
     }
@@ -1446,6 +1592,7 @@ var closeNavDetailsAnimated = null;
         if (!current || current.hidden) return;
         current.hidden = true;
         document.documentElement.classList.remove('download-modal-open');
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('lang');
         if (langLastFocus && typeof langLastFocus.focus === 'function') {
             langLastFocus.focus({ preventScroll: true });
         }
@@ -1532,27 +1679,28 @@ var closeNavDetailsAnimated = null;
 (function () {
     'use strict';
 
-    var TERMS_YAML_URL = '/data/terms.yaml?v=1';
+    var TERMS_YAML_URL = '/data/terms.yaml?v=2';
     var termsModalEl = null;
     var termsCache = null;
     var termsLoading = false;
+    var termsLastFocus = null;
 
     function injectTermsStyles() {
         if (document.getElementById('mlmzy-terms-modal-style')) return;
         var st = document.createElement('style');
         st.id = 'mlmzy-terms-modal-style';
         st.textContent =
-            '.mlmzy-terms-modal{position:fixed;inset:0;z-index:1650;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);}' +
+            '.mlmzy-terms-modal{position:fixed;inset:0;z-index:1650;display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:none;font-family:var(--sans,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);}' +
             '.mlmzy-terms-modal[hidden]{display:none!important;}' +
-            '.mlmzy-terms-backdrop{position:absolute;inset:0;background:rgba(14,14,16,0.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}' +
+            '.mlmzy-terms-backdrop{position:absolute;inset:0;background:rgba(14,14,16,0.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);touch-action:none;}' +
             '.mlmzy-terms-panel{position:relative;z-index:1;width:min(620px,100%);max-height:min(82dvh,720px);display:flex;flex-direction:column;border:1px solid var(--line,#e2ddd2);border-top:3px solid var(--red-fill,#9e1414);border-radius:10px;background:var(--card,#fffefb);color:var(--ink,#1d1b19);box-shadow:0 22px 54px rgba(0,0,0,0.28);overflow:hidden;}' +
-            '.mlmzy-terms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line,#e2ddd2);flex-shrink:0;}' +
+            '.mlmzy-terms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line,#e2ddd2);flex-shrink:0;touch-action:none;}' +
             '.mlmzy-terms-kicker{margin:0 0 2px;color:var(--red,#9e1414);font-size:14px;font-weight:700;letter-spacing:0.05em;}' +
             '.mlmzy-terms-title{margin:0;font-family:var(--serif,serif);font-size:21px;font-weight:700;line-height:1.3;}' +
             '.mlmzy-terms-meta{margin:4px 0 0;color:var(--muted,#68625b);font-size:14px;line-height:1.45;}' +
             '.mlmzy-terms-close{width:34px;height:34px;border:1px solid var(--line,#e2ddd2);border-radius:6px;background:var(--paper,#faf9f5);color:var(--ink-soft,#302d2a);font-size:20px;line-height:1;cursor:pointer;flex-shrink:0;}' +
             '.mlmzy-terms-close:hover{border-color:var(--red,#9e1414);color:var(--red,#9e1414);}' +
-            '.mlmzy-terms-body{padding:16px 20px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.75;color:var(--ink-soft,#302d2a);}' +
+            '.mlmzy-terms-body{padding:16px 20px 20px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.75;color:var(--ink-soft,#302d2a);}' +
             '.mlmzy-terms-sec{margin-bottom:18px;}' +
             '.mlmzy-terms-sec:last-child{margin-bottom:0;}' +
             '.mlmzy-terms-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--serif,serif);font-size:17px;font-weight:700;color:var(--ink,#1d1b19);line-height:1.4;}' +
@@ -1562,7 +1710,7 @@ var closeNavDetailsAnimated = null;
             '.mlmzy-terms-sec li:last-child{margin-bottom:0;}' +
             '.mlmzy-terms-sec strong{color:var(--ink,#1d1b19);}' +
             '.mlmzy-terms-note{margin-top:16px;padding:11px 14px;border-left:3px solid var(--red,#9e1414);border-radius:4px;background:var(--paper-deep,#f1efe9);color:var(--ink-soft,#302d2a);font-size:14px;line-height:1.65;}' +
-            '.mlmzy-terms-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line,#e2ddd2);background:var(--paper,#faf9f5);flex-shrink:0;}' +
+            '.mlmzy-terms-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line,#e2ddd2);background:var(--paper,#faf9f5);flex-shrink:0;touch-action:none;}' +
             '.mlmzy-terms-ok{min-height:38px;padding:6px 20px;border:1px solid var(--red-fill,#9e1414);border-radius:6px;background:var(--red-fill,#9e1414);color:var(--on-red,#fffaf2);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;}' +
             '.mlmzy-terms-ok:hover{background:var(--red-fill-hover,#1d1b19);border-color:var(--red-fill-hover,#1d1b19);}' +
             '@media(max-width:520px){.mlmzy-terms-head{padding:14px 16px 12px;}.mlmzy-terms-body{padding:14px 16px 16px;}.mlmzy-terms-foot{padding:10px 16px;}}';
@@ -1685,14 +1833,18 @@ var closeNavDetailsAnimated = null;
 
     function openTermsModal() {
         var modal = ensureTermsModal();
+        termsLastFocus = document.activeElement;
         modal.hidden = false;
+        if (window.MlmzyModalLock) window.MlmzyModalLock.lock('terms', modal);
+        var closeBtn = modal.querySelector('.mlmzy-terms-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
         if (termsCache) {
             renderTermsDoc(termsCache);
             return;
         }
         if (termsLoading) return;
         termsLoading = true;
-        fetch(TERMS_YAML_URL, { cache: 'default' })
+        fetch(TERMS_YAML_URL, { cache: 'no-cache' })
             .then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.text();
@@ -1711,7 +1863,13 @@ var closeNavDetailsAnimated = null;
     }
 
     function closeTermsModal() {
-        if (termsModalEl) termsModalEl.hidden = true;
+        if (!termsModalEl || termsModalEl.hidden) return;
+        termsModalEl.hidden = true;
+        if (window.MlmzyModalLock) window.MlmzyModalLock.unlock('terms');
+        if (termsLastFocus && document.contains(termsLastFocus) && typeof termsLastFocus.focus === 'function') {
+            termsLastFocus.focus({ preventScroll: true });
+        }
+        termsLastFocus = null;
     }
 
     document.addEventListener('click', function (e) {
@@ -1736,7 +1894,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-ai-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-ai-script';
-    s.src = '/components/ai-assistant.js?v=7';
+    s.src = '/components/ai-assistant.js?v=8';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -1747,7 +1905,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=4';
+    s.src = '/components/auth.js?v=5';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

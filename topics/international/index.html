@@ -101,7 +101,7 @@
         /* Sticky Toolbar */
         .intl-toolbar-wrap {
             position: sticky;
-            top: 60px;
+            top: 62px;
             z-index: 40;
             background: var(--nav-bg);
             backdrop-filter: blur(8px);
@@ -799,9 +799,9 @@
                     })
                     .catch(function () {});
             }
-            loadFragment('/components/nav.html?v=155', 'nav-placeholder', function () {
+            loadFragment('/components/nav.html?v=156', 'nav-placeholder', function () {
                 var s = document.createElement('script');
-                s.src = '/components/nav.js?v=156';
+                s.src = '/components/nav.js?v=157';
                 document.body.appendChild(s);
             });
             loadFragment('/components/footer.html?v=155', 'footer-placeholder');
@@ -1079,11 +1079,13 @@
             els.modalPos.textContent = (idx + 1) + " / " + filtered.length;
             els.modal.hidden = false;
             document.documentElement.style.overflow = "hidden";
+            if (window.MlmzyModalLock) window.MlmzyModalLock.lock("intl-event", els.modal);
             els.modalClose.focus({ preventScroll: true });
         }
         function closeModal() {
             if (els.modal.hidden) return;
             els.modal.hidden = true; state.modalIndex = -1; document.documentElement.style.overflow = "";
+            if (window.MlmzyModalLock) window.MlmzyModalLock.unlock("intl-event");
             if (lastFocusedEl && document.contains(lastFocusedEl) && typeof lastFocusedEl.focus === "function") {
                 lastFocusedEl.focus({ preventScroll: true });
             }
