@@ -136,7 +136,7 @@
 
         .info-grid {
             display: grid;
-            grid-template-columns: 120px minmax(0, 1fr);
+            grid-template-columns: 210px minmax(0, 1fr);
             margin-top: 14px;
             border-top: 1px solid var(--line);
         }
@@ -590,8 +590,12 @@
                 <h2 id="cost">网站投入</h2>
                 <p>截至目前的累计投入成本：</p>
                 <dl class="info-grid">
-                    <dt>人数</dt>
+                    <dt>核心维护人数</dt>
                     <dd id="costPeople">—</dd>
+                    <dt>给予网站资源人数</dt>
+                    <dd id="costResourcePeople">—</dd>
+                    <dt>支持、辅助网站建设人数</dt>
+                    <dd id="costSupportPeople">—</dd>
                     <dt>金钱</dt>
                     <dd id="costMoney">—</dd>
                     <dt>时间</dt>
@@ -1054,6 +1058,17 @@
                 }
             }
 
+            function formatPeopleRange(raw) {
+                var n = Math.round(raw);
+                if (!isFinite(n) || n <= 0) return '0 人';
+                if (n === 1) return '1 人';
+                var down = n <= 5 ? 3 : Math.max(3, Math.round(n * 0.35));
+                var up = n <= 5 ? 4 : Math.max(4, Math.round(n * 0.45));
+                var min = Math.max(1, n - down);
+                var max = n + up;
+                return min + '–' + max + ' 人';
+            }
+
             async function loadCost() {
                 try {
                     var response = await fetch(COST_CSV_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -1062,18 +1077,24 @@
                     if (rows.length < 2) return;
 
                     var headers = rows[0].map(function (cell) { return cell.trim(); });
-                    var peopleColumn = findColumn(headers, ['人数']);
+                    var peopleColumn = findColumn(headers, ['人数', '核心维护人数']);
+                    var resourcePeopleColumn = findColumn(headers, ['给予网站资源人数', '给予网站资源的人数']);
+                    var supportPeopleColumn = findColumn(headers, ['支持辅助建设人数', '支持、辅助网站建设人数', '支持、辅助网站建设的人数']);
                     var moneyColumn = findColumn(headers, ['金钱', '金额']);
                     var timeColumn = findColumn(headers, ['时间(小时)', '时间', '小时']);
-                    var totals = { people: 0, money: 0, time: 0 };
+                    var totals = { people: 0, resourcePeople: 0, supportPeople: 0, money: 0, time: 0 };
 
                     rows.slice(1).forEach(function (cells) {
                         totals.people += peopleColumn === -1 ? 0 : parseAmount(cells[peopleColumn]);
+                        totals.resourcePeople += resourcePeopleColumn === -1 ? 0 : parseAmount(cells[resourcePeopleColumn]);
+                        totals.supportPeople += supportPeopleColumn === -1 ? 0 : parseAmount(cells[supportPeopleColumn]);
                         totals.money += moneyColumn === -1 ? 0 : parseAmount(cells[moneyColumn]);
                         totals.time += timeColumn === -1 ? 0 : parseAmount(cells[timeColumn]);
                     });
 
-                    document.getElementById('costPeople').textContent = String(Math.round(totals.people * 100) / 100) + ' 人';
+                    document.getElementById('costPeople').textContent = formatPeopleRange(totals.people);
+                    document.getElementById('costResourcePeople').textContent = formatPeopleRange(totals.resourcePeople);
+                    document.getElementById('costSupportPeople').textContent = formatPeopleRange(totals.supportPeople);
                     document.getElementById('costMoney').textContent = '约 ' + formatMoney(totals.money);
                     document.getElementById('costTime').textContent = '约 ' + String(Math.round(totals.time * 100) / 100) + ' 小时';
                 } catch (error) {

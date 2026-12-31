@@ -631,12 +631,21 @@
         }
 
         .book-list.view-double .book-actions {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
             width: 100%;
             padding-top: 0;
         }
 
         .book-list.view-double .book-btn,
-        .book-list.view-double .book-download,
+        .book-list.view-double .book-download {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+        }
+
         .book-list.view-double .book-download > summary {
             width: 100%;
         }
@@ -2001,9 +2010,13 @@
         }
 
         .book-list.view-cover .book-btn,
-        .book-list.view-cover .book-download,
-        .book-list.view-cover .book-download > summary {
+        .book-list.view-cover .book-download {
             flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+        }
+
+        .book-list.view-cover .book-download > summary {
             width: 100%;
             min-width: 0;
         }
