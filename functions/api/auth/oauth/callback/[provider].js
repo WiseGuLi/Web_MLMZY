@@ -211,6 +211,7 @@ export async function onRequestGet(context) {
         const nowSec = Math.floor(Date.now() / 1000);
         const pendingToken = await signSessionToken(
             {
+                uid: 0,
                 provider,
                 providerUserId: profile.providerUserId,
                 providerLabel: profile.providerLabel || '',

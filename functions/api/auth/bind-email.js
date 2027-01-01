@@ -60,7 +60,7 @@ export async function onRequestPost(context) {
         }
 
         const nowSec = Math.floor(Date.now() / 1000);
-        const codeHash = await sha256Hex(`${emailCheck.email}|${code}|change_email|${env.AUTH_JWT_SECRET}`);
+        const codeHash = await sha256Hex(`${emailCheck.email}|change_email|${code}|${env.AUTH_JWT_SECRET}`);
         const codeRow = await db
             .prepare(
                 'SELECT id FROM email_codes WHERE email = ? AND purpose = ? AND code_hash = ? AND used = 0 AND expires_at >= ? ORDER BY id DESC LIMIT 1'

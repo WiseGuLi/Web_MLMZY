@@ -1519,6 +1519,24 @@
         flushHistoryIfDirty(true);
     });
 
+    function showOAuthToast(ok, text) {
+        if (!text || !document.body) return;
+        var el = document.getElementById('mlmzyOAuthToast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'mlmzyOAuthToast';
+            el.setAttribute('role', 'status');
+            el.style.cssText = 'position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,420px);padding:11px 18px;border-radius:8px;font-size:15px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.18);line-height:1.5;text-align:center;';
+            document.body.appendChild(el);
+        }
+        el.style.background = ok ? '#1e7a43' : '#9e1414';
+        el.style.color = '#fffaf2';
+        el.textContent = text;
+        el.hidden = false;
+        window.clearTimeout(el._t);
+        el._t = window.setTimeout(function () { el.hidden = true; }, 4200);
+    }
+
     function handleOAuthReturnParams() {
         try {
             var sp = new URLSearchParams(window.location.search || '');
@@ -1536,33 +1554,52 @@
                 window.history.replaceState(null, '', cleanUrl);
             }
 
-            if (oauthOk) {
-                refresh(true);
-            } else if (oauthErr) {
-                openModal('login');
-                showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, oauthErr);
-            } else if (oauthComplete === '1') {
-                apiJson('GET', '/api/auth/oauth/complete').then(function (res) {
-                    if (!res.ok || !res.data || !res.data.ok) {
+            var run = function () {
+                if (oauthOk) {
+                    refresh(true);
+                    var okText = oauthOk === 'registered'
+                        ? '第三方零邮箱注册并登录成功！'
+                        : (oauthOk.indexOf('bound_') === 0 ? '第三方账号绑定成功！' : '第三方账号登录成功！');
+                    showOAuthToast(true, okText);
+                } else if (oauthErr) {
+                    showOAuthToast(false, oauthErr);
+                    if (!state.user) {
                         openModal('login');
-                        showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, (res.data && res.data.error) || '注册会话已过期，请重新点击第三方登录。');
-                        return;
+                        showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, oauthErr);
                     }
-                    openModal('oauth_complete');
-                    var userInp = modalEl.querySelector('#mlmzyOAuthUser');
-                    var avWrap = modalEl.querySelector('#mlmzyOAuthAvWrap');
-                    var descEl = modalEl.querySelector('#mlmzyOAuthCompleteDesc');
-                    if (descEl) {
-                        descEl.textContent = (res.data.providerLabel || '第三方') + ' 授权已通过，请设置您在本站的用户名以完成零邮箱注册（无需填写邮箱与密码）：';
-                    }
-                    if (userInp) {
-                        userInp.value = res.data.suggestedName || '';
-                        userInp.focus();
-                    }
-                    if (avWrap) {
-                        avWrap.hidden = !res.data.hasRemoteAvatar;
-                    }
-                });
+                } else if (oauthComplete === '1') {
+                    apiJson('GET', '/api/auth/oauth/complete').then(function (res) {
+                        if (!res.ok || !res.data || !res.data.ok) {
+                            var errMsg = (res.data && res.data.error) || '注册会话已过期，请重新点击第三方登录。';
+                            showOAuthToast(false, errMsg);
+                            openModal('login');
+                            showModalMsg(modalEl.querySelector('#mlmzyLoginMsg'), false, errMsg);
+                            return;
+                        }
+                        openModal('oauth_complete');
+                        var userInp = modalEl.querySelector('#mlmzyOAuthUser');
+                        var avWrap = modalEl.querySelector('#mlmzyOAuthAvWrap');
+                        var descEl = modalEl.querySelector('#mlmzyOAuthCompleteDesc');
+                        if (descEl) {
+                            descEl.textContent = (res.data.providerLabel || '第三方') + ' 授权已通过，请设置您在本站的用户名以完成零邮箱注册（无需填写邮箱与密码）：';
+                        }
+                        if (userInp) {
+                            userInp.value = res.data.suggestedName || '';
+                            userInp.focus();
+                        }
+                        if (avWrap) {
+                            avWrap.hidden = !res.data.hasRemoteAvatar;
+                        }
+                    }).catch(function () {
+                        showOAuthToast(false, '网络异常，无法读取第三方注册状态，请重试。');
+                    });
+                }
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { window.setTimeout(run, 80); });
+            } else {
+                window.setTimeout(run, 80);
             }
         } catch (e) {}
     }
