@@ -70,9 +70,20 @@ export async function onRequestGet(context) {
         const profile = await exchangeCodeForProfile(provider, code, redirectUri, env);
         await ensureUserOAuthTable(db);
 
-        // 1. 账号绑定模式（已登录用户绑定第三方）
+        // 1. 账号绑定模式（已登录用户绑定第三方，严格一对一：每家仅绑 1 个）
         if (state.mode === 'bind' && Number(state.uid) > 0) {
             const uid = Number(state.uid);
+            const selfBound = await db
+                .prepare('SELECT provider_user_id FROM user_oauth_links WHERE user_id = ? AND provider = ?')
+                .bind(uid, provider)
+                .first();
+            if (selfBound) {
+                return redirectWithCookies(
+                    url.origin,
+                    appendQueryParams(returnTo, { oauth_err: `当前账号已绑定${providerCfg.label}，如需更换请先解绑。` }),
+                    [clearState]
+                );
+            }
             const occupied = await db
                 .prepare('SELECT user_id FROM user_oauth_links WHERE provider = ? AND provider_user_id = ?')
                 .bind(provider, profile.providerUserId)
@@ -86,7 +97,7 @@ export async function onRequestGet(context) {
             }
             await db
                 .prepare(
-                    'INSERT INTO user_oauth_links (user_id, provider, provider_user_id, provider_label) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, provider) DO UPDATE SET provider_user_id = excluded.provider_user_id, provider_label = excluded.provider_label'
+                    'INSERT INTO user_oauth_links (user_id, provider, provider_user_id, provider_label) VALUES (?, ?, ?, ?)'
                 )
                 .bind(uid, provider, profile.providerUserId, profile.providerLabel || '')
                 .run();

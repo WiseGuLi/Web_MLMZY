@@ -49,15 +49,148 @@
         .account-page {
             flex: 1;
             width: 100%;
-            max-width: 840px;
+            max-width: 1040px;
             margin: 0 auto;
-            padding: 36px 1.25rem 84px;
+            padding: 32px 1.25rem 84px;
         }
 
         .account-header {
-            padding-bottom: 18px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
             margin-bottom: 24px;
-            border-bottom: 2px solid var(--ink);
+            border-bottom: 1px solid var(--line);
+        }
+
+        /* 大厂风格：左侧导航栏 + 右侧内容区 */
+        .acct-shell {
+            display: grid;
+            grid-template-columns: 224px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .acct-sidebar {
+            position: sticky;
+            top: 84px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--card);
+        }
+
+        .acct-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .acct-nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: 0.78;
+        }
+
+        .acct-nav-item:hover {
+            background: var(--paper-deep);
+            color: var(--ink);
+        }
+
+        .acct-nav-item.is-active {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .acct-nav-item.is-active svg {
+            opacity: 1;
+        }
+
+        .acct-nav-sep {
+            height: 1px;
+            margin: 6px 4px;
+            background: var(--line);
+        }
+
+        .acct-nav-item.is-danger-nav {
+            color: var(--red);
+        }
+
+        .acct-main-col {
+            min-width: 0;
+        }
+
+        .acct-pane[hidden] {
+            display: none !important;
+        }
+
+        .acct-pane-title {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--ink);
+        }
+
+        .acct-method-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .acct-method-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        @media (max-width: 860px) {
+            .acct-shell {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .acct-sidebar {
+                position: static;
+                flex-direction: row;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding: 6px;
+                gap: 6px;
+            }
+
+            .acct-nav-item {
+                width: auto;
+                white-space: nowrap;
+                padding: 7px 13px;
+                min-height: 38px;
+                font-size: 14px;
+            }
+
+            .acct-nav-sep {
+                display: none;
+            }
         }
 
         .account-kicker {
@@ -646,9 +779,11 @@
 
     <main class="account-page">
         <header class="account-header">
-            <p class="account-kicker">测试版 · 个人中心</p>
-            <h1 class="account-title">账号中心</h1>
-            <p class="account-sub">管理个人资料、头像、安全设置、在线设备与近 14 天 AI 对话云同步。</p>
+            <div>
+                <p class="account-kicker">测试版 · 账号设置</p>
+                <h1 class="account-title">账号中心</h1>
+                <p class="account-sub">集中管理您的个人资料、登录方式、安全选项、在线设备与云端同步。</p>
+            </div>
         </header>
 
         <p class="is-loading" id="acctLoading" role="status">正在读取账号信息…</p>
@@ -663,7 +798,7 @@
                     </svg>
                 </div>
                 <h2 class="acct-card-title">当前为游客状态</h2>
-                <p class="acct-card-desc">注册并登录后，可设置个人头像、管理登录设备并开启近 14 天 AI 对话云同步（不登录也可免费阅读全站全部文献）。</p>
+                <p class="acct-card-desc">登录后可跨设备同步收藏、最近浏览与 AI 对话，并支持 GitHub / Google 零邮箱登录（不登录也可免费阅读全站全部文献）。</p>
                 <div class="acct-guest-actions">
                     <button class="acct-btn is-primary" type="button" id="acctOpenLogin">立即登录</button>
                     <button class="acct-btn" type="button" id="acctOpenRegister">注册新账号</button>
@@ -671,293 +806,335 @@
             </div>
         </section>
 
-        <!-- 已登录视图 -->
-        <div id="acctLoggedInView" hidden>
-            <!-- 1. 账号概览 -->
-            <section class="acct-card acct-card--accent">
-                <div class="acct-profile-top">
-                    <div class="acct-avatar-lg" id="acctProfileAvatar"></div>
-                    <div class="acct-profile-info">
-                        <h2 class="acct-username" id="acctUsername" data-no-i18n></h2>
-                        <p class="acct-email" id="acctEmail" data-no-i18n></p>
-                    </div>
-                    <button class="acct-btn is-danger" type="button" id="acctLogoutBtn">退出登录</button>
-                </div>
+        <!-- 已登录视图：大厂风格左侧导航 + 右侧分区内容 -->
+        <div id="acctLoggedInView" class="acct-shell" hidden>
+            <nav class="acct-sidebar" aria-label="账号设置导航">
+                <button class="acct-nav-item is-active" type="button" data-acct-pane="profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"></path></svg>
+                    <span>个人资料</span>
+                </button>
+                <button class="acct-nav-item" type="button" data-acct-pane="security">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>登录与安全</span>
+                </button>
+                <button class="acct-nav-item" type="button" data-acct-pane="devices">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path></svg>
+                    <span>已登录设备</span>
+                </button>
+                <button class="acct-nav-item" type="button" data-acct-pane="sync">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+                    <span>数据与云同步</span>
+                </button>
+                <button class="acct-nav-item" type="button" data-acct-pane="collections">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>我的收藏</span>
+                </button>
+                <div class="acct-nav-sep" role="separator"></div>
+                <button class="acct-nav-item is-danger-nav" type="button" data-acct-pane="danger">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span>注销账号</span>
+                </button>
+            </nav>
 
-                <div class="acct-meta-grid">
-                    <div class="acct-meta-item">
-                        <div class="acct-meta-label">账号编号</div>
-                        <div class="acct-meta-val" id="acctUserId" data-no-i18n>-</div>
-                    </div>
-                    <div class="acct-meta-item">
-                        <div class="acct-meta-label">注册时间</div>
-                        <div class="acct-meta-val" id="acctCreatedAt" data-no-i18n>-</div>
-                    </div>
-                    <div class="acct-meta-item">
-                        <div class="acct-meta-label">最近登录</div>
-                        <div class="acct-meta-val" id="acctLastLogin" data-no-i18n>-</div>
-                    </div>
-                    <div class="acct-meta-item">
-                        <div class="acct-meta-label">本次免登有效期</div>
-                        <div class="acct-meta-val" id="acctRememberDays">-</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. 个人头像 -->
-            <section class="acct-card">
-                <h2 class="acct-card-title">个人头像设置</h2>
-                <p class="acct-card-desc">默认使用用户名首字作为头像；也可上传自定义图片，系统会自动居中裁剪并压缩为 128×128 WebP。</p>
-
-                <div class="acct-avatar-editor">
-                    <div class="acct-avatar-preview-wrap">
-                        <div class="acct-avatar-preview" id="acctAvatarPreview"></div>
-                        <span class="acct-avatar-size" id="acctAvatarMeta">默认首字头像</span>
-                    </div>
-                    <div class="acct-avatar-controls">
-                        <input id="acctAvatarFile" class="acct-file-input-sr" type="file" accept="image/*" />
-                        <div class="acct-btn-row">
-                            <label class="acct-btn" for="acctAvatarFile" id="acctPickAvatarBtn" role="button" tabindex="0">选择图片</label>
-                            <button class="acct-btn is-primary" type="button" id="acctSaveAvatarBtn" hidden>确认保存头像</button>
-                            <button class="acct-btn" type="button" id="acctCancelAvatarBtn" hidden>取消</button>
-                            <button class="acct-btn is-danger" type="button" id="acctResetAvatarBtn" hidden>恢复默认首字头像</button>
+            <div class="acct-main-col">
+                <!-- 分区 1：个人资料 -->
+                <div class="acct-pane" data-acct-pane-body="profile">
+                    <section class="acct-card acct-card--accent">
+                        <div class="acct-profile-top">
+                            <div class="acct-avatar-lg" id="acctProfileAvatar"></div>
+                            <div class="acct-profile-info">
+                                <h2 class="acct-username" id="acctUsername" data-no-i18n></h2>
+                                <p class="acct-email" id="acctEmail" data-no-i18n></p>
+                            </div>
+                            <button class="acct-btn is-danger" type="button" id="acctLogoutBtn">退出登录</button>
                         </div>
-                        <p class="acct-note">隐私说明：自定义头像存放在本站私有存储空间内，仅在您本人登录态与站长审核后台可见，不对外公开链接。</p>
-                        <div class="acct-status" id="acctAvatarStatus" role="status" aria-live="polite" hidden></div>
-                    </div>
-                </div>
-            </section>
 
-            <!-- 3. 修改用户名 -->
-            <section class="acct-card">
-                <h2 class="acct-card-title">修改用户名</h2>
-                <p class="acct-card-desc" id="acctUsernameHint">支持 2～16 个中文、字母、数字或下划线，每 30 天限修改一次，不得与已有用户重复。</p>
-                <form id="acctChangeNameForm" novalidate>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctNewUsername">新用户名</label>
-                        <div class="acct-input-row">
-                            <input class="acct-input" id="acctNewUsername" type="text" maxlength="16" placeholder="输入新的用户名" required />
-                            <button class="acct-btn is-primary" id="acctChangeNameBtn" type="submit">保存用户名</button>
+                        <div class="acct-meta-grid">
+                            <div class="acct-meta-item">
+                                <div class="acct-meta-label">账号编号</div>
+                                <div class="acct-meta-val" id="acctUserId" data-no-i18n>-</div>
+                            </div>
+                            <div class="acct-meta-item">
+                                <div class="acct-meta-label">注册时间</div>
+                                <div class="acct-meta-val" id="acctCreatedAt" data-no-i18n>-</div>
+                            </div>
+                            <div class="acct-meta-item">
+                                <div class="acct-meta-label">最近登录</div>
+                                <div class="acct-meta-val" id="acctLastLogin" data-no-i18n>-</div>
+                            </div>
+                            <div class="acct-meta-item">
+                                <div class="acct-meta-label">本次免登有效期</div>
+                                <div class="acct-meta-val" id="acctRememberDays">-</div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="acct-status" id="acctChangeNameStatus" role="status" aria-live="polite" hidden></div>
-                </form>
-            </section>
+                    </section>
 
-            <!-- 4. 账号安全：修改密码 & 换绑邮箱 -->
-            <section class="acct-card">
-                <h2 class="acct-card-title">账号安全（修改密码 / 换绑邮箱）</h2>
-                <p class="acct-card-desc">修改密码或换绑邮箱成功后，系统会自动下线您的其他全部已登录设备，仅保留当前设备在线。</p>
+                    <section class="acct-card">
+                        <h2 class="acct-card-title">个人头像设置</h2>
+                        <p class="acct-card-desc">默认使用用户名首字作为头像；也可上传自定义图片，系统会自动居中裁剪并压缩为 128×128 WebP。</p>
 
-                <div class="acct-sub-tabs" role="tablist">
-                    <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="password" aria-selected="true">修改密码</button>
-                    <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="email" aria-selected="false">换绑邮箱</button>
-                </div>
-
-                <!-- 修改密码表单 -->
-                <form id="acctChangePassForm" novalidate>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctCurPass">当前密码</label>
-                        <div class="acct-pass-wrap">
-                            <input class="acct-input" id="acctCurPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
-                            <button class="acct-eye-btn" type="button" data-acct-eye="acctCurPass" aria-label="显示密码" title="显示密码"></button>
-                        </div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctNewPass">新密码</label>
-                        <div class="acct-pass-wrap">
-                            <input class="acct-input" id="acctNewPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
-                            <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass" aria-label="显示密码" title="显示密码"></button>
-                        </div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctNewPass2">确认新密码</label>
-                        <div class="acct-pass-wrap">
-                            <input class="acct-input" id="acctNewPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入新密码" required />
-                            <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass2" aria-label="显示密码" title="显示密码"></button>
-                        </div>
-                    </div>
-                    <button class="acct-btn is-primary" id="acctChangePassBtn" type="submit">确认修改密码</button>
-                    <div class="acct-status" id="acctChangePassStatus" role="status" aria-live="polite" hidden></div>
-                </form>
-
-                <!-- 换绑邮箱表单 -->
-                <form id="acctChangeEmailForm" novalidate hidden>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctEmailCurPass">当前密码</label>
-                        <div class="acct-pass-wrap">
-                            <input class="acct-input" id="acctEmailCurPass" type="password" autocomplete="current-password" placeholder="请先核验当前密码" required />
-                            <button class="acct-eye-btn" type="button" data-acct-eye="acctEmailCurPass" aria-label="显示密码" title="显示密码"></button>
-                        </div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctNewEmail">新邮箱地址</label>
-                        <input class="acct-input" id="acctNewEmail" type="email" autocomplete="email" placeholder="请输入要绑定的新邮箱" required />
-                    </div>
-                    <div class="acct-field">
-                        <span class="acct-label">人机验证（发验证码前完成）</span>
-                        <div class="acct-turnstile-slot" id="acctEmailTurnstile"></div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctNewEmailCode">新邮箱验证码</label>
-                        <div class="acct-input-row">
-                            <input class="acct-input" id="acctNewEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
-                            <button class="acct-inline-btn" id="acctSendEmailCodeBtn" type="button">获取验证码</button>
-                        </div>
-                    </div>
-                    <button class="acct-btn is-primary" id="acctChangeEmailBtn" type="submit">确认换绑邮箱</button>
-                    <div class="acct-status" id="acctChangeEmailStatus" role="status" aria-live="polite" hidden></div>
-                </form>
-            </section>
-
-            <!-- 4.5 登录方式与第三方账号绑定 -->
-            <section class="acct-card" id="acctLoginMethodsCard">
-                <h2 class="acct-card-title">登录方式与第三方绑定</h2>
-                <p class="acct-card-desc">邮箱登录与第三方账号（Microsoft / GitHub / Google）可随时自由绑定或解绑；为防止账号锁死，系统要求至少保留 1 种登录方式。</p>
-                <ul class="acct-device-list" id="acctLoginMethodList"></ul>
-                <div class="acct-status" id="acctOAuthBindStatus" role="status" aria-live="polite" hidden></div>
-
-                <!-- 零邮箱用户首次绑定邮箱并设置密码表单 -->
-                <form id="acctBindEmailForm" novalidate hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctBindEmailInput">要绑定的邮箱地址</label>
-                        <input class="acct-input" id="acctBindEmailInput" type="email" autocomplete="email" placeholder="建议使用匿名或独立邮箱" required />
-                    </div>
-                    <div class="acct-field">
-                        <span class="acct-label">人机验证（发验证码前完成）</span>
-                        <div class="acct-turnstile-slot" id="acctBindEmailTurnstile"></div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctBindEmailCode">邮箱验证码</label>
-                        <div class="acct-input-row">
-                            <input class="acct-input" id="acctBindEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
-                            <button class="acct-inline-btn" id="acctSendBindEmailCodeBtn" type="button">获取验证码</button>
-                        </div>
-                    </div>
-                    <div class="acct-field">
-                        <label class="acct-label" for="acctBindEmailPass">同时设置登录密码</label>
-                        <div class="acct-pass-wrap">
-                            <input class="acct-input" id="acctBindEmailPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
-                            <button class="acct-eye-btn" type="button" data-acct-eye="acctBindEmailPass" aria-label="显示密码" title="显示密码"></button>
-                        </div>
-                    </div>
-                    <div class="acct-btn-row">
-                        <button class="acct-btn is-primary" id="acctBindEmailSubmitBtn" type="submit">确认绑定邮箱</button>
-                        <button class="acct-btn" id="acctBindEmailCancelBtn" type="button">取消</button>
-                    </div>
-                    <div class="acct-status" id="acctBindEmailStatus" role="status" aria-live="polite" hidden></div>
-                </form>
-            </section>
-
-            <!-- 5. 登录设备管理 -->
-            <section class="acct-card">
-                <div class="acct-card-head">
-                    <h2 class="acct-card-title">已登录设备管理</h2>
-                    <div class="acct-btn-row">
-                        <button class="acct-btn" type="button" id="acctRefreshDevicesBtn">刷新列表</button>
-                        <button class="acct-btn is-danger" type="button" id="acctKickOthersBtn">下线全部其他设备</button>
-                    </div>
-                </div>
-                <p class="acct-card-desc" id="acctDevicesDesc">单账号最多同时在线 3 台设备；超过上限登录新设备时，系统会自动下线最早登录的设备。</p>
-                <ul class="acct-device-list" id="acctDeviceList"></ul>
-                <div class="acct-status" id="acctDevicesStatus" role="status" aria-live="polite" hidden></div>
-            </section>
-
-            <!-- 5.5 云同步分项开关与本地数据备份 -->
-            <section class="acct-card">
-                <div class="acct-card-head">
-                    <h2 class="acct-card-title">云同步分项设置与本地备份</h2>
-                    <div class="acct-btn-row">
-                        <a class="acct-btn" href="/account/history/">查看最近浏览 →</a>
-                        <button class="acct-btn" type="button" id="acctOpenProfileIoBtn">本地导入 / 导出</button>
-                    </div>
-                </div>
-                <p class="acct-card-desc">自由决定账号登录时哪些内容参与云端同步（关闭某项后，该项仅保存在本机浏览器，不上传云端）。</p>
-                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
-                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
-                        <input type="checkbox" id="syncPrefCollections" checked style="width:18px;height:18px;accent-color:var(--red);" />
-                        <span><strong>我的收藏</strong>（文章、文库书目与学习箴言跨设备云同步）</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
-                        <input type="checkbox" id="syncPrefAiChats" checked style="width:18px;height:18px;accent-color:var(--red);" />
-                        <span><strong>AI 对话记录</strong>（近 14 天文字记录）</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
-                        <input type="checkbox" id="syncPrefHistory" checked style="width:18px;height:18px;accent-color:var(--red);" />
-                        <span><strong>最近浏览历史</strong>（近 50 条文章、文库与箴言足迹）</span>
-                    </label>
-                    <label style="display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--paper);">
-                        <input type="checkbox" id="syncPrefAiConfig" style="width:18px;height:18px;margin-top:3px;accent-color:var(--red);flex-shrink:0;" />
-                        <span><strong>AI 设置与 API Key 云同步（默认关闭）</strong><br /><span style="font-size:14px;color:var(--muted);">开启后将使用 AES-256-GCM 加密保存您的 AI 平台配置与 API Key，方便在其他设备一键导入；关闭时将立即清除云端加密密钥。</span></span>
-                    </label>
-                </div>
-                <div class="acct-btn-row">
-                    <button class="acct-btn is-primary" type="button" id="acctSaveSyncPrefsBtn">保存开关并立即同步</button>
-                    <button class="acct-btn" type="button" id="acctImportCloudAiBtn">从云端导入 AI 设置与密钥</button>
-                </div>
-                <div class="acct-status" id="acctSyncPrefsStatus" role="status" aria-live="polite" hidden></div>
-            </section>
-
-            <!-- 6. AI 对话云同步（近 14 天） -->
-            <section class="acct-card">
-                <div class="acct-card-head">
-                    <h2 class="acct-card-title">AI 对话云同步（近 14 天）</h2>
-                    <div class="acct-btn-row">
-                        <button class="acct-btn" type="button" id="acctRefreshAiBtn">刷新状态</button>
-                        <button class="acct-btn is-danger" type="button" id="acctClearCloudAiBtn">清空云端对话</button>
-                    </div>
-                </div>
-                <p class="acct-card-desc">登录后，您在 AI 学习助手中最近 14 天内的对话文字会自动同步至云端（超期自动清理、单账号上限 30 个会话 / 400 KB）；<strong>您的 API Key 仅存本机，绝不上传云端</strong>。</p>
-                <p class="acct-note" id="acctCloudAiMeta" style="margin-top:0;">正在查询云端 AI 同步状态…</p>
-                <div class="acct-status" id="acctCloudAiStatus" role="status" aria-live="polite" hidden></div>
-            </section>
-
-            <!-- 7. 危险操作：注销账号 -->
-            <section class="acct-card acct-card--danger">
-                <details class="acct-danger-details" id="acctDeleteDetails">
-                    <summary>
-                        <span>危险操作：永久注销账号</span>
-                        <span style="font-size:14px;font-weight:500;">点击展开</span>
-                    </summary>
-                    <div class="acct-danger-body">
-                        <p class="acct-card-desc" style="color:var(--red);">警告：注销账号操作不可逆！确认后将永久删除您的账号、私有头像、全部登录会话与云端 AI 聊天记录，且无法找回。</p>
-                        <form id="acctDeleteForm" novalidate>
-                            <div class="acct-field">
-                                <label class="acct-label" for="acctDelPass">当前密码</label>
-                                <div class="acct-pass-wrap">
-                                    <input class="acct-input" id="acctDelPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
-                                    <button class="acct-eye-btn" type="button" data-acct-eye="acctDelPass" aria-label="显示密码" title="显示密码"></button>
+                        <div class="acct-avatar-editor">
+                            <div class="acct-avatar-preview-wrap">
+                                <div class="acct-avatar-preview" id="acctAvatarPreview"></div>
+                                <span class="acct-avatar-size" id="acctAvatarMeta">默认首字头像</span>
+                            </div>
+                            <div class="acct-avatar-controls">
+                                <input id="acctAvatarFile" class="acct-file-input-sr" type="file" accept="image/*" />
+                                <div class="acct-btn-row">
+                                    <label class="acct-btn" for="acctAvatarFile" id="acctPickAvatarBtn" role="button" tabindex="0">选择图片</label>
+                                    <button class="acct-btn is-primary" type="button" id="acctSaveAvatarBtn" hidden>确认保存头像</button>
+                                    <button class="acct-btn" type="button" id="acctCancelAvatarBtn" hidden>取消</button>
+                                    <button class="acct-btn is-danger" type="button" id="acctResetAvatarBtn" hidden>恢复默认首字头像</button>
                                 </div>
+                                <p class="acct-note">隐私说明：自定义头像存放在本站私有存储空间内，仅在您本人登录态与站长审核后台可见，不对外公开链接。</p>
+                                <div class="acct-status" id="acctAvatarStatus" role="status" aria-live="polite" hidden></div>
                             </div>
+                        </div>
+                    </section>
+
+                    <section class="acct-card">
+                        <h2 class="acct-card-title">修改用户名</h2>
+                        <p class="acct-card-desc" id="acctUsernameHint">支持 2～16 个中文、字母、数字或下划线，每 30 天限修改一次，不得与已有用户重复。</p>
+                        <form id="acctChangeNameForm" novalidate>
                             <div class="acct-field">
-                                <span class="acct-label">人机验证（向当前绑定邮箱发验证码）</span>
-                                <div class="acct-turnstile-slot" id="acctDelTurnstile"></div>
-                            </div>
-                            <div class="acct-field">
-                                <label class="acct-label" for="acctDelCode">邮箱注销验证码</label>
+                                <label class="acct-label" for="acctNewUsername">新用户名</label>
                                 <div class="acct-input-row">
-                                    <input class="acct-input" id="acctDelCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入发送到您当前邮箱的 6 位验证码" required />
-                                    <button class="acct-inline-btn" id="acctSendDelCodeBtn" type="button">发送注销验证码</button>
+                                    <input class="acct-input" id="acctNewUsername" type="text" maxlength="16" placeholder="输入新的用户名" required />
+                                    <button class="acct-btn is-primary" id="acctChangeNameBtn" type="submit">保存用户名</button>
                                 </div>
                             </div>
-                            <button class="acct-btn is-danger" id="acctDeleteBtn" type="submit">永久注销此账号</button>
-                            <div class="acct-status" id="acctDeleteStatus" role="status" aria-live="polite" hidden></div>
+                            <div class="acct-status" id="acctChangeNameStatus" role="status" aria-live="polite" hidden></div>
                         </form>
-                    </div>
-                </details>
-            </section>
+                    </section>
+                </div>
+
+                <!-- 分区 2：登录与安全 -->
+                <div class="acct-pane" data-acct-pane-body="security" hidden>
+                    <section class="acct-card" id="acctLoginMethodsCard">
+                        <h2 class="acct-card-title">登录方式与第三方绑定</h2>
+                        <p class="acct-card-desc">每个账号可一对一绑定 1 个邮箱、1 个 GitHub 和 1 个 Google 账号，随时自由绑定或解绑；系统强制至少保留 1 种登录方式，防止账号锁死。</p>
+                        <ul class="acct-device-list" id="acctLoginMethodList"></ul>
+                        <div class="acct-status" id="acctOAuthBindStatus" role="status" aria-live="polite" hidden></div>
+
+                        <!-- 零邮箱用户首次绑定邮箱并设置密码表单 -->
+                        <form id="acctBindEmailForm" novalidate hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+                            <div class="acct-field">
+                                <label class="acct-label" for="acctBindEmailInput">要绑定的邮箱地址</label>
+                                <input class="acct-input" id="acctBindEmailInput" type="email" autocomplete="email" placeholder="建议使用匿名或独立邮箱" required />
+                            </div>
+                            <div class="acct-field">
+                                <span class="acct-label">人机验证（发验证码前完成）</span>
+                                <div class="acct-turnstile-slot" id="acctBindEmailTurnstile"></div>
+                            </div>
+                            <div class="acct-field">
+                                <label class="acct-label" for="acctBindEmailCode">邮箱验证码</label>
+                                <div class="acct-input-row">
+                                    <input class="acct-input" id="acctBindEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
+                                    <button class="acct-inline-btn" id="acctSendBindEmailCodeBtn" type="button">获取验证码</button>
+                                </div>
+                            </div>
+                            <div class="acct-field">
+                                <label class="acct-label" for="acctBindEmailPass">同时设置登录密码</label>
+                                <div class="acct-pass-wrap">
+                                    <input class="acct-input" id="acctBindEmailPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
+                                    <button class="acct-eye-btn" type="button" data-acct-eye="acctBindEmailPass" aria-label="显示密码" title="显示密码"></button>
+                                </div>
+                            </div>
+                            <div class="acct-btn-row">
+                                <button class="acct-btn is-primary" id="acctBindEmailSubmitBtn" type="submit">确认绑定邮箱</button>
+                                <button class="acct-btn" id="acctBindEmailCancelBtn" type="button">取消</button>
+                            </div>
+                            <div class="acct-status" id="acctBindEmailStatus" role="status" aria-live="polite" hidden></div>
+                        </form>
+                    </section>
+
+                    <section class="acct-card" id="acctPasswordEmailCard">
+                        <h2 class="acct-card-title">密码与邮箱管理</h2>
+                        <p class="acct-card-desc" id="acctSecCardDesc">修改密码或换绑邮箱成功后，系统会自动下线您的其他全部已登录设备，仅保留当前设备在线。</p>
+                        <p class="acct-note" id="acctNoEmailPassHint" hidden style="margin-top:0;">当前账号为零邮箱第三方登录模式，尚未设置邮箱与密码；如需开启邮箱密码登录，请在上方「登录方式」中点击「绑定邮箱」。</p>
+
+                        <div id="acctEmailPassControls">
+                            <div class="acct-sub-tabs" role="tablist">
+                                <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="password" aria-selected="true">修改密码</button>
+                                <button class="acct-sub-tab" type="button" role="tab" data-sec-tab="email" aria-selected="false">换绑邮箱</button>
+                            </div>
+
+                            <!-- 修改密码表单 -->
+                            <form id="acctChangePassForm" novalidate>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctCurPass">当前密码</label>
+                                    <div class="acct-pass-wrap">
+                                        <input class="acct-input" id="acctCurPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
+                                        <button class="acct-eye-btn" type="button" data-acct-eye="acctCurPass" aria-label="显示密码" title="显示密码"></button>
+                                    </div>
+                                </div>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctNewPass">新密码</label>
+                                    <div class="acct-pass-wrap">
+                                        <input class="acct-input" id="acctNewPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
+                                        <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass" aria-label="显示密码" title="显示密码"></button>
+                                    </div>
+                                </div>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctNewPass2">确认新密码</label>
+                                    <div class="acct-pass-wrap">
+                                        <input class="acct-input" id="acctNewPass2" type="password" maxlength="20" autocomplete="new-password" placeholder="再次输入新密码" required />
+                                        <button class="acct-eye-btn" type="button" data-acct-eye="acctNewPass2" aria-label="显示密码" title="显示密码"></button>
+                                    </div>
+                                </div>
+                                <button class="acct-btn is-primary" id="acctChangePassBtn" type="submit">确认修改密码</button>
+                                <div class="acct-status" id="acctChangePassStatus" role="status" aria-live="polite" hidden></div>
+                            </form>
+
+                            <!-- 换绑邮箱表单 -->
+                            <form id="acctChangeEmailForm" novalidate hidden>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctEmailCurPass">当前密码</label>
+                                    <div class="acct-pass-wrap">
+                                        <input class="acct-input" id="acctEmailCurPass" type="password" autocomplete="current-password" placeholder="请先核验当前密码" required />
+                                        <button class="acct-eye-btn" type="button" data-acct-eye="acctEmailCurPass" aria-label="显示密码" title="显示密码"></button>
+                                    </div>
+                                </div>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctNewEmail">新邮箱地址</label>
+                                    <input class="acct-input" id="acctNewEmail" type="email" autocomplete="email" placeholder="请输入要绑定的新邮箱" required />
+                                </div>
+                                <div class="acct-field">
+                                    <span class="acct-label">人机验证（发验证码前完成）</span>
+                                    <div class="acct-turnstile-slot" id="acctEmailTurnstile"></div>
+                                </div>
+                                <div class="acct-field">
+                                    <label class="acct-label" for="acctNewEmailCode">新邮箱验证码</label>
+                                    <div class="acct-input-row">
+                                        <input class="acct-input" id="acctNewEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
+                                        <button class="acct-inline-btn" id="acctSendEmailCodeBtn" type="button">获取验证码</button>
+                                    </div>
+                                </div>
+                                <button class="acct-btn is-primary" id="acctChangeEmailBtn" type="submit">确认换绑邮箱</button>
+                                <div class="acct-status" id="acctChangeEmailStatus" role="status" aria-live="polite" hidden></div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 分区 3：已登录设备 -->
+                <div class="acct-pane" data-acct-pane-body="devices" hidden>
+                    <section class="acct-card">
+                        <div class="acct-card-head">
+                            <h2 class="acct-card-title">已登录设备管理</h2>
+                            <div class="acct-btn-row">
+                                <button class="acct-btn" type="button" id="acctRefreshDevicesBtn">刷新列表</button>
+                                <button class="acct-btn is-danger" type="button" id="acctKickOthersBtn">下线全部其他设备</button>
+                            </div>
+                        </div>
+                        <p class="acct-card-desc" id="acctDevicesDesc">单账号最多同时在线 3 台设备；超过上限登录新设备时，系统会自动下线最早登录的设备。</p>
+                        <ul class="acct-device-list" id="acctDeviceList"></ul>
+                        <div class="acct-status" id="acctDevicesStatus" role="status" aria-live="polite" hidden></div>
+                    </section>
+                </div>
+
+                <!-- 分区 4：数据与云同步 -->
+                <div class="acct-pane" data-acct-pane-body="sync" hidden>
+                    <section class="acct-card">
+                        <div class="acct-card-head">
+                            <h2 class="acct-card-title">云同步分项设置与本地备份</h2>
+                            <div class="acct-btn-row">
+                                <a class="acct-btn" href="/account/history/">查看最近浏览 →</a>
+                                <button class="acct-btn" type="button" id="acctOpenProfileIoBtn">本地导入 / 导出</button>
+                            </div>
+                        </div>
+                        <p class="acct-card-desc">自由决定账号登录时哪些内容参与云端同步（关闭某项后，该项仅保存在本机浏览器，不上传云端）。</p>
+                        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+                            <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                                <input type="checkbox" id="syncPrefCollections" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                                <span><strong>我的收藏</strong>（文章、文库书目与学习箴言跨设备云同步）</span>
+                            </label>
+                            <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                                <input type="checkbox" id="syncPrefAiChats" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                                <span><strong>AI 对话记录</strong>（近 14 天文字记录）</span>
+                            </label>
+                            <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                                <input type="checkbox" id="syncPrefHistory" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                                <span><strong>最近浏览历史</strong>（近 50 条文章、文库与箴言足迹，每 60 秒批量检测上传）</span>
+                            </label>
+                            <label style="display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--paper);">
+                                <input type="checkbox" id="syncPrefAiConfig" style="width:18px;height:18px;margin-top:3px;accent-color:var(--red);flex-shrink:0;" />
+                                <span><strong>AI 设置与多平台 API Key 云同步（默认关闭）</strong><br /><span style="font-size:14px;color:var(--muted);">开启后将使用 AES-256-GCM 加密保存您的各平台 AI 配置与 API Key，方便在其他设备一键导入；关闭时将立即清除云端加密密钥。</span></span>
+                            </label>
+                        </div>
+                        <div class="acct-btn-row">
+                            <button class="acct-btn is-primary" type="button" id="acctSaveSyncPrefsBtn">保存开关并立即同步</button>
+                            <button class="acct-btn" type="button" id="acctImportCloudAiBtn">从云端导入 AI 设置与密钥</button>
+                        </div>
+                        <div class="acct-status" id="acctSyncPrefsStatus" role="status" aria-live="polite" hidden></div>
+                    </section>
+
+                    <section class="acct-card">
+                        <div class="acct-card-head">
+                            <h2 class="acct-card-title">AI 对话云端存储（近 14 天）</h2>
+                            <div class="acct-btn-row">
+                                <button class="acct-btn" type="button" id="acctRefreshAiBtn">刷新状态</button>
+                                <button class="acct-btn is-danger" type="button" id="acctClearCloudAiBtn">清空云端对话</button>
+                            </div>
+                        </div>
+                        <p class="acct-card-desc">开启「AI 对话记录」同步后，近 14 天内的对话文字会合并同步至云端（超期自动清理、单账号上限 30 个会话 / 400 KB）。</p>
+                        <p class="acct-note" id="acctCloudAiMeta" style="margin-top:0;">正在查询云端 AI 同步状态…</p>
+                        <div class="acct-status" id="acctCloudAiStatus" role="status" aria-live="polite" hidden></div>
+                    </section>
+                </div>
+
+                <!-- 分区 5：我的收藏 -->
+                <div class="acct-pane" data-acct-pane-body="collections" hidden>
+                    <section class="acct-card" id="acctCollectionsCard">
+                        <div class="acct-card-head">
+                            <h2 class="acct-card-title">我的收藏</h2>
+                            <a class="acct-btn" href="/account/collection">独立页查看 →</a>
+                        </div>
+                        <p class="acct-card-desc">集中管理已收藏的文章、文库书籍与学习箴言；未登录时保存在本机，登录后可与云端同步并在冲突时自主选择。</p>
+                        <div id="acctCollectionsMount"></div>
+                    </section>
+                </div>
+
+                <!-- 分区 6：危险操作 -->
+                <div class="acct-pane" data-acct-pane-body="danger" hidden>
+                    <section class="acct-card acct-card--danger">
+                        <details class="acct-danger-details" id="acctDeleteDetails" open>
+                            <summary>
+                                <span>危险操作：永久注销账号</span>
+                                <span style="font-size:14px;font-weight:500;">请谨慎操作</span>
+                            </summary>
+                            <div class="acct-danger-body">
+                                <p class="acct-card-desc" style="color:var(--red);">警告：注销账号操作不可逆！确认后将永久删除您的账号、私有头像、全部登录会话与云端记录，且无法找回。</p>
+                                <form id="acctDeleteForm" novalidate>
+                                    <div class="acct-field">
+                                        <label class="acct-label" for="acctDelPass">当前密码</label>
+                                        <div class="acct-pass-wrap">
+                                            <input class="acct-input" id="acctDelPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
+                                            <button class="acct-eye-btn" type="button" data-acct-eye="acctDelPass" aria-label="显示密码" title="显示密码"></button>
+                                        </div>
+                                    </div>
+                                    <div class="acct-field">
+                                        <span class="acct-label">人机验证（向当前绑定邮箱发验证码）</span>
+                                        <div class="acct-turnstile-slot" id="acctDelTurnstile"></div>
+                                    </div>
+                                    <div class="acct-field">
+                                        <label class="acct-label" for="acctDelCode">邮箱注销验证码</label>
+                                        <div class="acct-input-row">
+                                            <input class="acct-input" id="acctDelCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入发送到您当前邮箱的 6 位验证码" required />
+                                            <button class="acct-inline-btn" id="acctSendDelCodeBtn" type="button">发送注销验证码</button>
+                                        </div>
+                                    </div>
+                                    <button class="acct-btn is-danger" id="acctDeleteBtn" type="submit">永久注销此账号</button>
+                                    <div class="acct-status" id="acctDeleteStatus" role="status" aria-live="polite" hidden></div>
+                                </form>
+                            </div>
+                        </details>
+                    </section>
+                </div>
+            </div>
         </div>
 
         <p class="acct-terms-bar">使用账号服务即表示您已阅读并同意 <a href="#terms" data-terms-open>《使用条款与隐私说明》</a></p>
-        <!-- 我的收藏（游客与已登录用户均可直接使用，登录后自动云同步） -->
-        <section class="acct-card" id="acctCollectionsCard">
-            <div class="acct-card-head">
-                <h2 class="acct-card-title">我的收藏</h2>
-                <a class="acct-btn" href="/account/collection">独立页查看 →</a>
-            </div>
-            <p class="acct-card-desc">集中管理已收藏的文章、文库书籍与学习箴言；未登录时保存在本机，登录后可与云端同步并在冲突时自主选择。</p>
-            <div id="acctCollectionsMount"></div>
-        </section>
     </main>
 
     <div id="footer-placeholder"></div>
@@ -1182,6 +1359,12 @@
                 usernameEl.textContent = user.username || '';
                 emailEl.textContent = user.hasEmail ? (user.email || '') : '未绑定邮箱（零邮箱隐私模式）';
                 userIdEl.textContent = '#' + user.id;
+
+                var emailPassCtrl = document.getElementById('acctEmailPassControls');
+                var noEmailHint = document.getElementById('acctNoEmailPassHint');
+                if (emailPassCtrl) emailPassCtrl.hidden = !user.hasEmail;
+                if (noEmailHint) noEmailHint.hidden = Boolean(user.hasEmail);
+
                 renderLoginMethods(user, auth);
                 createdAtEl.textContent = String(user.createdAt || '').slice(0, 16) || '-';
                 lastLoginEl.textContent = String(user.lastLoginAt || '').slice(0, 16) || '-';
@@ -1290,11 +1473,11 @@
                     }
                     listEl.appendChild(emailLi);
 
-                    // 2. 三家第三方登录项（已启用或已绑定的才展示）
+                    // 2. 第三方登录项（GitHub / Google，严格一对一绑定，已启用或已绑定的才展示）
                     var providers = [
-                        { id: 'microsoft', name: 'Microsoft（微软账号）' },
                         { id: 'github', name: 'GitHub 账号' },
-                        { id: 'google', name: 'Google 账号' }
+                        { id: 'google', name: 'Google 账号' },
+                        { id: 'microsoft', name: 'Microsoft（微软账号）' }
                     ];
                     providers.forEach(function (p) {
                         var linked = linkMap[p.id];
@@ -1303,11 +1486,13 @@
                         li.className = 'acct-device-item' + (linked ? ' is-current' : '');
                         var main = document.createElement('div');
                         main.className = 'acct-device-main';
+                        var subInfo = linked
+                            ? ('已绑定' + (linked.providerLabel ? '（' + linked.providerLabel + '）' : '') + ' · ' + String(linked.createdAt || '').slice(0, 16) + ' · 零邮箱关联')
+                            : '未绑定 · 绑定后可一键登录，不存储对方邮箱（一对一）';
                         main.innerHTML = '<div class="acct-device-name"><span>' + p.name + '</span>' +
                             (linked ? '<span class="acct-device-badge">已绑定</span>' : '') +
-                            '</div><div class="acct-device-meta">' +
-                            (linked ? ('已绑定于 ' + String(linked.createdAt || '').slice(0, 16) + '（零邮箱关联）') : '未绑定 · 绑定后可一键登录，不存储对方邮箱') +
-                            '</div>';
+                            '</div><div class="acct-device-meta"></div>';
+                        main.querySelector('.acct-device-meta').textContent = subInfo;
                         li.appendChild(main);
 
                         var btn = document.createElement('button');
@@ -1316,9 +1501,9 @@
                             btn.className = 'acct-btn is-danger';
                             btn.textContent = '解绑';
                             btn.disabled = totalMethods <= 1;
-                            if (totalMethods <= 1) btn.title = '至少需保留 1 种登录方式，无法解绑';
+                            if (totalMethods <= 1) btn.title = '至少需保留 1 种登录方式（邮箱 / Google / GitHub），无法解绑';
                             btn.addEventListener('click', function () {
-                                if (!window.confirm('确定解绑 ' + p.name + ' 吗？')) return;
+                                if (!window.confirm('确定解绑 ' + p.name + ' 吗？解绑后可重新绑定其他 ' + p.name + '。')) return;
                                 btn.disabled = true;
                                 auth.unbindOAuth(p.id).then(function (r) {
                                     if (!r.ok || !r.data || !r.data.ok) {
@@ -1330,10 +1515,10 @@
                                 }).finally(function () { btn.disabled = false; });
                             });
                         } else {
-                            btn.className = 'acct-btn';
+                            btn.className = 'acct-btn is-primary';
                             btn.textContent = '立即绑定';
                             btn.addEventListener('click', function () {
-                                auth.startOAuthBind(p.id, '/account/');
+                                auth.startOAuthBind(p.id, '/account/#security');
                             });
                         }
                         li.appendChild(btn);
@@ -1341,6 +1526,44 @@
                     });
                 });
             }
+
+            var VALID_PANES = ['profile', 'security', 'devices', 'sync', 'collections', 'danger'];
+            var navBtns = Array.prototype.slice.call(document.querySelectorAll('[data-acct-pane]'));
+            var paneBodies = Array.prototype.slice.call(document.querySelectorAll('[data-acct-pane-body]'));
+
+            function switchAcctPane(paneKey, updateHash) {
+                var target = VALID_PANES.indexOf(paneKey) !== -1 ? paneKey : 'profile';
+                navBtns.forEach(function (b) {
+                    b.classList.toggle('is-active', b.getAttribute('data-acct-pane') === target);
+                });
+                paneBodies.forEach(function (p) {
+                    p.hidden = p.getAttribute('data-acct-pane-body') !== target;
+                });
+                if (updateHash && window.history && typeof window.history.replaceState === 'function') {
+                    window.history.replaceState(null, '', '#' + target);
+                }
+                if (target === 'danger' && window.MlmzyAuth && !delTsId) {
+                    mountTurnstileIn(
+                        window.MlmzyAuth,
+                        document.getElementById('acctDelTurnstile'),
+                        function (t) { delTsToken = t; },
+                        function (wid) { delTsId = wid; }
+                    );
+                }
+            }
+
+            navBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    switchAcctPane(btn.getAttribute('data-acct-pane'), true);
+                });
+            });
+
+            var initHash = String(window.location.hash || '').replace(/^#/, '');
+            switchAcctPane(VALID_PANES.indexOf(initHash) !== -1 ? initHash : 'profile', false);
+            window.addEventListener('hashchange', function () {
+                var h = String(window.location.hash || '').replace(/^#/, '');
+                if (VALID_PANES.indexOf(h) !== -1) switchAcctPane(h, false);
+            });
 
             function waitForAuth(cb) {
                 if (window.MlmzyAuth) { cb(window.MlmzyAuth); return; }
