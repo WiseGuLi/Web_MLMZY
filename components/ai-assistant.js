@@ -240,8 +240,157 @@
         return s;
     }
 
+    /* ===== 按需懒加载离线 markdown-it 与 KaTeX（完整支持表格、数学公式、嵌套序号等） ===== */
+    var mdEngine = null;
+    var richMdLoadStarted = false;
+    var richMdPendingRerender = false;
+
+    function getMdEngine() {
+        if (mdEngine) return mdEngine;
+        if (typeof window.markdownit === 'function') {
+            mdEngine = window.markdownit({
+                html: false,
+                linkify: true,
+                typographer: false,
+                breaks: true
+            });
+            var defLinkOpen = mdEngine.renderer.rules.link_open || function (tokens, idx, options, env, self) {
+                return self.renderToken(tokens, idx, options);
+            };
+            mdEngine.renderer.rules.link_open = function (tokens, idx, options, env, self) {
+                var href = tokens[idx].attrGet('href') || '';
+                if (!isSafeHref(href)) {
+                    tokens[idx].attrSet('href', '#');
+                } else if (href.indexOf('http') === 0) {
+                    tokens[idx].attrSet('target', '_blank');
+                    tokens[idx].attrSet('rel', 'noopener noreferrer');
+                }
+                return defLinkOpen(tokens, idx, options, env, self);
+            };
+            mdEngine.renderer.rules.table_open = function () {
+                return '<div class="ai-table-wrap"><table>';
+            };
+            mdEngine.renderer.rules.table_close = function () {
+                return '</table></div>';
+            };
+        }
+        return mdEngine;
+    }
+
+    function ensureRichMdLibs() {
+        if (richMdLoadStarted) return;
+        richMdLoadStarted = true;
+        var head = document.head || document.documentElement;
+
+        if (!document.querySelector('link[href*="/components/katex/katex.min.css"]')) {
+            var lk = document.createElement('link');
+            lk.rel = 'stylesheet';
+            lk.href = '/components/katex/katex.min.css';
+            head.appendChild(lk);
+        }
+
+        function onLibReady() {
+            if (richMdPendingRerender && typeof renderMessages === 'function') {
+                richMdPendingRerender = false;
+                try { renderMessages(); } catch (e) {}
+            }
+        }
+
+        if (typeof window.markdownit !== 'function' && !document.querySelector('script[src*="/components/markdown-it/markdown-it.min.js"]')) {
+            var s1 = document.createElement('script');
+            s1.src = '/components/markdown-it/markdown-it.min.js';
+            s1.async = true;
+            s1.onload = onLibReady;
+            head.appendChild(s1);
+        }
+
+        if (!window.katex && !document.querySelector('script[src*="/components/katex/katex.min.js"]')) {
+            var s2 = document.createElement('script');
+            s2.src = '/components/katex/katex.min.js';
+            s2.async = true;
+            s2.onload = onLibReady;
+            head.appendChild(s2);
+        }
+    }
+
+    function renderLatexExpr(expr, displayMode) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+            try {
+                return window.katex.renderToString(String(expr || '').trim(), {
+                    displayMode: Boolean(displayMode),
+                    throwOnError: false,
+                    strict: false
+                });
+            } catch (e) {}
+        }
+        richMdPendingRerender = true;
+        return displayMode
+            ? '<pre class="ai-math-fallback"><code>' + escapeHtml(expr) + '</code></pre>'
+            : '<code class="ai-math-fallback">' + escapeHtml(expr) + '</code>';
+    }
+
     function renderMarkdown(md) {
+        ensureRichMdLibs();
         var raw = String(md || '').replace(/\r\n/g, '\n');
+
+        var engine = getMdEngine();
+        if (engine) {
+            /* 1. 先保护代码块与行内代码，避免代码中的 $ 符号被误识别为数学公式 */
+            var codeSlots = [];
+            var protectedText = raw.replace(/```[\s\S]*?```|`[^`\n]+`/g, function (m) {
+                var idx = codeSlots.length;
+                codeSlots.push(m);
+                return 'MLMZYCODEPLACEHOLDER' + idx + 'END';
+            });
+
+            /* 2. 提取块级公式（$$...$$ / \[...\]）与行内公式（$...$ / \(...\)） */
+            var mathSlots = [];
+            function pushMath(expr, displayMode) {
+                var idx = mathSlots.length;
+                mathSlots.push({ expr: expr, displayMode: displayMode });
+                return displayMode
+                    ? '\n\nMLMZYMATHBLOCK' + idx + 'END\n\n'
+                    : 'MLMZYMATHINLINE' + idx + 'END';
+            }
+
+            protectedText = protectedText.replace(/\$\$([\s\S]+?)\$\$/g, function (_, expr) {
+                return pushMath(expr, true);
+            });
+            protectedText = protectedText.replace(/\\\[([\s\S]+?)\\\]/g, function (_, expr) {
+                return pushMath(expr, true);
+            });
+            protectedText = protectedText.replace(/\\\((.+?)\\\)/g, function (_, expr) {
+                return pushMath(expr, false);
+            });
+            protectedText = protectedText.replace(/(^|[^\\$])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g, function (full, pre, expr) {
+                return pre + pushMath(expr, false);
+            });
+
+            /* 3. 还原代码块并交由 markdown-it 渲染完整 Markdown（含表格、多级序号、引用等） */
+            protectedText = protectedText.replace(/MLMZYCODEPLACEHOLDER(\d+)END/g, function (_, idx) {
+                return codeSlots[Number(idx)] || '';
+            });
+
+            var html = engine.render(protectedText);
+
+            /* 4. 回填 KaTeX 渲染后的公式 */
+            html = html.replace(/<p>MLMZYMATHBLOCK(\d+)END<\/p>/g, function (_, idx) {
+                var item = mathSlots[Number(idx)];
+                return item ? renderLatexExpr(item.expr, true) : '';
+            });
+            html = html.replace(/MLMZYMATHBLOCK(\d+)END/g, function (_, idx) {
+                var item = mathSlots[Number(idx)];
+                return item ? renderLatexExpr(item.expr, true) : '';
+            });
+            html = html.replace(/MLMZYMATHINLINE(\d+)END/g, function (_, idx) {
+                var item = mathSlots[Number(idx)];
+                return item ? renderLatexExpr(item.expr, false) : '';
+            });
+            return html;
+        }
+
+        /* 兜底：若 markdown-it 尚未加载完成，先使用内置轻量渲染并等库就绪后自动重绘 */
+        richMdPendingRerender = true;
         var codeBlocks = [];
         raw = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, function (_, lang, code) {
             var idx = codeBlocks.length;
@@ -457,8 +606,16 @@
         }, 1600);
     }
 
+    function isAiCloudSyncEnabled() {
+        if (!isAuthLoggedIn()) return false;
+        if (window.MlmzyAuth && typeof window.MlmzyAuth.getSyncPrefs === 'function') {
+            return window.MlmzyAuth.getSyncPrefs().aiChats !== false;
+        }
+        return true;
+    }
+
     function pushCloudChats(manual) {
-        if (!isAuthLoggedIn() || cloudSyncing) return Promise.resolve();
+        if (!isAiCloudSyncEnabled() || cloudSyncing) return Promise.resolve();
         var cutoff = Date.now() - CLOUD_RETENTION_MS;
         var payloadChats = sessions.filter(function (s) {
             return s && Array.isArray(s.messages) && s.messages.length > 0 && ((s.updatedAt || s.createdAt || 0) >= cutoff);
@@ -523,6 +680,10 @@
     function pullCloudChats(manual) {
         if (!isAuthLoggedIn()) {
             setCloudSyncHint('本地对话记录（登录账号后自动云同步近 14 天记录，不上传 API Key）');
+            return Promise.resolve();
+        }
+        if (!isAiCloudSyncEnabled()) {
+            setCloudSyncHint('AI 对话云同步已在账号中心关闭（仅保存本机）');
             return Promise.resolve();
         }
         var u = window.MlmzyAuth.getUser();
@@ -1103,7 +1264,10 @@
 
     function setOpen(open) {
         isOpen = !!open;
-        if (isOpen) panelOpenedAt = Date.now();
+        if (isOpen) {
+            panelOpenedAt = Date.now();
+            ensureRichMdLibs();
+        }
         if (isOpen && !cssReady) revealAfterCss();
         panelEl.classList.toggle('is-open', isOpen);
         panelEl.setAttribute('aria-hidden', String(!isOpen));

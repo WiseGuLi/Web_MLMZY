@@ -1313,6 +1313,17 @@
                     option.addEventListener('click', function () {
                         refreshHref();
                         details.removeAttribute('open');
+                        if (window.MlmzyHistory && book && book.title) {
+                            var lp = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/?$/, '/') : '/library/';
+                            window.MlmzyHistory.record({
+                                id: 'book::' + lp + '::' + book.title,
+                                type: 'book',
+                                title: book.title,
+                                url: lp + '?=' + encodeURIComponent(book.title),
+                                author: book.authorDisplay || '',
+                                meta: (LIB && LIB.title) ? LIB.title : '文库'
+                            });
+                        }
                     });
                     menu.appendChild(option);
                 }
@@ -1517,6 +1528,17 @@
 
                 coverLightboxState.panel.classList.toggle('has-detail', hasDesc || hasQuote);
                 coverLightboxState.el.hidden = false;
+                if (window.MlmzyHistory && book && book.title) {
+                    var lp = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/?$/, '/') : '/library/';
+                    window.MlmzyHistory.record({
+                        id: 'book::' + lp + '::' + book.title,
+                        type: 'book',
+                        title: book.title,
+                        url: lp + '?=' + encodeURIComponent(book.title),
+                        author: book.authorDisplay || '',
+                        meta: (LIB && LIB.title) ? LIB.title : '文库'
+                    });
+                }
                 if (window.MlmzyModalLock) window.MlmzyModalLock.lock('cover-lightbox', coverLightboxState.el);
                 if (coverLightboxState.closeBtn) coverLightboxState.closeBtn.focus({ preventScroll: true });
             }

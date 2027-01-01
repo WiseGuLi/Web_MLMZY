@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <script id="mlmzy-antiflash">(function(){try{var t=localStorage.getItem("mlmzy-appearance-theme")||"system";var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;if(navigator.userAgent&&navigator.userAgent.indexOf("MLMZYApp/")!==-1)r.setAttribute("data-app","android");if(d){r.setAttribute("data-theme","dark");r.style.backgroundColor="#121214";r.style.colorScheme="dark";}}catch(e){}})();</script>
+    <meta charset="UTF-8" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#9e1414" />
+    <link rel="icon" href="/favicon.ico?v=153" type="image/x-icon" />
+    <link rel="manifest" href="/manifest.webmanifest?v=153" />
+    <title>最近浏览 | 马列毛主义学习站</title>
+    <style>
+        :root {
+            --paper: #faf9f5;
+            --paper-deep: #f1efe9;
+            --card: #fffefb;
+            --ink: #1d1b19;
+            --ink-soft: #302d2a;
+            --muted: #68625b;
+            --red: #9e1414;
+            --red-fill: #9e1414;
+            --red-fill-hover: #1d1b19;
+            --red-soft: rgba(158, 20, 20, 0.08);
+            --on-red: #fffaf2;
+            --line: #e2ddd2;
+            --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .his-page {
+            flex: 1;
+            width: 100%;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 36px 1.25rem 84px;
+        }
+        .his-page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--ink);
+        }
+        .his-page-kicker {
+            color: var(--red);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .his-page-title {
+            margin-top: 4px;
+            font-family: var(--serif);
+            font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .his-page-sub {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+        .his-back-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 5px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--card);
+            color: var(--ink-soft);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+        .his-back-link:hover,
+        .his-back-link:focus-visible {
+            border-color: var(--red);
+            color: var(--red);
+            outline: none;
+        }
+        .his-card {
+            padding: 22px 24px;
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--red);
+            border-radius: 10px;
+            background: var(--card);
+        }
+        @media (max-width: 600px) {
+            .his-page { padding: 24px 0.9rem 96px; }
+            .his-card { padding: 16px; }
+        }
+    </style>
+    <script src="/components/site-font.js?v=155"></script>
+    <link rel="stylesheet" href="/components/site-font.css?v=152" />
+</head>
+<body>
+    <div id="nav-placeholder"></div>
+
+    <main class="his-page">
+        <header class="his-page-header">
+            <div>
+                <p class="his-page-kicker">学习足迹</p>
+                <h1 class="his-page-title">最近浏览</h1>
+                <p class="his-page-sub">自动记录你浏览过的理论文章、文库书目、学习箴言与站内专题（保存在本机浏览器，登录后可在账号中心开启云同步）。</p>
+            </div>
+            <a class="his-back-link" href="/account/">← 返回账号中心</a>
+        </header>
+
+        <section class="his-card" aria-label="最近浏览历史列表">
+            <div id="mlmzyHistoryRoot">正在加载最近浏览记录…</div>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <script>
+        fetch('/components/nav.html?v=159')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
+            .catch(function (err) { console.error('导航栏加载失败:', err); });
+
+        fetch('/components/footer.html?v=155')
+            .then(function (res) { return res.text(); })
+            .then(function (data) { document.getElementById('footer-placeholder').innerHTML = data; })
+            .catch(function (err) { console.error('页脚加载失败:', err); });
+    </script>
+    <script src="/components/nav.js?v=161"></script>
+    <script>
+        (function () {
+            function mount() {
+                if (window.MlmzyHistory) {
+                    window.MlmzyHistory.renderManager(document.getElementById('mlmzyHistoryRoot'));
+                    return;
+                }
+                window.setTimeout(mount, 60);
+            }
+            mount();
+        })();
+    </script>
+</body>
+</html>

@@ -329,6 +329,22 @@
             colLinkUser.textContent = favLabel;
             actions.appendChild(colLinkUser);
 
+            var hisLinkUser = document.createElement('a');
+            hisLinkUser.className = 'mlmzy-auth-btn';
+            hisLinkUser.href = '/account/history/';
+            hisLinkUser.textContent = '最近浏览';
+            actions.appendChild(hisLinkUser);
+
+            var pioBtnUser = document.createElement('button');
+            pioBtnUser.type = 'button';
+            pioBtnUser.className = 'mlmzy-auth-btn';
+            pioBtnUser.textContent = '本地数据导入/导出';
+            pioBtnUser.addEventListener('click', function () {
+                closePopover();
+                if (window.MlmzyProfileIO) window.MlmzyProfileIO.openModal();
+            });
+            actions.appendChild(pioBtnUser);
+
             var acctLink = document.createElement('a');
             acctLink.className = 'mlmzy-auth-btn is-primary';
             acctLink.href = '/account/';
@@ -375,6 +391,22 @@
             colLinkGuest.href = '/account/collection';
             colLinkGuest.textContent = favLabel;
             actions.appendChild(colLinkGuest);
+
+            var hisLinkGuest = document.createElement('a');
+            hisLinkGuest.className = 'mlmzy-auth-btn';
+            hisLinkGuest.href = '/account/history/';
+            hisLinkGuest.textContent = '最近浏览';
+            actions.appendChild(hisLinkGuest);
+
+            var pioBtnGuest = document.createElement('button');
+            pioBtnGuest.type = 'button';
+            pioBtnGuest.className = 'mlmzy-auth-btn';
+            pioBtnGuest.textContent = '本地数据导入/导出';
+            pioBtnGuest.addEventListener('click', function () {
+                closePopover();
+                if (window.MlmzyProfileIO) window.MlmzyProfileIO.openModal();
+            });
+            actions.appendChild(pioBtnGuest);
 
             var centerLink = document.createElement('a');
             centerLink.className = 'mlmzy-auth-btn';
@@ -1209,8 +1241,79 @@
 
     refresh(false);
 
+    var SYNC_PREFS_KEY = 'mlmzy-cloud-sync-prefs-v1';
+    var DEFAULT_SYNC_PREFS = { settings: true, collections: true, aiChats: true, history: true };
+
+    function getSyncPrefs() {
+        try {
+            var raw = window.localStorage.getItem(SYNC_PREFS_KEY);
+            if (!raw) return Object.assign({}, DEFAULT_SYNC_PREFS);
+            var p = JSON.parse(raw);
+            return {
+                settings: p && p.settings !== false,
+                collections: p && p.collections !== false,
+                aiChats: p && p.aiChats !== false,
+                history: p && p.history !== false
+            };
+        } catch (e) {
+            return Object.assign({}, DEFAULT_SYNC_PREFS);
+        }
+    }
+
+    function saveLocalSyncPrefs(next) {
+        var clean = {
+            settings: next && next.settings !== false,
+            collections: next && next.collections !== false,
+            aiChats: next && next.aiChats !== false,
+            history: next && next.history !== false
+        };
+        try { window.localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(clean)); } catch (e) {}
+        return clean;
+    }
+
+    var historySyncTimer = 0;
+
+    function pushSyncState(overridePrefs) {
+        if (!state.user) return Promise.resolve({ ok: false });
+        var prefs = overridePrefs ? saveLocalSyncPrefs(overridePrefs) : getSyncPrefs();
+        var body = { prefs: prefs };
+        if (prefs.settings && window.MlmzyProfileIO && typeof window.MlmzyProfileIO.collectSettings === 'function') {
+            body.settings = window.MlmzyProfileIO.collectSettings();
+        }
+        if (prefs.history && window.MlmzyHistory && typeof window.MlmzyHistory.list === 'function') {
+            body.history = window.MlmzyHistory.list().slice(0, 50);
+        }
+        return apiJson('PUT', '/api/auth/sync-state', body);
+    }
+
+    function pullSyncState() {
+        if (!state.user) return Promise.resolve(null);
+        return apiJson('GET', '/api/auth/sync-state').then(function (res) {
+            if (!res.ok || !res.data || !res.data.ok) return null;
+            var prefs = saveLocalSyncPrefs(res.data.prefs || DEFAULT_SYNC_PREFS);
+            if (prefs.history && Array.isArray(res.data.history) && res.data.history.length && window.MlmzyHistory) {
+                window.MlmzyHistory.merge(res.data.history, true);
+            }
+            return res.data;
+        }).catch(function () { return null; });
+    }
+
+    window.addEventListener('mlmzy:history-change', function (ev) {
+        if (ev && ev.detail && ev.detail.silentCloud) return;
+        if (!state.user || !getSyncPrefs().history) return;
+        if (historySyncTimer) window.clearTimeout(historySyncTimer);
+        historySyncTimer = window.setTimeout(function () {
+            historySyncTimer = 0;
+            pushSyncState();
+        }, 4000);
+    });
+
     window.MlmzyAuth = {
         getUser: function () { return state.user; },
+        getSyncPrefs: getSyncPrefs,
+        setSyncPrefs: function (next) { return pushSyncState(next); },
+        pullSyncState: pullSyncState,
+        pushSyncState: pushSyncState,
         isLoaded: function () { return state.loaded; },
         refresh: refresh,
         setUser: setUser,

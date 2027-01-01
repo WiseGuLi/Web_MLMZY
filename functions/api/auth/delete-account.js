@@ -68,6 +68,7 @@ export async function onRequestPost(context) {
         await db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(uid).run().catch(() => {});
         await db.prepare('DELETE FROM user_ai_chats WHERE user_id = ?').bind(uid).run().catch(() => {});
         await db.prepare('DELETE FROM user_collections WHERE user_id = ?').bind(uid).run().catch(() => {});
+        await db.prepare('DELETE FROM user_sync_state WHERE user_id = ?').bind(uid).run().catch(() => {});
         await db.prepare('DELETE FROM user_settings WHERE user_id = ?').bind(uid).run().catch(() => {});
         await db.prepare('DELETE FROM user_security WHERE user_id = ?').bind(uid).run().catch(() => {});
         await db.prepare('DELETE FROM email_codes WHERE email = ?').bind(email).run().catch(() => {});

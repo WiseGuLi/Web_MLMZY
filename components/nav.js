@@ -1944,3 +1944,30 @@ var closeNavDetailsAnimated = null;
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 按需加载「最近浏览」与「本地配置导入/导出」独立模块 */
+(function () {
+    'use strict';
+    if (!document.getElementById('mlmzy-history-script')) {
+        var hs = document.createElement('script');
+        hs.id = 'mlmzy-history-script';
+        hs.src = '/components/history.js?v=1';
+        hs.defer = true;
+        (document.head || document.documentElement).appendChild(hs);
+    }
+    if (!document.getElementById('mlmzy-profile-io-script')) {
+        var ps = document.createElement('script');
+        ps.id = 'mlmzy-profile-io-script';
+        ps.src = '/components/profile-io.js?v=1';
+        ps.defer = true;
+        (document.head || document.documentElement).appendChild(ps);
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-profile-io-open]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        if (window.MlmzyProfileIO && typeof window.MlmzyProfileIO.openModal === 'function') {
+            window.MlmzyProfileIO.openModal();
+        }
+    });
+})();

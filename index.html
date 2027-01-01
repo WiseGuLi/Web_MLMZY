@@ -332,6 +332,50 @@
             filter: brightness(1.48) saturate(1.12);
         }
 
+        /* 临时新年烟花彩蛋按钮（节后可直接整段删除） */
+        .hero-firework-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 11px;
+            border: 1px solid rgba(158, 20, 20, 0.34);
+            border-radius: 999px;
+            background: rgba(250, 204, 21, 0.14);
+            color: var(--red);
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .hero-firework-btn:hover,
+        .hero-firework-btn:focus-visible {
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .hero-firework-btn:active {
+            transform: scale(0.95);
+        }
+
+        html[data-theme="dark"] .hero-firework-btn {
+            background: rgba(250, 204, 21, 0.12);
+            border-color: rgba(250, 204, 21, 0.4);
+            color: #fde047;
+        }
+
+        html[data-theme="dark"] .hero-firework-btn:hover,
+        html[data-theme="dark"] .hero-firework-btn:focus-visible {
+            background: var(--red-fill);
+            border-color: var(--red-fill);
+            color: var(--on-red);
+        }
+
         .hero-title {
             margin-top: 14px;
             display: flex;
@@ -2096,6 +2140,10 @@
                             <img class="hero-kicker-emblem" src="/pictures/Hammer_and_sickle_red_on_transparent.svg" alt="" width="18" height="18" aria-hidden="true" />
                             <span>理论学习 · 思想武装 · 实践斗争</span>
                         </p>
+                        <!-- 临时新年烟花彩蛋（节后可直接删除） -->
+                        <button class="hero-firework-btn" id="newYearFireworkBtn" type="button" title="新年彩蛋：点击放烟花" aria-label="新年彩蛋：点击放烟花">
+                            <span aria-hidden="true">🎆</span><span>放烟花</span>
+                        </button>
                     </div>
                     <h1 class="hero-title">
                         <button class="hero-brand-icon is-anim-playing" id="heroBrandIcon" type="button" aria-label="马列毛主义学习站">
@@ -2816,6 +2864,17 @@
                     quotePrimary.textContent = '“' + quote.text + '”';
                     sourcePrimary.textContent = '—— ' + quote.source;
                     syncQuoteFavBtn(quote);
+                    if (window.MlmzyHistory && quote && quote.text) {
+                        var qClean = String(quote.text).replace(/\s+/g, ' ').trim();
+                        window.MlmzyHistory.record({
+                            id: 'quote::' + qClean.slice(0, 160),
+                            type: 'quote',
+                            title: quote.source || '学习箴言',
+                            author: quote.source || '',
+                            excerpt: qClean,
+                            meta: '学习箴言'
+                        });
+                    }
                     fitQuoteText();
                 }
 
@@ -3274,6 +3333,157 @@
                     card.addEventListener('pointercancel', function () { reset(card); });
                 });
             });
+        })();
+    </script>
+    <!-- 临时新年烟花彩蛋脚本（节后可直接整段删除） -->
+    <script>
+        (function () {
+            'use strict';
+            var btn = document.getElementById('newYearFireworkBtn');
+            if (!btn) return;
+
+            var COLORS = ['#ef4444', '#facc15', '#fb923c', '#fde047', '#f43f5e', '#fff7ed', '#f59e0b'];
+            var canvas = null;
+            var ctx = null;
+            var rafId = 0;
+            var rockets = [];
+            var particles = [];
+
+            function resizeCanvas() {
+                if (!canvas) return;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                canvas.style.width = window.innerWidth + 'px';
+                canvas.style.height = window.innerHeight + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function ensureCanvas() {
+                if (canvas) return;
+                canvas = document.createElement('canvas');
+                canvas.setAttribute('aria-hidden', 'true');
+                canvas.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;';
+                document.body.appendChild(canvas);
+                ctx = canvas.getContext('2d');
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            function cleanupCanvas() {
+                if (rafId) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+                if (canvas) {
+                    window.removeEventListener('resize', resizeCanvas);
+                    canvas.remove();
+                    canvas = null;
+                    ctx = null;
+                }
+            }
+
+            function explode(x, y, baseColor) {
+                var count = particles.length > 360 ? 28 : 52;
+                for (var i = 0; i < count; i++) {
+                    var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                    var speed = 1.8 + Math.random() * 4.4;
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.014 + Math.random() * 0.014,
+                        size: 1.8 + Math.random() * 2.2,
+                        color: Math.random() < 0.7 ? baseColor : COLORS[Math.floor(Math.random() * COLORS.length)]
+                    });
+                }
+            }
+
+            function launchSalvo() {
+                ensureCanvas();
+                var w = window.innerWidth;
+                var h = window.innerHeight;
+                var count = w < 640 ? 3 : 5;
+                for (var i = 0; i < count; i++) {
+                    var sx = w * (0.15 + Math.random() * 0.7);
+                    var ty = h * (0.16 + Math.random() * 0.34);
+                    var delay = i * 6;
+                    rockets.push({
+                        x: sx,
+                        y: h + 10,
+                        vx: (Math.random() - 0.5) * 1.6,
+                        vy: -(8.5 + Math.random() * 3.2),
+                        targetY: ty,
+                        delay: delay,
+                        color: COLORS[Math.floor(Math.random() * COLORS.length)]
+                    });
+                }
+                if (!rafId) rafId = window.requestAnimationFrame(tick);
+            }
+
+            function tick() {
+                if (!ctx || !canvas) return;
+                var w = window.innerWidth;
+                var h = window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+
+                for (var i = rockets.length - 1; i >= 0; i--) {
+                    var r = rockets[i];
+                    if (r.delay > 0) {
+                        r.delay -= 1;
+                        continue;
+                    }
+                    r.x += r.vx;
+                    r.y += r.vy;
+                    r.vy += 0.12;
+
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
+                    ctx.fillStyle = r.color;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(r.x, r.y);
+                    ctx.lineTo(r.x - r.vx * 3, r.y - r.vy * 3);
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    if (r.y <= r.targetY || r.vy >= -0.8) {
+                        explode(r.x, r.y, r.color);
+                        rockets.splice(i, 1);
+                    }
+                }
+
+                for (var j = particles.length - 1; j >= 0; j--) {
+                    var p = particles[j];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.985;
+                    p.vy = p.vy * 0.985 + 0.065;
+                    p.alpha -= p.decay;
+                    if (p.alpha <= 0) {
+                        particles.splice(j, 1);
+                        continue;
+                    }
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+
+                if (rockets.length || particles.length) {
+                    rafId = window.requestAnimationFrame(tick);
+                } else {
+                    cleanupCanvas();
+                }
+            }
+
+            btn.addEventListener('click', launchSalvo);
         })();
     </script>
     <script src="/components/nav.js?v=161"></script>

@@ -108,7 +108,13 @@
     }
 
     function isLoggedIn() {
-        return Boolean(window.MlmzyAuth && typeof window.MlmzyAuth.getUser === 'function' && window.MlmzyAuth.getUser());
+        if (!window.MlmzyAuth || typeof window.MlmzyAuth.getUser !== 'function' || !window.MlmzyAuth.getUser()) {
+            return false;
+        }
+        if (typeof window.MlmzyAuth.getSyncPrefs === 'function' && !window.MlmzyAuth.getSyncPrefs().collections) {
+            return false;
+        }
+        return true;
     }
 
     function getCurrentUid() {

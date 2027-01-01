@@ -824,6 +824,41 @@
                 <div class="acct-status" id="acctDevicesStatus" role="status" aria-live="polite" hidden></div>
             </section>
 
+            <!-- 5.5 云同步分项开关与本地数据备份 -->
+            <section class="acct-card">
+                <div class="acct-card-head">
+                    <h2 class="acct-card-title">云同步分项设置与本地备份</h2>
+                    <div class="acct-btn-row">
+                        <a class="acct-btn" href="/account/history/">查看最近浏览 →</a>
+                        <button class="acct-btn" type="button" id="acctOpenProfileIoBtn">本地导入 / 导出</button>
+                    </div>
+                </div>
+                <p class="acct-card-desc">自由决定账号登录时哪些内容参与云端同步（关闭某项后，该项仅保存在本机浏览器，不上传云端）。</p>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                        <input type="checkbox" id="syncPrefSettings" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                        <span><strong>外观与阅读偏好</strong>（深浅色、字体、顶底栏、语言、文章字号行距与文库视图）</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                        <input type="checkbox" id="syncPrefCollections" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                        <span><strong>我的收藏</strong>（文章、文库书目与学习箴言跨设备云同步）</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                        <input type="checkbox" id="syncPrefAiChats" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                        <span><strong>AI 对话记录</strong>（近 14 天文字记录，绝不上传 API Key）</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
+                        <input type="checkbox" id="syncPrefHistory" checked style="width:18px;height:18px;accent-color:var(--red);" />
+                        <span><strong>最近浏览历史</strong>（近 50 条文章、文库与箴言足迹）</span>
+                    </label>
+                </div>
+                <div class="acct-btn-row">
+                    <button class="acct-btn is-primary" type="button" id="acctSaveSyncPrefsBtn">保存开关并立即同步</button>
+                    <button class="acct-btn" type="button" id="acctPullCloudSettingsBtn">从云端拉取外观偏好</button>
+                </div>
+                <div class="acct-status" id="acctSyncPrefsStatus" role="status" aria-live="polite" hidden></div>
+            </section>
+
             <!-- 6. AI 对话云同步（近 14 天） -->
             <section class="acct-card">
                 <div class="acct-card-head">
@@ -1127,6 +1162,19 @@
                     loadedSubPanels = true;
                     loadDevices(auth);
                     loadCloudAiInfo(auth);
+                    if (typeof auth.pullSyncState === 'function') {
+                        auth.pullSyncState().then(function (data) {
+                            var p = (data && data.prefs) || auth.getSyncPrefs();
+                            var elS = document.getElementById('syncPrefSettings');
+                            var elC = document.getElementById('syncPrefCollections');
+                            var elA = document.getElementById('syncPrefAiChats');
+                            var elH = document.getElementById('syncPrefHistory');
+                            if (elS) elS.checked = p.settings !== false;
+                            if (elC) elC.checked = p.collections !== false;
+                            if (elA) elA.checked = p.aiChats !== false;
+                            if (elH) elH.checked = p.history !== false;
+                        });
+                    }
                 }
             }
 
@@ -1163,6 +1211,56 @@
                 document.getElementById('acctOpenLogin').addEventListener('click', function () { auth.openModal('login'); });
                 document.getElementById('acctOpenRegister').addEventListener('click', function () { auth.openModal('register'); });
                 logoutBtn.addEventListener('click', function () { auth.confirmLogout(); });
+
+                var openPioBtn = document.getElementById('acctOpenProfileIoBtn');
+                if (openPioBtn) {
+                    openPioBtn.addEventListener('click', function () {
+                        if (window.MlmzyProfileIO) window.MlmzyProfileIO.openModal();
+                    });
+                }
+
+                var saveSyncBtn = document.getElementById('acctSaveSyncPrefsBtn');
+                var pullSettingsBtn = document.getElementById('acctPullCloudSettingsBtn');
+                var syncPrefsStatus = document.getElementById('acctSyncPrefsStatus');
+                if (saveSyncBtn) {
+                    saveSyncBtn.addEventListener('click', function () {
+                        var nextPrefs = {
+                            settings: Boolean(document.getElementById('syncPrefSettings').checked),
+                            collections: Boolean(document.getElementById('syncPrefCollections').checked),
+                            aiChats: Boolean(document.getElementById('syncPrefAiChats').checked),
+                            history: Boolean(document.getElementById('syncPrefHistory').checked)
+                        };
+                        saveSyncBtn.disabled = true;
+                        setStatus(syncPrefsStatus, true, '正在保存云同步设置并同步数据…');
+                        auth.setSyncPrefs(nextPrefs).then(function (res) {
+                            if (!res || !res.ok || !res.data || !res.data.ok) {
+                                setStatus(syncPrefsStatus, false, (res && res.data && res.data.error) || '保存失败，请稍后再试。');
+                                return;
+                            }
+                            setStatus(syncPrefsStatus, true, '云同步开关已保存，所选数据已同步至云端！');
+                        }).catch(function () {
+                            setStatus(syncPrefsStatus, false, '网络异常，保存失败。');
+                        }).finally(function () {
+                            saveSyncBtn.disabled = false;
+                        });
+                    });
+                }
+                if (pullSettingsBtn) {
+                    pullSettingsBtn.addEventListener('click', function () {
+                        pullSettingsBtn.disabled = true;
+                        auth.pullSyncState().then(function (data) {
+                            if (!data || !data.settings || !Object.keys(data.settings).length) {
+                                setStatus(syncPrefsStatus, false, '云端暂未保存外观与阅读偏好，可先点击“保存开关并立即同步”。');
+                                return;
+                            }
+                            if (window.MlmzyProfileIO) window.MlmzyProfileIO.applySettings(data.settings);
+                            setStatus(syncPrefsStatus, true, '已从云端拉取外观与阅读偏好，正在刷新应用…');
+                            window.setTimeout(function () { window.location.reload(); }, 500);
+                        }).finally(function () {
+                            pullSettingsBtn.disabled = false;
+                        });
+                    });
+                }
 
                 // 头像上传与恢复（原生 label[for="acctAvatarFile"] 直接触发系统相册，兼容手机浏览器）
                 pickBtn.addEventListener('click', function () {

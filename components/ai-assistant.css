@@ -817,6 +817,107 @@ html[data-theme="dark"] .mlmzy-ai-ball.is-text-mode {
     font-weight: 600;
 }
 
+/* ===== AI 完整 Markdown（表格 / 嵌套列表 / 标题 / 分割线 / KaTeX 数学公式） ===== */
+.ai-bubble h1,
+.ai-bubble h2,
+.ai-bubble h3,
+.ai-bubble h4,
+.ai-bubble h5,
+.ai-bubble h6 {
+    margin: 12px 0 6px;
+    font-family: var(--serif, serif);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink, #1d1b19);
+}
+
+.ai-bubble h1 { font-size: 19px; }
+.ai-bubble h2 { font-size: 18px; }
+.ai-bubble h3 { font-size: 16.5px; }
+.ai-bubble h4,
+.ai-bubble h5,
+.ai-bubble h6 { font-size: 15.5px; }
+
+.ai-bubble ul,
+.ai-bubble ol {
+    margin: 6px 0 8px;
+    padding-left: 1.45em;
+}
+
+.ai-bubble li {
+    margin: 3px 0;
+    line-height: 1.68;
+}
+
+.ai-bubble li > ul,
+.ai-bubble li > ol {
+    margin: 4px 0;
+}
+
+.ai-bubble hr {
+    border: 0;
+    border-top: 1px solid var(--line, #ddd7cc);
+    margin: 12px 0;
+}
+
+.ai-bubble blockquote {
+    margin: 8px 0;
+    padding: 6px 12px;
+    border-left: 3px solid var(--red, #9e1414);
+    border-radius: 0 4px 4px 0;
+    background: var(--paper-deep, #f1efe9);
+    color: var(--ink-soft, #302d2a);
+}
+
+.ai-table-wrap {
+    width: 100%;
+    margin: 10px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--line, #ddd7cc);
+    border-radius: 6px;
+}
+
+.ai-bubble table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.55;
+    background: var(--card, #fffefb);
+}
+
+.ai-bubble th,
+.ai-bubble td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line, #ddd7cc);
+    border-right: 1px solid var(--line, #ddd7cc);
+    text-align: left;
+    vertical-align: top;
+}
+
+.ai-bubble th:last-child,
+.ai-bubble td:last-child {
+    border-right: 0;
+}
+
+.ai-bubble tr:last-child td {
+    border-bottom: 0;
+}
+
+.ai-bubble th {
+    background: var(--paper-deep, #f1efe9);
+    color: var(--ink, #1d1b19);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ai-bubble .katex-display {
+    margin: 10px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px;
+}
+
 .ai-reasoning {
     margin-bottom: 8px;
     padding: 6px 10px;
