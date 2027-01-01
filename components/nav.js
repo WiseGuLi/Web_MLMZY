@@ -1929,7 +1929,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=8';
+    s.src = '/components/auth.js?v=9';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();

@@ -836,25 +836,25 @@
                 <p class="acct-card-desc">自由决定账号登录时哪些内容参与云端同步（关闭某项后，该项仅保存在本机浏览器，不上传云端）。</p>
                 <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
                     <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
-                        <input type="checkbox" id="syncPrefSettings" checked style="width:18px;height:18px;accent-color:var(--red);" />
-                        <span><strong>外观与阅读偏好</strong>（深浅色、字体、顶底栏、语言、文章字号行距与文库视图）</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
                         <input type="checkbox" id="syncPrefCollections" checked style="width:18px;height:18px;accent-color:var(--red);" />
                         <span><strong>我的收藏</strong>（文章、文库书目与学习箴言跨设备云同步）</span>
                     </label>
                     <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
                         <input type="checkbox" id="syncPrefAiChats" checked style="width:18px;height:18px;accent-color:var(--red);" />
-                        <span><strong>AI 对话记录</strong>（近 14 天文字记录，绝不上传 API Key）</span>
+                        <span><strong>AI 对话记录</strong>（近 14 天文字记录）</span>
                     </label>
                     <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;">
                         <input type="checkbox" id="syncPrefHistory" checked style="width:18px;height:18px;accent-color:var(--red);" />
                         <span><strong>最近浏览历史</strong>（近 50 条文章、文库与箴言足迹）</span>
                     </label>
+                    <label style="display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--paper);">
+                        <input type="checkbox" id="syncPrefAiConfig" style="width:18px;height:18px;margin-top:3px;accent-color:var(--red);flex-shrink:0;" />
+                        <span><strong>AI 设置与 API Key 云同步（默认关闭）</strong><br /><span style="font-size:14px;color:var(--muted);">开启后将使用 AES-256-GCM 加密保存您的 AI 平台配置与 API Key，方便在其他设备一键导入；关闭时将立即清除云端加密密钥。</span></span>
+                    </label>
                 </div>
                 <div class="acct-btn-row">
                     <button class="acct-btn is-primary" type="button" id="acctSaveSyncPrefsBtn">保存开关并立即同步</button>
-                    <button class="acct-btn" type="button" id="acctPullCloudSettingsBtn">从云端拉取外观偏好</button>
+                    <button class="acct-btn" type="button" id="acctImportCloudAiBtn">从云端导入 AI 设置与密钥</button>
                 </div>
                 <div class="acct-status" id="acctSyncPrefsStatus" role="status" aria-live="polite" hidden></div>
             </section>
@@ -1165,14 +1165,14 @@
                     if (typeof auth.pullSyncState === 'function') {
                         auth.pullSyncState().then(function (data) {
                             var p = (data && data.prefs) || auth.getSyncPrefs();
-                            var elS = document.getElementById('syncPrefSettings');
                             var elC = document.getElementById('syncPrefCollections');
                             var elA = document.getElementById('syncPrefAiChats');
                             var elH = document.getElementById('syncPrefHistory');
-                            if (elS) elS.checked = p.settings !== false;
+                            var elK = document.getElementById('syncPrefAiConfig');
                             if (elC) elC.checked = p.collections !== false;
                             if (elA) elA.checked = p.aiChats !== false;
                             if (elH) elH.checked = p.history !== false;
+                            if (elK) elK.checked = p.aiConfig === true;
                         });
                     }
                 }
@@ -1220,15 +1220,15 @@
                 }
 
                 var saveSyncBtn = document.getElementById('acctSaveSyncPrefsBtn');
-                var pullSettingsBtn = document.getElementById('acctPullCloudSettingsBtn');
+                var importCloudAiBtn = document.getElementById('acctImportCloudAiBtn');
                 var syncPrefsStatus = document.getElementById('acctSyncPrefsStatus');
                 if (saveSyncBtn) {
                     saveSyncBtn.addEventListener('click', function () {
                         var nextPrefs = {
-                            settings: Boolean(document.getElementById('syncPrefSettings').checked),
                             collections: Boolean(document.getElementById('syncPrefCollections').checked),
                             aiChats: Boolean(document.getElementById('syncPrefAiChats').checked),
-                            history: Boolean(document.getElementById('syncPrefHistory').checked)
+                            history: Boolean(document.getElementById('syncPrefHistory').checked),
+                            aiConfig: Boolean(document.getElementById('syncPrefAiConfig').checked)
                         };
                         saveSyncBtn.disabled = true;
                         setStatus(syncPrefsStatus, true, '正在保存云同步设置并同步数据…');
@@ -1237,7 +1237,10 @@
                                 setStatus(syncPrefsStatus, false, (res && res.data && res.data.error) || '保存失败，请稍后再试。');
                                 return;
                             }
-                            setStatus(syncPrefsStatus, true, '云同步开关已保存，所选数据已同步至云端！');
+                            var tip = nextPrefs.aiConfig
+                                ? '云同步开关已保存，AI 设置与 API Key 已加密同步至云端！'
+                                : '云同步开关已保存（云端未保存或已清除 AI 密钥）。';
+                            setStatus(syncPrefsStatus, true, tip);
                         }).catch(function () {
                             setStatus(syncPrefsStatus, false, '网络异常，保存失败。');
                         }).finally(function () {
@@ -1245,19 +1248,18 @@
                         });
                     });
                 }
-                if (pullSettingsBtn) {
-                    pullSettingsBtn.addEventListener('click', function () {
-                        pullSettingsBtn.disabled = true;
-                        auth.pullSyncState().then(function (data) {
-                            if (!data || !data.settings || !Object.keys(data.settings).length) {
-                                setStatus(syncPrefsStatus, false, '云端暂未保存外观与阅读偏好，可先点击“保存开关并立即同步”。');
+                if (importCloudAiBtn) {
+                    importCloudAiBtn.addEventListener('click', function () {
+                        importCloudAiBtn.disabled = true;
+                        auth.importCloudAiConfig().then(function (res) {
+                            if (!res || !res.ok) {
+                                setStatus(syncPrefsStatus, false, (res && res.error) || '云端暂未保存 AI 设置与密钥，请先在原设备开启「AI 设置与 API Key 云同步」并点击保存。');
                                 return;
                             }
-                            if (window.MlmzyProfileIO) window.MlmzyProfileIO.applySettings(data.settings);
-                            setStatus(syncPrefsStatus, true, '已从云端拉取外观与阅读偏好，正在刷新应用…');
-                            window.setTimeout(function () { window.location.reload(); }, 500);
+                            setStatus(syncPrefsStatus, true, '已成功从云端导入 AI 设置与 API Key，正在刷新应用…');
+                            window.setTimeout(function () { window.location.reload(); }, 550);
                         }).finally(function () {
-                            pullSettingsBtn.disabled = false;
+                            importCloudAiBtn.disabled = false;
                         });
                     });
                 }

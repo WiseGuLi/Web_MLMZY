@@ -30,7 +30,8 @@
                     title: '文学类文库',
                     config: '/data/文库/文学类文库.csv',
                     dir: '文学类文库',
-                    useCategory: false
+                    useCategory: false,
+                    fixedCategories: ['经典文学', '当代纪实']
                 },
                 'non-zh': {
                     title: '非汉语文库',
@@ -1758,6 +1759,17 @@
                     blockedBtn.textContent = '获取';
                     blockedBtn.setAttribute('aria-label', '获取' + book.title);
                     blockedBtn.addEventListener('click', function () {
+                        if (window.MlmzyHistory && book && book.title) {
+                            var lp = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/?$/, '/') : '/library/';
+                            window.MlmzyHistory.record({
+                                id: 'book::' + lp + '::' + book.title,
+                                type: 'book',
+                                title: book.title,
+                                url: lp + '?=' + encodeURIComponent(book.title),
+                                author: book.authorDisplay || '',
+                                meta: (LIB && LIB.title) ? LIB.title : '文库'
+                            });
+                        }
                         handleSecretDownloadClick(book.title, files);
                     });
                     actions.appendChild(blockedBtn);
@@ -1769,6 +1781,19 @@
                     directLink.rel = 'noopener noreferrer';
                     directLink.textContent = '获取';
                     directLink.setAttribute('aria-label', '获取' + book.title);
+                    directLink.addEventListener('click', function () {
+                        if (window.MlmzyHistory && book && book.title) {
+                            var lp = (window.location && window.location.pathname) ? window.location.pathname.replace(/\/?$/, '/') : '/library/';
+                            window.MlmzyHistory.record({
+                                id: 'book::' + lp + '::' + book.title,
+                                type: 'book',
+                                title: book.title,
+                                url: lp + '?=' + encodeURIComponent(book.title),
+                                author: book.authorDisplay || '',
+                                meta: (LIB && LIB.title) ? LIB.title : '文库'
+                            });
+                        }
+                    });
                     actions.appendChild(directLink);
                 } else {
                     actions.appendChild(createDownloadDropdown(book, files));

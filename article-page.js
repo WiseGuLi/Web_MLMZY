@@ -736,11 +736,38 @@
         });
     }
 
+    function recordArticleVisit(category, article) {
+        if (!article || !article.title) return;
+        var payload = {
+            id: 'article::' + (category ? category.slug : '') + '::' + article.title,
+            type: 'article',
+            title: article.title,
+            url: articleHref(category, article),
+            author: article.author || '',
+            meta: (category && category.name) ? ('文章 · ' + category.name) : '理论文章'
+        };
+        if (window.MlmzyHistory && typeof window.MlmzyHistory.record === 'function') {
+            window.MlmzyHistory.record(payload);
+            return;
+        }
+        var tries = 0;
+        var t = window.setInterval(function () {
+            tries += 1;
+            if (window.MlmzyHistory && typeof window.MlmzyHistory.record === 'function') {
+                window.clearInterval(t);
+                window.MlmzyHistory.record(payload);
+            } else if (tries >= 30) {
+                window.clearInterval(t);
+            }
+        }, 200);
+    }
+
     function renderArticleLoading(category, article) {
         setDownloadStatsVisible(false);
         renderTabs(category.slug);
         setBackTarget(categoryHref(category));
         setPageTitle(article.title);
+        recordArticleVisit(category, article);
 
         view.innerHTML = renderArticleHeading(category, article) +
             '<p class="article-state is-loading" id="articleState">正在加载正文…</p>';

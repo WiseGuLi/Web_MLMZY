@@ -715,6 +715,7 @@
                     '<div class="mlmzy-auth-field">' +
                         '<label class="mlmzy-auth-label" for="mlmzyRegEmail">邮箱地址</label>' +
                         '<input class="mlmzy-auth-input" id="mlmzyRegEmail" type="email" autocomplete="email" placeholder="用于接收 6 位注册验证码" required />' +
+                        '<p class="mlmzy-auth-hint" style="margin-top:6px;padding:8px 10px;border:1px dashed rgba(158,20,20,0.35);border-radius:6px;background:rgba(158,20,20,0.06);color:var(--red,#9e1414);line-height:1.6;">安全提醒：如果对网站的安全防护不放心，请尽量不要使用国内实名邮箱（如 QQ、163 邮箱），否则若极端情况下邮箱泄露，可能导致您的现实身份信息被不怀好意的人通过非法手段获取。</p>' +
                     '</div>' +
                     '<div class="mlmzy-auth-field">' +
                         '<span class="mlmzy-auth-label">人机验证（发验证码前完成）</span>' +
@@ -1242,7 +1243,7 @@
     refresh(false);
 
     var SYNC_PREFS_KEY = 'mlmzy-cloud-sync-prefs-v1';
-    var DEFAULT_SYNC_PREFS = { settings: true, collections: true, aiChats: true, history: true };
+    var DEFAULT_SYNC_PREFS = { collections: true, aiChats: true, history: true, aiConfig: false };
 
     function getSyncPrefs() {
         try {
@@ -1250,10 +1251,10 @@
             if (!raw) return Object.assign({}, DEFAULT_SYNC_PREFS);
             var p = JSON.parse(raw);
             return {
-                settings: p && p.settings !== false,
                 collections: p && p.collections !== false,
                 aiChats: p && p.aiChats !== false,
-                history: p && p.history !== false
+                history: p && p.history !== false,
+                aiConfig: Boolean(p && p.aiConfig === true)
             };
         } catch (e) {
             return Object.assign({}, DEFAULT_SYNC_PREFS);
@@ -1262,10 +1263,10 @@
 
     function saveLocalSyncPrefs(next) {
         var clean = {
-            settings: next && next.settings !== false,
             collections: next && next.collections !== false,
             aiChats: next && next.aiChats !== false,
-            history: next && next.history !== false
+            history: next && next.history !== false,
+            aiConfig: Boolean(next && next.aiConfig === true)
         };
         try { window.localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(clean)); } catch (e) {}
         return clean;
@@ -1273,15 +1274,29 @@
 
     var historySyncTimer = 0;
 
+    function readLocalAiConfigForCloud() {
+        try {
+            var cfgRaw = window.localStorage.getItem('mlmzy-ai-config-v1');
+            var uiRaw = window.localStorage.getItem('mlmzy-ai-ui-v1');
+            return {
+                cfg: cfgRaw ? JSON.parse(cfgRaw) : null,
+                ui: uiRaw ? JSON.parse(uiRaw) : null
+            };
+        } catch (e) {
+            return null;
+        }
+    }
+
     function pushSyncState(overridePrefs) {
         if (!state.user) return Promise.resolve({ ok: false });
         var prefs = overridePrefs ? saveLocalSyncPrefs(overridePrefs) : getSyncPrefs();
         var body = { prefs: prefs };
-        if (prefs.settings && window.MlmzyProfileIO && typeof window.MlmzyProfileIO.collectSettings === 'function') {
-            body.settings = window.MlmzyProfileIO.collectSettings();
-        }
         if (prefs.history && window.MlmzyHistory && typeof window.MlmzyHistory.list === 'function') {
             body.history = window.MlmzyHistory.list().slice(0, 50);
+        }
+        if (prefs.aiConfig) {
+            var aiCfg = readLocalAiConfigForCloud();
+            if (aiCfg && (aiCfg.cfg || aiCfg.ui)) body.aiConfig = aiCfg;
         }
         return apiJson('PUT', '/api/auth/sync-state', body);
     }
@@ -1296,6 +1311,26 @@
             }
             return res.data;
         }).catch(function () { return null; });
+    }
+
+    function importCloudAiConfig() {
+        if (!state.user) return Promise.resolve({ ok: false, error: '请先登录。' });
+        return pullSyncState().then(function (data) {
+            if (!data || !data.aiConfig || (!data.aiConfig.cfg && !data.aiConfig.ui)) {
+                return { ok: false, error: '云端暂未保存 AI 设置与密钥，请先在原设备开启「AI 设置与 API Key 云同步」并保存。' };
+            }
+            try {
+                if (data.aiConfig.cfg) {
+                    window.localStorage.setItem('mlmzy-ai-config-v1', JSON.stringify(data.aiConfig.cfg));
+                }
+                if (data.aiConfig.ui) {
+                    window.localStorage.setItem('mlmzy-ai-ui-v1', JSON.stringify(data.aiConfig.ui));
+                }
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, error: '写入本机浏览器存储失败。' };
+            }
+        });
     }
 
     window.addEventListener('mlmzy:history-change', function (ev) {
@@ -1314,6 +1349,7 @@
         setSyncPrefs: function (next) { return pushSyncState(next); },
         pullSyncState: pullSyncState,
         pushSyncState: pushSyncState,
+        importCloudAiConfig: importCloudAiConfig,
         isLoaded: function () { return state.loaded; },
         refresh: refresh,
         setUser: setUser,
