@@ -6,6 +6,7 @@ import {
     DEFAULT_REMEMBER_DAYS,
     jsonResponse
 } from '../../_auth-utils.js';
+import { getEnabledOAuthProviders } from '../../_oauth-utils.js';
 
 export async function onRequestGet(context) {
     const env = context.env || {};
@@ -14,6 +15,7 @@ export async function onRequestGet(context) {
         turnstileSiteKey: String(env.TURNSTILE_SITE_KEY || '').trim(),
         rememberDaysOptions: ALLOWED_REMEMBER_DAYS,
         defaultRememberDays: DEFAULT_REMEMBER_DAYS,
-        hasAvatarStorage: Boolean(env.PRIVATE_R2)
+        hasAvatarStorage: Boolean(env.PRIVATE_R2),
+        oauthProviders: getEnabledOAuthProviders(env)
     });
 }

@@ -82,6 +82,9 @@
             cleanCfg = JSON.parse(JSON.stringify(cfg));
             if (!includeApiKeys) {
                 if (cleanCfg.apiKey) cleanCfg.apiKey = '';
+                if (cleanCfg.presetKeys && typeof cleanCfg.presetKeys === 'object') {
+                    Object.keys(cleanCfg.presetKeys).forEach(function (k) { cleanCfg.presetKeys[k] = ''; });
+                }
                 if (cleanCfg.keys && typeof cleanCfg.keys === 'object') {
                     Object.keys(cleanCfg.keys).forEach(function (k) { cleanCfg.keys[k] = ''; });
                 }

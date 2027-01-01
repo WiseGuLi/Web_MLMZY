@@ -1918,7 +1918,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-ai-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-ai-script';
-    s.src = '/components/ai-assistant.js?v=9';
+    s.src = '/components/ai-assistant.js?v=10';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -1929,7 +1929,7 @@ var closeNavDetailsAnimated = null;
     if (document.getElementById('mlmzy-auth-script')) return;
     var s = document.createElement('script');
     s.id = 'mlmzy-auth-script';
-    s.src = '/components/auth.js?v=9';
+    s.src = '/components/auth.js?v=11';
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -1958,7 +1958,7 @@ var closeNavDetailsAnimated = null;
     if (!document.getElementById('mlmzy-profile-io-script')) {
         var ps = document.createElement('script');
         ps.id = 'mlmzy-profile-io-script';
-        ps.src = '/components/profile-io.js?v=1';
+        ps.src = '/components/profile-io.js?v=2';
         ps.defer = true;
         (document.head || document.documentElement).appendChild(ps);
     }

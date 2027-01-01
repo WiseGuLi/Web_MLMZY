@@ -104,6 +104,13 @@ export async function onRequestPost(context) {
             return jsonResponse({ ok: false, error: '用户名/邮箱或密码不正确。' }, 401);
         }
 
+        if (row.password_hash === 'oauth_nopass' || !row.password_salt) {
+            return jsonResponse(
+                { ok: false, error: '该账号目前仅使用第三方登录，请点击下方对应第三方按钮登录，或在账号中心绑定邮箱并设置密码。' },
+                401
+            );
+        }
+
         const valid = await verifyPassword(password, row.password_salt, row.password_hash);
         if (!valid) {
             await recordFailure();

@@ -13,6 +13,7 @@ import {
     normalizeRememberDays,
     signSessionToken
 } from '../../_auth-utils.js';
+import { getUserOAuthLinks } from '../../_oauth-utils.js';
 
 export async function onRequestGet(context) {
     const auth = await getAuthenticatedUser(context);
@@ -60,12 +61,17 @@ export async function onRequestGet(context) {
         } catch {}
     }
 
+    const oauthLinks = context.env && context.env.USERS_DB
+        ? await getUserOAuthLinks(context.env.USERS_DB, Number(auth.row.id))
+        : [];
+
     return jsonResponse(
         {
             ok: true,
             loggedIn: true,
             user: formatPublicUser(auth.row, days, {
-                usernameChangedAt: auth.security ? auth.security.usernameChangedAt : ''
+                usernameChangedAt: auth.security ? auth.security.usernameChangedAt : '',
+                oauthLinks
             })
         },
         200,

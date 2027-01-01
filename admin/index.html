@@ -857,7 +857,7 @@
                 }
                 return apiFetch('GET', '/api/admin/feedback?status=' + encodeURIComponent(currentStatus))
                     .then(function (res) {
-                        if (res.status === 401) {
+                        if (res.status === 401 || res.status === 429) {
                             showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
                             return false;
                         }
@@ -885,7 +885,7 @@
                 var payload = { id: id, reply: reply };
                 if (status) payload.status = status;
                 return apiFetch('PATCH', '/api/admin/feedback', payload).then(function (res) {
-                    if (res.status === 401) {
+                    if (res.status === 401 || res.status === 429) {
                         showLoggedOut('登录已失效，请重新输入密码。');
                         return;
                     }
@@ -901,7 +901,7 @@
 
             function deleteItem(id) {
                 return apiFetch('DELETE', '/api/admin/feedback', { id: id }).then(function (res) {
-                    if (res.status === 401) {
+                    if (res.status === 401 || res.status === 429) {
                         showLoggedOut('登录已失效，请重新输入密码。');
                         return;
                     }
@@ -1012,7 +1012,7 @@
                 }
                 return apiFetch('GET', '/api/admin/collect?status=' + encodeURIComponent(currentCollectStatus))
                     .then(function (res) {
-                        if (res.status === 401) {
+                        if (res.status === 401 || res.status === 429) {
                             showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
                             return false;
                         }
@@ -1040,7 +1040,7 @@
 
             function updateCollectItem(id, status) {
                 return apiFetch('PATCH', '/api/admin/collect', { id: id, status: status }).then(function (res) {
-                    if (res.status === 401) {
+                    if (res.status === 401 || res.status === 429) {
                         showLoggedOut('登录已失效，请重新输入密码。');
                         return;
                     }
@@ -1197,7 +1197,7 @@
                 var url = '/api/admin/users?status=' + encodeURIComponent(currentUserStatus);
                 if (q) url += '&q=' + encodeURIComponent(q);
                 return apiFetch('GET', url).then(function (res) {
-                    if (res.status === 401) {
+                    if (res.status === 401 || res.status === 429) {
                         showLoggedOut((res.data && res.data.error) || '密码不正确或已失效。');
                         return false;
                     }
@@ -1224,7 +1224,7 @@
 
             function updateUserAdmin(id, action) {
                 return apiFetch('PATCH', '/api/admin/users', { id: id, action: action }).then(function (res) {
-                    if (res.status === 401) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
+                    if (res.status === 401 || res.status === 429) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
                     if (!res.ok || !res.data || !res.data.ok) {
                         showToast(false, (res.data && res.data.error) || '操作失败。');
                         return;
@@ -1238,7 +1238,7 @@
 
             function deleteUserAdmin(id) {
                 return apiFetch('DELETE', '/api/admin/users', { id: id }).then(function (res) {
-                    if (res.status === 401) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
+                    if (res.status === 401 || res.status === 429) { showLoggedOut('登录已失效，请重新输入密码。'); return; }
                     if (!res.ok || !res.data || !res.data.ok) {
                         showToast(false, (res.data && res.data.error) || '删除失败。');
                         return;

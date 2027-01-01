@@ -1,10 +1,11 @@
 // Cloudflare Pages Function: GET / PATCH / DELETE /api/admin/users
 // 站长后台用户管理接口（需 X-Admin-Password 鉴权）
 
-import { assertSameOrigin, authorizeAdmin, jsonResponse, revokeAllSessions } from '../../_auth-utils.js';
+import { assertSameOrigin, jsonResponse, revokeAllSessions } from '../../_auth-utils.js';
+import { authorizeAdminGuarded } from './_admin-guard.js';
 
 export async function onRequestGet(context) {
-    const auth = authorizeAdmin(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.USERS_DB;
@@ -97,7 +98,7 @@ export async function onRequestPatch(context) {
     const originCheck = assertSameOrigin(context.request);
     if (!originCheck.ok) return originCheck.response;
 
-    const auth = authorizeAdmin(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.USERS_DB;
@@ -161,7 +162,7 @@ export async function onRequestDelete(context) {
     const originCheck = assertSameOrigin(context.request);
     if (!originCheck.ok) return originCheck.response;
 
-    const auth = authorizeAdmin(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.USERS_DB;

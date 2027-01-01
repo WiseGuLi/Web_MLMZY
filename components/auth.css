@@ -595,6 +595,92 @@ html[data-theme="dark"] .mlmzy-auth-msg.is-ok {
     border-bottom-color: var(--red, #9e1414);
 }
 
+.mlmzy-oauth-sec {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line, #e2ddd2);
+}
+
+.mlmzy-oauth-sec[hidden] {
+    display: none;
+}
+
+.mlmzy-oauth-title {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted, #68625b);
+}
+
+.mlmzy-oauth-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mlmzy-oauth-btn {
+    flex: 1 1 120px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid var(--line, #e2ddd2);
+    border-radius: 6px;
+    background: var(--paper, #faf9f5);
+    color: var(--ink, #1d1b19);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.mlmzy-oauth-btn:hover,
+.mlmzy-oauth-btn:focus-visible {
+    border-color: var(--red, #9e1414);
+    color: var(--red, #9e1414);
+    outline: none;
+}
+
+.mlmzy-oauth-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.mlmzy-oauth-ask {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px dashed rgba(158, 20, 20, 0.35);
+    border-radius: 6px;
+    background: rgba(158, 20, 20, 0.04);
+}
+
+.mlmzy-oauth-ask[hidden] {
+    display: none;
+}
+
+.mlmzy-oauth-ask-text {
+    margin: 0 0 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft, #302d2a);
+}
+
+.mlmzy-oauth-ask-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mlmzy-oauth-ask-actions .mlmzy-auth-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    font-size: 14px;
+}
+
 @media (max-width: 480px) {
     .mlmzy-auth-dialog {
         padding: 18px 16px 16px;

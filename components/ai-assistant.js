@@ -515,6 +515,8 @@
         preset: 'deepseek',
         baseUrl: PRESETS.deepseek.baseUrl,
         apiKey: '',
+        presetKeys: {},
+        presetModels: {},
         model: PRESETS.deepseek.defaultModel,
         contextTurns: 5, // 默认 5 轮，支持 3～10 轮
         selectionAsk: false,
@@ -523,6 +525,14 @@
         systemPrompt: ''
     };
     var cfg = Object.assign({}, defaultCfg, readJson(STORAGE_CFG, {}));
+    if (!cfg.presetKeys || typeof cfg.presetKeys !== 'object') cfg.presetKeys = {};
+    if (!cfg.presetModels || typeof cfg.presetModels !== 'object') cfg.presetModels = {};
+    if (cfg.apiKey && !cfg.presetKeys[cfg.preset]) {
+        cfg.presetKeys[cfg.preset] = cfg.apiKey;
+    } else if (!cfg.apiKey && cfg.presetKeys[cfg.preset]) {
+        cfg.apiKey = cfg.presetKeys[cfg.preset];
+    }
+    var lastFormPreset = PRESETS[cfg.preset] ? cfg.preset : 'custom';
     cfg.contextTurns = Math.max(3, Math.min(10, parseInt(cfg.contextTurns, 10) || 5));
 
     var stats = Object.assign({
@@ -597,14 +607,45 @@
         if (el) el.textContent = text;
     }
 
+    var cloudChatsDirty = false;
+    var AI_CLOUD_PUSH_DEBOUNCE_MS = 15000; // 15 秒合并防抖 + 离页兜底，减少 D1 写入额度消耗
+
     function scheduleCloudPush() {
         if (!isAuthLoggedIn()) return;
+        cloudChatsDirty = true;
         if (cloudPushTimer) window.clearTimeout(cloudPushTimer);
         cloudPushTimer = window.setTimeout(function () {
             cloudPushTimer = 0;
-            pushCloudChats(false);
-        }, 1600);
+            if (cloudChatsDirty) pushCloudChats(false);
+        }, AI_CLOUD_PUSH_DEBOUNCE_MS);
     }
+
+    function flushCloudChatsOnLeave() {
+        if (!cloudChatsDirty || !isAiCloudSyncEnabled() || cloudSyncing) return;
+        cloudChatsDirty = false;
+        if (cloudPushTimer) {
+            window.clearTimeout(cloudPushTimer);
+            cloudPushTimer = 0;
+        }
+        var cutoff = Date.now() - CLOUD_RETENTION_MS;
+        var payloadChats = sessions.filter(function (s) {
+            return s && Array.isArray(s.messages) && s.messages.length > 0 && ((s.updatedAt || s.createdAt || 0) >= cutoff);
+        });
+        try {
+            fetch('/api/auth/ai-chats', {
+                method: 'PUT',
+                credentials: 'same-origin',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chats: payloadChats })
+            }).catch(function () {});
+        } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushCloudChatsOnLeave();
+    });
+    window.addEventListener('pagehide', flushCloudChatsOnLeave);
 
     function isAiCloudSyncEnabled() {
         if (!isAuthLoggedIn()) return false;
@@ -616,6 +657,7 @@
 
     function pushCloudChats(manual) {
         if (!isAiCloudSyncEnabled() || cloudSyncing) return Promise.resolve();
+        cloudChatsDirty = false;
         var cutoff = Date.now() - CLOUD_RETENTION_MS;
         var payloadChats = sessions.filter(function (s) {
             return s && Array.isArray(s.messages) && s.messages.length > 0 && ((s.updatedAt || s.createdAt || 0) >= cutoff);
@@ -1318,7 +1360,8 @@
         if (urlField) urlField.hidden = presetKey !== 'custom';
         if (overwriteFields) {
             if (urlInput && presetKey !== 'custom') urlInput.value = p.baseUrl;
-            if (modelInput && p.defaultModel) modelInput.value = p.defaultModel;
+            var savedModel = cfg.presetModels && cfg.presetModels[presetKey];
+            if (modelInput) modelInput.value = savedModel || p.defaultModel || '';
         }
         renderModelChips(presetKey, modelInput ? modelInput.value : p.defaultModel);
     }
@@ -1355,8 +1398,11 @@
     }
 
     function syncSettingsForm() {
-        $('aiPresetSelect').value = PRESETS[cfg.preset] ? cfg.preset : 'custom';
-        $('aiApiKeyInput').value = cfg.apiKey || '';
+        var activePreset = PRESETS[cfg.preset] ? cfg.preset : 'custom';
+        lastFormPreset = activePreset;
+        $('aiPresetSelect').value = activePreset;
+        var activeKey = (cfg.presetKeys && cfg.presetKeys[activePreset]) || cfg.apiKey || '';
+        $('aiApiKeyInput').value = activeKey;
         $('aiBaseUrlInput').value = cfg.baseUrl || '';
         $('aiModelInput').value = cfg.model || '';
         $('aiContextTurns').value = String(cfg.contextTurns || 5);
@@ -1374,10 +1420,14 @@
         var p = getPreset(preset);
         cfg.preset = preset;
         cfg.apiKey = ($('aiApiKeyInput').value || '').trim();
+        if (!cfg.presetKeys || typeof cfg.presetKeys !== 'object') cfg.presetKeys = {};
+        if (!cfg.presetModels || typeof cfg.presetModels !== 'object') cfg.presetModels = {};
+        cfg.presetKeys[preset] = cfg.apiKey;
         cfg.baseUrl = preset === 'custom'
             ? ($('aiBaseUrlInput').value || '').trim().replace(/\/+$/, '')
             : p.baseUrl;
         cfg.model = ($('aiModelInput').value || '').trim() || p.defaultModel;
+        cfg.presetModels[preset] = cfg.model;
         cfg.contextTurns = Math.max(3, Math.min(10, parseInt($('aiContextTurns').value, 10) || 5));
         cfg.ballStyle = $('aiBallStyleSelect').value === 'text' ? 'text' : 'icon';
         cfg.selectionAsk = Boolean($('aiSelSwitch').checked);
@@ -2065,7 +2115,16 @@
         });
 
         $('aiPresetSelect').addEventListener('change', function () {
-            updatePresetMeta(this.value, true);
+            if (!cfg.presetKeys || typeof cfg.presetKeys !== 'object') cfg.presetKeys = {};
+            if (!cfg.presetModels || typeof cfg.presetModels !== 'object') cfg.presetModels = {};
+            if (lastFormPreset) {
+                cfg.presetKeys[lastFormPreset] = ($('aiApiKeyInput').value || '').trim();
+                cfg.presetModels[lastFormPreset] = ($('aiModelInput').value || '').trim();
+            }
+            var nextPreset = this.value || 'deepseek';
+            lastFormPreset = nextPreset;
+            $('aiApiKeyInput').value = cfg.presetKeys[nextPreset] || '';
+            updatePresetMeta(nextPreset, true);
         });
 
         $('aiModelInput').addEventListener('input', function () {

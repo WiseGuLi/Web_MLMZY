@@ -560,10 +560,18 @@ export function buildClearSessionCookie(isHttps) {
 export function formatPublicUser(row, rememberDays = DEFAULT_REMEMBER_DAYS, extra = {}) {
     const hasAvatar = Boolean(row && row.avatar_key);
     const avatarVer = Number((row && row.avatar_ver) || 0);
+    const rawEmail = String((row && row.email) || '');
+    const isPlaceholder = rawEmail.toLowerCase().startsWith('oauth:');
+    const hasPassword = row && Object.prototype.hasOwnProperty.call(row, 'password_hash')
+        ? Boolean(row.password_hash && row.password_hash !== 'oauth_nopass')
+        : !isPlaceholder;
     return {
         id: Number(row.id),
         username: String(row.username || ''),
-        email: String(row.email || ''),
+        email: isPlaceholder ? '' : rawEmail,
+        hasEmail: !isPlaceholder && Boolean(rawEmail),
+        hasPassword,
+        oauthLinks: Array.isArray(extra.oauthLinks) ? extra.oauthLinks : [],
         hasAvatar,
         avatarVer,
         avatarUrl: hasAvatar ? `/api/auth/avatar?v=${avatarVer}` : '',
@@ -594,7 +602,7 @@ export async function getAuthenticatedUser(context) {
     try {
         const row = await db
             .prepare(
-                'SELECT id, username, email, avatar_key, avatar_ver, role, status, created_at, last_login_at FROM users WHERE id = ?'
+                'SELECT id, username, email, password_hash, avatar_key, avatar_ver, role, status, created_at, last_login_at FROM users WHERE id = ?'
             )
             .bind(payload.uid)
             .first();

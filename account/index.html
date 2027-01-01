@@ -810,6 +810,45 @@
                 </form>
             </section>
 
+            <!-- 4.5 登录方式与第三方账号绑定 -->
+            <section class="acct-card" id="acctLoginMethodsCard">
+                <h2 class="acct-card-title">登录方式与第三方绑定</h2>
+                <p class="acct-card-desc">邮箱登录与第三方账号（Microsoft / GitHub / Google）可随时自由绑定或解绑；为防止账号锁死，系统要求至少保留 1 种登录方式。</p>
+                <ul class="acct-device-list" id="acctLoginMethodList"></ul>
+                <div class="acct-status" id="acctOAuthBindStatus" role="status" aria-live="polite" hidden></div>
+
+                <!-- 零邮箱用户首次绑定邮箱并设置密码表单 -->
+                <form id="acctBindEmailForm" novalidate hidden style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctBindEmailInput">要绑定的邮箱地址</label>
+                        <input class="acct-input" id="acctBindEmailInput" type="email" autocomplete="email" placeholder="建议使用匿名或独立邮箱" required />
+                    </div>
+                    <div class="acct-field">
+                        <span class="acct-label">人机验证（发验证码前完成）</span>
+                        <div class="acct-turnstile-slot" id="acctBindEmailTurnstile"></div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctBindEmailCode">邮箱验证码</label>
+                        <div class="acct-input-row">
+                            <input class="acct-input" id="acctBindEmailCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位数字验证码" required />
+                            <button class="acct-inline-btn" id="acctSendBindEmailCodeBtn" type="button">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="acct-field">
+                        <label class="acct-label" for="acctBindEmailPass">同时设置登录密码</label>
+                        <div class="acct-pass-wrap">
+                            <input class="acct-input" id="acctBindEmailPass" type="password" maxlength="20" autocomplete="new-password" placeholder="8～20 位，须含数字及字母或符号" required />
+                            <button class="acct-eye-btn" type="button" data-acct-eye="acctBindEmailPass" aria-label="显示密码" title="显示密码"></button>
+                        </div>
+                    </div>
+                    <div class="acct-btn-row">
+                        <button class="acct-btn is-primary" id="acctBindEmailSubmitBtn" type="submit">确认绑定邮箱</button>
+                        <button class="acct-btn" id="acctBindEmailCancelBtn" type="button">取消</button>
+                    </div>
+                    <div class="acct-status" id="acctBindEmailStatus" role="status" aria-live="polite" hidden></div>
+                </form>
+            </section>
+
             <!-- 5. 登录设备管理 -->
             <section class="acct-card">
                 <div class="acct-card-head">
@@ -1141,8 +1180,9 @@
 
                 auth.renderAvatarInto(profileAvatar, user);
                 usernameEl.textContent = user.username || '';
-                emailEl.textContent = user.email || '';
+                emailEl.textContent = user.hasEmail ? (user.email || '') : '未绑定邮箱（零邮箱隐私模式）';
                 userIdEl.textContent = '#' + user.id;
+                renderLoginMethods(user, auth);
                 createdAtEl.textContent = String(user.createdAt || '').slice(0, 16) || '-';
                 lastLoginEl.textContent = String(user.lastLoginAt || '').slice(0, 16) || '-';
                 rememberDaysEl.textContent = (user.rememberDays || 30) + ' 天';
@@ -1176,6 +1216,130 @@
                         });
                     }
                 }
+            }
+
+            var bindEmailTurnstileId = null;
+            var bindEmailTurnstileToken = '';
+
+            function renderLoginMethods(user, auth) {
+                var listEl = document.getElementById('acctLoginMethodList');
+                var stEl = document.getElementById('acctOAuthBindStatus');
+                var bindForm = document.getElementById('acctBindEmailForm');
+                if (!listEl || !user) return;
+
+                var links = Array.isArray(user.oauthLinks) ? user.oauthLinks : [];
+                var linkMap = Object.create(null);
+                links.forEach(function (l) { if (l && l.provider) linkMap[l.provider] = l; });
+                var hasEmail = Boolean(user.hasEmail);
+                var totalMethods = (hasEmail ? 1 : 0) + links.length;
+
+                auth.fetchConfig().then(function (cfg) {
+                    var enabled = (cfg && cfg.oauthProviders) || {};
+                    listEl.innerHTML = '';
+
+                    // 1. 邮箱登录项
+                    var emailLi = document.createElement('li');
+                    emailLi.className = 'acct-device-item' + (hasEmail ? ' is-current' : '');
+                    var emailMain = document.createElement('div');
+                    emailMain.className = 'acct-device-main';
+                    emailMain.innerHTML = '<div class="acct-device-name"><span>邮箱 + 密码登录</span>' +
+                        (hasEmail ? '<span class="acct-device-badge">已绑定</span>' : '') +
+                        '</div><div class="acct-device-meta" data-no-i18n>' +
+                        (hasEmail ? String(user.email || '') : '当前未绑定邮箱（零邮箱隐私模式）') + '</div>';
+                    emailLi.appendChild(emailMain);
+
+                    if (hasEmail) {
+                        var unbindEmailBtn = document.createElement('button');
+                        unbindEmailBtn.type = 'button';
+                        unbindEmailBtn.className = 'acct-btn is-danger';
+                        unbindEmailBtn.textContent = '解绑邮箱';
+                        unbindEmailBtn.disabled = totalMethods <= 1;
+                        if (totalMethods <= 1) unbindEmailBtn.title = '请先绑定至少一个第三方账号后再解绑邮箱';
+                        unbindEmailBtn.addEventListener('click', function () {
+                            if (!window.confirm('确定解绑邮箱吗？解绑后将清除本站保存的邮箱与登录密码，恢复为零邮箱模式（仅通过已绑定的第三方账号登录）。')) return;
+                            unbindEmailBtn.disabled = true;
+                            auth.unbindOAuth('email').then(function (r) {
+                                if (!r.ok || !r.data || !r.data.ok) {
+                                    setStatus(stEl, false, (r.data && r.data.error) || '解绑失败。');
+                                    return;
+                                }
+                                setStatus(stEl, true, '已解绑邮箱并清除本地保存的邮箱记录。');
+                                renderPage(r.data.user, auth);
+                            }).finally(function () { unbindEmailBtn.disabled = false; });
+                        });
+                        emailLi.appendChild(unbindEmailBtn);
+                        if (bindForm) bindForm.hidden = true;
+                    } else {
+                        var openBindBtn = document.createElement('button');
+                        openBindBtn.type = 'button';
+                        openBindBtn.className = 'acct-btn is-primary';
+                        openBindBtn.textContent = '绑定邮箱';
+                        openBindBtn.addEventListener('click', function () {
+                            if (!bindForm) return;
+                            bindForm.hidden = !bindForm.hidden;
+                            if (!bindForm.hidden) {
+                                mountTurnstileIn(
+                                    auth,
+                                    document.getElementById('acctBindEmailTurnstile'),
+                                    function (t) { bindEmailTurnstileToken = t; },
+                                    function (wid) { bindEmailTurnstileId = wid; }
+                                );
+                            }
+                        });
+                        emailLi.appendChild(openBindBtn);
+                    }
+                    listEl.appendChild(emailLi);
+
+                    // 2. 三家第三方登录项（已启用或已绑定的才展示）
+                    var providers = [
+                        { id: 'microsoft', name: 'Microsoft（微软账号）' },
+                        { id: 'github', name: 'GitHub 账号' },
+                        { id: 'google', name: 'Google 账号' }
+                    ];
+                    providers.forEach(function (p) {
+                        var linked = linkMap[p.id];
+                        if (!enabled[p.id] && !linked) return;
+                        var li = document.createElement('li');
+                        li.className = 'acct-device-item' + (linked ? ' is-current' : '');
+                        var main = document.createElement('div');
+                        main.className = 'acct-device-main';
+                        main.innerHTML = '<div class="acct-device-name"><span>' + p.name + '</span>' +
+                            (linked ? '<span class="acct-device-badge">已绑定</span>' : '') +
+                            '</div><div class="acct-device-meta">' +
+                            (linked ? ('已绑定于 ' + String(linked.createdAt || '').slice(0, 16) + '（零邮箱关联）') : '未绑定 · 绑定后可一键登录，不存储对方邮箱') +
+                            '</div>';
+                        li.appendChild(main);
+
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        if (linked) {
+                            btn.className = 'acct-btn is-danger';
+                            btn.textContent = '解绑';
+                            btn.disabled = totalMethods <= 1;
+                            if (totalMethods <= 1) btn.title = '至少需保留 1 种登录方式，无法解绑';
+                            btn.addEventListener('click', function () {
+                                if (!window.confirm('确定解绑 ' + p.name + ' 吗？')) return;
+                                btn.disabled = true;
+                                auth.unbindOAuth(p.id).then(function (r) {
+                                    if (!r.ok || !r.data || !r.data.ok) {
+                                        setStatus(stEl, false, (r.data && r.data.error) || '解绑失败。');
+                                        return;
+                                    }
+                                    setStatus(stEl, true, '已解绑 ' + p.name + '。');
+                                    renderPage(r.data.user, auth);
+                                }).finally(function () { btn.disabled = false; });
+                            });
+                        } else {
+                            btn.className = 'acct-btn';
+                            btn.textContent = '立即绑定';
+                            btn.addEventListener('click', function () {
+                                auth.startOAuthBind(p.id, '/account/');
+                            });
+                        }
+                        li.appendChild(btn);
+                        listEl.appendChild(li);
+                    });
+                });
             }
 
             function waitForAuth(cb) {
@@ -1260,6 +1424,92 @@
                             window.setTimeout(function () { window.location.reload(); }, 550);
                         }).finally(function () {
                             importCloudAiBtn.disabled = false;
+                        });
+                    });
+                }
+
+                var bindEmailForm = document.getElementById('acctBindEmailForm');
+                var bindEmailCancelBtn = document.getElementById('acctBindEmailCancelBtn');
+                var sendBindCodeBtn = document.getElementById('acctSendBindEmailCodeBtn');
+                var bindEmailStatus = document.getElementById('acctBindEmailStatus');
+                if (bindEmailCancelBtn && bindEmailForm) {
+                    bindEmailCancelBtn.addEventListener('click', function () { bindEmailForm.hidden = true; });
+                }
+                if (sendBindCodeBtn) {
+                    sendBindCodeBtn.addEventListener('click', function () {
+                        var emailVal = (document.getElementById('acctBindEmailInput').value || '').trim();
+                        if (!emailVal) { setStatus(bindEmailStatus, false, '请先输入邮箱地址。'); return; }
+                        if (!bindEmailTurnstileToken) { setStatus(bindEmailStatus, false, '请先完成人机验证。'); return; }
+                        sendBindCodeBtn.disabled = true;
+                        sendBindCodeBtn.textContent = '发送中…';
+                        setStatus(bindEmailStatus, false, '');
+                        auth.apiJson('POST', '/api/auth/send-code', {
+                            email: emailVal,
+                            purpose: 'change_email',
+                            turnstileToken: bindEmailTurnstileToken
+                        }).then(function (res) {
+                            if (!res.ok || !res.data || !res.data.ok) {
+                                setStatus(bindEmailStatus, false, (res.data && res.data.error) || '发送验证码失败。');
+                                sendBindCodeBtn.disabled = false;
+                                sendBindCodeBtn.textContent = '获取验证码';
+                                if (bindEmailTurnstileId !== null && window.turnstile) {
+                                    try { window.turnstile.reset(bindEmailTurnstileId); } catch (e) {}
+                                    bindEmailTurnstileToken = '';
+                                }
+                                return;
+                            }
+                            setStatus(bindEmailStatus, true, '验证码已发送，请查收邮箱（10 分钟内有效）。');
+                            var sec = Number(res.data.cooldownSeconds || 60);
+                            var t = setInterval(function () {
+                                sec -= 1;
+                                if (sec <= 0) {
+                                    clearInterval(t);
+                                    sendBindCodeBtn.disabled = false;
+                                    sendBindCodeBtn.textContent = '获取验证码';
+                                } else {
+                                    sendBindCodeBtn.textContent = sec + ' 秒后重试';
+                                }
+                            }, 1000);
+                        }).catch(function () {
+                            setStatus(bindEmailStatus, false, '网络异常，请稍后重试。');
+                            sendBindCodeBtn.disabled = false;
+                            sendBindCodeBtn.textContent = '获取验证码';
+                        });
+                    });
+                }
+                if (bindEmailForm) {
+                    bindEmailForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var emailVal = (document.getElementById('acctBindEmailInput').value || '').trim();
+                        var codeVal = (document.getElementById('acctBindEmailCode').value || '').trim();
+                        var passVal = document.getElementById('acctBindEmailPass').value || '';
+                        var submitBtn = document.getElementById('acctBindEmailSubmitBtn');
+                        if (!emailVal || !/^\d{6}$/.test(codeVal) || !passVal) {
+                            setStatus(bindEmailStatus, false, '请完整填写邮箱、6 位验证码与登录密码。');
+                            return;
+                        }
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = '正在绑定…';
+                        setStatus(bindEmailStatus, false, '');
+                        auth.apiJson('POST', '/api/auth/bind-email', {
+                            email: emailVal,
+                            code: codeVal,
+                            password: passVal
+                        }).then(function (res) {
+                            if (!res.ok || !res.data || !res.data.ok) {
+                                setStatus(bindEmailStatus, false, (res.data && res.data.error) || '绑定邮箱失败。');
+                                return;
+                            }
+                            auth.setUser(res.data.user, true);
+                            bindEmailForm.reset();
+                            bindEmailForm.hidden = true;
+                            setStatus(document.getElementById('acctOAuthBindStatus'), true, '邮箱绑定与密码设置成功！');
+                            renderPage(res.data.user, auth);
+                        }).catch(function () {
+                            setStatus(bindEmailStatus, false, '网络异常，请稍后重试。');
+                        }).finally(function () {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = '确认绑定邮箱';
                         });
                     });
                 }
