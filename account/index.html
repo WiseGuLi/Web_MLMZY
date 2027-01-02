@@ -174,16 +174,16 @@
             .acct-sidebar {
                 position: static;
                 flex-direction: row;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                padding: 6px;
+                flex-wrap: wrap;
+                padding: 8px;
                 gap: 6px;
             }
 
             .acct-nav-item {
                 width: auto;
+                flex: 0 1 auto;
                 white-space: nowrap;
-                padding: 7px 13px;
+                padding: 7px 12px;
                 min-height: 38px;
                 font-size: 14px;
             }
@@ -832,7 +832,7 @@
                 <div class="acct-nav-sep" role="separator"></div>
                 <button class="acct-nav-item is-danger-nav" type="button" data-acct-pane="danger">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>注销账号</span>
+                    <span>危险操作</span>
                 </button>
             </nav>
 
@@ -1095,40 +1095,39 @@
                     </section>
                 </div>
 
-                <!-- 分区 6：危险操作 -->
+                <!-- 分区 6：危险操作（直接常驻展开） -->
                 <div class="acct-pane" data-acct-pane-body="danger" hidden>
                     <section class="acct-card acct-card--danger">
-                        <details class="acct-danger-details" id="acctDeleteDetails" open>
-                            <summary>
-                                <span>危险操作：永久注销账号</span>
-                                <span style="font-size:14px;font-weight:500;">请谨慎操作</span>
-                            </summary>
-                            <div class="acct-danger-body">
-                                <p class="acct-card-desc" style="color:var(--red);">警告：注销账号操作不可逆！确认后将永久删除您的账号、私有头像、全部登录会话与云端记录，且无法找回。</p>
-                                <form id="acctDeleteForm" novalidate>
-                                    <div class="acct-field">
-                                        <label class="acct-label" for="acctDelPass">当前密码</label>
-                                        <div class="acct-pass-wrap">
-                                            <input class="acct-input" id="acctDelPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" required />
-                                            <button class="acct-eye-btn" type="button" data-acct-eye="acctDelPass" aria-label="显示密码" title="显示密码"></button>
-                                        </div>
-                                    </div>
-                                    <div class="acct-field">
-                                        <span class="acct-label">人机验证（向当前绑定邮箱发验证码）</span>
-                                        <div class="acct-turnstile-slot" id="acctDelTurnstile"></div>
-                                    </div>
-                                    <div class="acct-field">
-                                        <label class="acct-label" for="acctDelCode">邮箱注销验证码</label>
-                                        <div class="acct-input-row">
-                                            <input class="acct-input" id="acctDelCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入发送到您当前邮箱的 6 位验证码" required />
-                                            <button class="acct-inline-btn" id="acctSendDelCodeBtn" type="button">发送注销验证码</button>
-                                        </div>
-                                    </div>
-                                    <button class="acct-btn is-danger" id="acctDeleteBtn" type="submit">永久注销此账号</button>
-                                    <div class="acct-status" id="acctDeleteStatus" role="status" aria-live="polite" hidden></div>
-                                </form>
+                        <div class="acct-card-head">
+                            <h2 class="acct-card-title" style="color:var(--red);">危险操作：永久注销账号</h2>
+                        </div>
+                        <p class="acct-card-desc" style="color:var(--red);">警告：注销账号操作不可逆！确认后将永久删除您的账号、私有头像、第三方关联、全部登录会话与云端记录，且无法找回。</p>
+                        <form id="acctDeleteForm" novalidate>
+                            <div class="acct-field" id="acctDelPassField">
+                                <label class="acct-label" for="acctDelPass">当前密码</label>
+                                <div class="acct-pass-wrap">
+                                    <input class="acct-input" id="acctDelPass" type="password" autocomplete="current-password" placeholder="请输入当前登录密码" />
+                                    <button class="acct-eye-btn" type="button" data-acct-eye="acctDelPass" aria-label="显示密码" title="显示密码"></button>
+                                </div>
                             </div>
-                        </details>
+                            <div class="acct-field" id="acctDelUsernameField" hidden>
+                                <label class="acct-label" for="acctDelConfirmUser">输入当前用户名以确认注销（第三方登录无需密码）</label>
+                                <input class="acct-input" id="acctDelConfirmUser" type="text" autocomplete="off" placeholder="请输入您当前的用户名" />
+                            </div>
+                            <div class="acct-field">
+                                <span class="acct-label" id="acctDelTurnstileLabel">人机验证（向当前绑定邮箱发验证码）</span>
+                                <div class="acct-turnstile-slot" id="acctDelTurnstile"></div>
+                            </div>
+                            <div class="acct-field" id="acctDelCodeField">
+                                <label class="acct-label" for="acctDelCode">邮箱注销验证码</label>
+                                <div class="acct-input-row">
+                                    <input class="acct-input" id="acctDelCode" type="text" inputmode="numeric" maxlength="6" placeholder="输入发送到您当前邮箱的 6 位验证码" />
+                                    <button class="acct-inline-btn" id="acctSendDelCodeBtn" type="button">发送注销验证码</button>
+                                </div>
+                            </div>
+                            <button class="acct-btn is-danger" id="acctDeleteBtn" type="submit">永久注销此账号</button>
+                            <div class="acct-status" id="acctDeleteStatus" role="status" aria-live="polite" hidden></div>
+                        </form>
                     </section>
                 </div>
             </div>
@@ -1365,6 +1364,21 @@
                 if (emailPassCtrl) emailPassCtrl.hidden = !user.hasEmail;
                 if (noEmailHint) noEmailHint.hidden = Boolean(user.hasEmail);
 
+                // 注销表单按账号类型自动切换：零邮箱/无密码第三方账号免密码与邮箱验证码
+                var isOAuthOnly = !user.hasEmail || !user.hasPassword;
+                var delPassField = document.getElementById('acctDelPassField');
+                var delCodeField = document.getElementById('acctDelCodeField');
+                var delUserField = document.getElementById('acctDelUsernameField');
+                var delTsLabel = document.getElementById('acctDelTurnstileLabel');
+                if (delPassField) delPassField.hidden = isOAuthOnly;
+                if (delCodeField) delCodeField.hidden = isOAuthOnly;
+                if (delUserField) delUserField.hidden = !isOAuthOnly;
+                if (delTsLabel) {
+                    delTsLabel.textContent = isOAuthOnly
+                        ? '人机验证（无需密码与邮箱验证码）'
+                        : '人机验证（向当前绑定邮箱发验证码）';
+                }
+
                 renderLoginMethods(user, auth);
                 createdAtEl.textContent = String(user.createdAt || '').slice(0, 16) || '-';
                 lastLoginEl.textContent = String(user.lastLoginAt || '').slice(0, 16) || '-';
@@ -1461,11 +1475,12 @@
                             if (!bindForm) return;
                             bindForm.hidden = !bindForm.hidden;
                             if (!bindForm.hidden) {
-                                mountTurnstileIn(
+                                mountSlotTurnstile(
                                     auth,
                                     document.getElementById('acctBindEmailTurnstile'),
-                                    function (t) { bindEmailTurnstileToken = t; },
-                                    function (wid) { bindEmailTurnstileId = wid; }
+                                    bindEmailTurnstileId,
+                                    function (wid) { bindEmailTurnstileId = wid; },
+                                    function (t) { bindEmailTurnstileToken = t; }
                                 );
                             }
                         });
@@ -1542,12 +1557,13 @@
                 if (updateHash && window.history && typeof window.history.replaceState === 'function') {
                     window.history.replaceState(null, '', '#' + target);
                 }
-                if (target === 'danger' && window.MlmzyAuth && !delTsId) {
-                    mountTurnstileIn(
+                if (target === 'danger' && window.MlmzyAuth && delTsId === null) {
+                    mountSlotTurnstile(
                         window.MlmzyAuth,
                         document.getElementById('acctDelTurnstile'),
-                        function (t) { delTsToken = t; },
-                        function (wid) { delTsId = wid; }
+                        delTsId,
+                        function (wid) { delTsId = wid; },
+                        function (t) { delTsToken = t; }
                     );
                 }
             }
@@ -1992,22 +2008,18 @@
                     }).finally(function () { btn.disabled = false; });
                 });
 
-                // 危险操作：注销账号（展开时才加载 Turnstile）
-                var delDetails = document.getElementById('acctDeleteDetails');
-                delDetails.addEventListener('toggle', function () {
-                    if (delDetails.open && delTsId === null) {
-                        mountSlotTurnstile(
-                            auth,
-                            document.getElementById('acctDelTurnstile'),
-                            delTsId,
-                            function (id) { delTsId = id; },
-                            function (tok) { delTsToken = tok; }
-                        );
-                    }
-                });
-
+                // 危险操作：注销账号（支持邮箱密码验证 / 零邮箱第三方免密码用户名验证）
                 var sendDelCodeBtn = document.getElementById('acctSendDelCodeBtn');
                 var delStatus = document.getElementById('acctDeleteStatus');
+                if (window.location.hash === '#danger' && delTsId === null) {
+                    mountSlotTurnstile(
+                        auth,
+                        document.getElementById('acctDelTurnstile'),
+                        delTsId,
+                        function (id) { delTsId = id; },
+                        function (tok) { delTsToken = tok; }
+                    );
+                }
                 sendDelCodeBtn.addEventListener('click', function () {
                     if (!delTsToken) { setStatus(delStatus, false, '请先完成上方人机验证。'); return; }
                     sendDelCodeBtn.disabled = true;
@@ -2037,17 +2049,29 @@
 
                 document.getElementById('acctDeleteForm').addEventListener('submit', function (e) {
                     e.preventDefault();
-                    var curPass = document.getElementById('acctDelPass').value || '';
-                    var code = (document.getElementById('acctDelCode').value || '').trim();
+                    var curUser = auth.getUser();
+                    var isOAuthOnly = !curUser || !curUser.hasEmail || !curUser.hasPassword;
                     var btn = document.getElementById('acctDeleteBtn');
-                    if (!curPass || !code) { setStatus(delStatus, false, '请输入当前密码和 6 位注销验证码。'); return; }
+                    var payload = {};
+                    if (isOAuthOnly) {
+                        var confirmUser = (document.getElementById('acctDelConfirmUser').value || '').trim();
+                        if (!confirmUser) { setStatus(delStatus, false, '请输入当前用户名以确认注销。'); return; }
+                        if (!delTsToken) { setStatus(delStatus, false, '请先完成上方人机验证。'); return; }
+                        payload = { confirmUsername: confirmUser, turnstileToken: delTsToken };
+                    } else {
+                        var curPass = document.getElementById('acctDelPass').value || '';
+                        var code = (document.getElementById('acctDelCode').value || '').trim();
+                        if (!curPass || !code) { setStatus(delStatus, false, '请输入当前密码和 6 位注销验证码。'); return; }
+                        payload = { currentPassword: curPass, code: code };
+                    }
                     if (!window.confirm('最后确认：确定永久注销当前账号吗？账号、头像和云端记录将被彻底删除且不可恢复！')) return;
                     btn.disabled = true;
                     btn.textContent = '正在注销…';
-                    auth.apiJson('POST', '/api/auth/delete-account', {
-                        currentPassword: curPass,
-                        code: code
-                    }).then(function (res) {
+                    auth.apiJson('POST', '/api/auth/delete-account', payload).then(function (res) {
+                        if (isOAuthOnly) {
+                            delTsToken = '';
+                            if (delTsId !== null && window.turnstile) { try { window.turnstile.reset(delTsId); } catch (err) {} }
+                        }
                         if (!res.ok || !res.data || !res.data.ok) {
                             setStatus(delStatus, false, (res.data && res.data.error) || '注销账号失败。');
                             return;
