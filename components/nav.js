@@ -1843,5 +1843,27 @@ var closeNavDetailsAnimated = null;
         }
     });
 
+    function shouldOpenTermsFromUrl() {
+        try {
+            var sp = new URLSearchParams(window.location.search || '');
+            if (sp.has('terms') || sp.has('privacy')) return true;
+            var h = String(window.location.hash || '').toLowerCase();
+            return h === '#terms' || h === '#privacy';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function maybeOpenTermsFromUrl() {
+        if (shouldOpenTermsFromUrl()) openTermsModal();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', maybeOpenTermsFromUrl);
+    } else {
+        maybeOpenTermsFromUrl();
+    }
+    window.addEventListener('hashchange', maybeOpenTermsFromUrl);
+
     window.openTermsModal = openTermsModal;
 })();

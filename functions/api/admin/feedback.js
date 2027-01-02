@@ -4,6 +4,8 @@
 //   - FEEDBACK_DB     (D1 数据库 web_mlm_feedback)
 //   - ADMIN_PASSWORD  (Cloudflare Pages 后台配置的 Secret 密码)
 
+import { authorizeAdminGuarded } from './_admin-guard.js';
+
 const VALID_STATUSES = ['pending', 'considering', 'done', 'rejected'];
 
 function jsonResponse(payload, status) {
@@ -64,7 +66,7 @@ async function purgePublicFeedbackCache(context) {
 }
 
 export async function onRequestGet(context) {
-    const auth = authorize(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.FEEDBACK_DB;
@@ -111,7 +113,7 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPatch(context) {
-    const auth = authorize(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.FEEDBACK_DB;
@@ -157,7 +159,7 @@ export async function onRequestPatch(context) {
 }
 
 export async function onRequestDelete(context) {
-    const auth = authorize(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.FEEDBACK_DB;

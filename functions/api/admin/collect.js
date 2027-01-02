@@ -4,6 +4,8 @@
 //   - COLLECT_DB      (D1 数据库 web_mlm_collect)
 //   - ADMIN_PASSWORD  (Cloudflare Pages 后台配置的 Secret 密码)
 
+import { authorizeAdminGuarded } from './_admin-guard.js';
+
 const VALID_STATUSES = ['pending', 'shown', 'hidden'];
 const PATCH_STATUSES = ['shown', 'hidden'];
 
@@ -65,7 +67,7 @@ async function purgePublicCollectCache(context) {
 }
 
 export async function onRequestGet(context) {
-    const auth = authorize(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.COLLECT_DB;
@@ -114,7 +116,7 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPatch(context) {
-    const auth = authorize(context);
+    const auth = await authorizeAdminGuarded(context);
     if (!auth.ok) return auth.response;
 
     const db = context.env && context.env.COLLECT_DB;

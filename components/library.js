@@ -30,7 +30,8 @@
                     title: '文学类文库',
                     config: '/data/文库/文学类文库.csv',
                     dir: '文学类文库',
-                    useCategory: false
+                    useCategory: false,
+                    fixedCategories: ['经典文学', '当代纪实']
                 },
                 'non-zh': {
                     title: '非汉语文库',

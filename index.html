@@ -3114,7 +3114,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=156')
+        fetch('/components/nav.html?v=157')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
@@ -3386,6 +3386,6 @@
             btn.addEventListener('click', launchSalvo);
         })();
     </script>
-    <script src="/components/nav.js?v=156"></script>
+    <script src="/components/nav.js?v=158"></script>
 </body>
 </html>
