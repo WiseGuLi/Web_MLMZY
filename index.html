@@ -2091,6 +2091,70 @@
                 transition: none;
             }
         }
+
+        /* ===== 首页四层滚动视差画卷（导师列表上方） ===== */
+        .home-parallax {
+            position: relative;
+            width: 100%;
+            height: clamp(210px, 27vw, 340px);
+            overflow: hidden;
+            border-top: 1px solid var(--line);
+            background: #2c1010;
+            isolation: isolate;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            left: -4%;
+            width: 108%;
+            top: -18%;
+            height: 136%;
+            will-change: transform;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .parallax-layer img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center bottom;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .parallax-layer--bg { z-index: 1; }
+        .parallax-layer--city { z-index: 2; }
+        .parallax-layer--people { z-index: 3; }
+        .parallax-layer--wheat { z-index: 4; }
+
+        .parallax-sparks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .home-parallax::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 22%;
+            z-index: 6;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(28, 12, 8, 0.28) 100%);
+        }
+
+        @media (max-width: 640px) {
+            .home-parallax {
+                height: 205px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2140,10 +2204,6 @@
                             <img class="hero-kicker-emblem" src="/pictures/Hammer_and_sickle_red_on_transparent.svg" alt="" width="18" height="18" aria-hidden="true" />
                             <span>理论学习 · 思想武装 · 实践斗争</span>
                         </p>
-                        <!-- 临时新年烟花彩蛋（节后可直接删除） -->
-                        <button class="hero-firework-btn" id="newYearFireworkBtn" type="button" title="新年彩蛋：点击放烟花" aria-label="新年彩蛋：点击放烟花">
-                            <span aria-hidden="true">🎆</span><span>放烟花</span>
-                        </button>
                     </div>
                     <h1 class="hero-title">
                         <button class="hero-brand-icon is-anim-playing" id="heroBrandIcon" type="button" aria-label="马列毛主义学习站">
@@ -2151,7 +2211,6 @@
                         </button>
                         <span class="hero-title-text">马列毛主义<span class="hero-title-sub">学习站</span></span>
                     </h1>
-                    <p class="hero-manifesto">理论不是少数人的装饰，而是劳动者认识世界、改造世界的武器。</p>
                     <p class="hero-lead">
                         整理马克思、恩格斯、列宁、斯大林、毛泽东经典著作与六大分类文库，汇集理论文章、国际共运编年史、革命文艺与免费多媒体资料——公益开源，零基础可读。
                     </p>
@@ -2220,6 +2279,23 @@
             </div>
         </section>
 
+        <!-- ===== 四层滚动视差测试区（替换 images/parallax/ 下 4 张图即可无缝换成专业插画） ===== -->
+        <section class="home-parallax" id="homeParallax" aria-hidden="true">
+            <div class="parallax-layer parallax-layer--bg" data-parallax-y="-28" data-parallax-x="4">
+                <img src="/images/parallax/layer-1-bg.svg?v=1" alt="" decoding="async" draggable="false" />
+            </div>
+            <div class="parallax-layer parallax-layer--city" data-parallax-y="-12" data-parallax-x="10">
+                <img src="/images/parallax/layer-2-city.svg?v=1" alt="" decoding="async" draggable="false" />
+            </div>
+            <div class="parallax-layer parallax-layer--people" data-parallax-y="10" data-parallax-x="17">
+                <img src="/images/parallax/layer-3-people.svg?v=1" alt="" decoding="async" draggable="false" />
+            </div>
+            <div class="parallax-layer parallax-layer--wheat" data-parallax-y="30" data-parallax-x="24">
+                <img src="/images/parallax/layer-4-wheat.svg?v=1" alt="" decoding="async" draggable="false" />
+            </div>
+            <canvas class="parallax-sparks" id="parallaxSparksCanvas"></canvas>
+        </section>
+
         <!-- ===== 思想谱系：五位革命导师直通栏 ===== -->
         <section class="thinkers" aria-label="思想谱系：点击进入对应导师著作">
             <div class="container thinkers-grid">
@@ -2276,14 +2352,12 @@
             </div>
         </section>
 
-        <!-- ===== 第一版：今日案头（推荐书目 3 个 + 刊登文章最新 5 个） ===== -->
+        <!-- ===== 第一版：经典推荐与最新文摘（推荐书目 3 个 + 刊登文章最新 5 个） ===== -->
         <section class="editorial-section" id="desk">
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">今日案头</span>
                         <h2>经典推荐与最新文摘</h2>
-                        <span class="section-bar-sub">实时同步文库与文章目录，开卷即读</span>
                     </div>
                     <a class="section-more" href="/navigation/">进入全站检索 →</a>
                 </div>
@@ -2299,7 +2373,6 @@
                         </ul>
                         <div class="desk-col-foot">
                             <a class="desk-foot-link" href="/library/">浏览全部经典著作 →</a>
-                            <a class="desk-foot-link" href="/library/%E5%85%A8%E9%9B%86/">全集与选集 →</a>
                         </div>
                     </div>
 
@@ -2313,21 +2386,18 @@
                         </ul>
                         <div class="desk-col-foot">
                             <a class="desk-foot-link" href="/article/">查看全部理论文章 →</a>
-                            <a class="desk-foot-link" href="/contribute/">投稿与荐文 →</a>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ===== 第二版：专题特刊与入门路线 ===== -->
+        <!-- ===== 第二版：专题与入门路线 ===== -->
         <section class="editorial-section" id="topics">
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">专题特刊</span>
-                        <h2>纪念特刊 · 历史与纲要</h2>
-                        <span class="section-bar-sub">系统脉络、木刻典藏与零基础学习坐标</span>
+                        <h2>专题</h2>
                     </div>
                     <a class="section-more" href="/tutorial/from-zero/">新手学习指南 →</a>
                 </div>
@@ -2388,9 +2458,7 @@
             <div class="container">
                 <div class="section-bar">
                     <div class="section-bar-main">
-                        <span class="section-code">革命文艺</span>
                         <h2>革命文艺副刊</h2>
-                        <span class="section-bar-sub">美术、电影、舞蹈与音乐——人民群众自己的艺术画廊</span>
                     </div>
                     <a class="section-more" href="/revolutionary-art/">进入革命文艺总览 →</a>
                 </div>
@@ -2401,7 +2469,6 @@
                             <img class="art-thumb" src="/icons/革命文艺/painting.webp" alt="革命美术画廊封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">美术</span>
                             <h3>革命美术</h3>
                             <p>木刻版画、宣传画、油画与连环画，定格人民斗争的时代群像。</p>
                             <span class="art-card-go">浏览画廊 →</span>
@@ -2413,7 +2480,6 @@
                             <img class="art-thumb" src="/icons/革命文艺/film.webp" alt="革命电影展映封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">电影</span>
                             <h3>革命电影</h3>
                             <p>中外经典革命影片与历史纪录片索引，支持站内直接预览观看。</p>
                             <span class="art-card-go">观看影片 →</span>
@@ -2425,7 +2491,6 @@
                             <img class="art-thumb" src="/icons/革命文艺/dance.webp" alt="革命舞蹈舞剧封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">舞蹈</span>
                             <h3>革命舞蹈</h3>
                             <p>革命芭蕾舞剧与民族舞经典选段，刚健昂扬的舞台史诗。</p>
                             <span class="art-card-go">欣赏舞剧 →</span>
@@ -2437,67 +2502,11 @@
                             <img class="art-thumb" src="/icons/革命文艺/music.webp" alt="革命音乐曲库封面" loading="lazy" decoding="async" />
                         </div>
                         <div class="art-card-body">
-                            <span class="art-card-num">音乐</span>
                             <h3>革命音乐</h3>
                             <p>《国际歌》、延安颂歌与中外无产阶级战歌，支持站内试听。</p>
                             <span class="art-card-go">聆听乐曲 →</span>
                         </div>
                     </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== 第四版：全站索引与公益透明桌 ===== -->
-        <section class="editorial-section" id="directory">
-            <div class="container">
-                <div class="section-bar">
-                    <div class="section-bar-main">
-                        <span class="section-code">全站直通</span>
-                        <h2>六大文库 · 资源与公益公开</h2>
-                        <span class="section-bar-sub">全站直达目录，财务、数据与源代码全程开放透明</span>
-                    </div>
-                    <a class="section-more" href="/navigation/">全站地图 →</a>
-                </div>
-
-                <div class="directory-grid">
-                    <div class="dir-box dir-box--red">
-                        <h3>六大分类文库</h3>
-                        <p class="dir-intro">免费在线阅读与多格式电子书下载，按学科与主题独立整理。</p>
-                        <ul class="dir-list">
-                            <li><a href="/library/"><span class="dir-item-name">马列毛经典文库</span><span class="dir-item-note">原著 / 全集</span></a></li>
-                            <li><a href="/library/historical/"><span class="dir-item-name">历史书籍文库</span><span class="dir-item-note">党史 / 共运史</span></a></li>
-                            <li><a href="/library/literature/"><span class="dir-item-name">文学类文库</span><span class="dir-item-note">革命文学经典</span></a></li>
-                            <li><a href="/library/mao-story/"><span class="dir-item-name">[专题] 毛泽东的故事</span><span class="dir-item-note">50周年专题书库</span></a></li>
-                            <li><a href="/library/non-zh/"><span class="dir-item-name">非汉语文库</span><span class="dir-item-note">外文原版文献</span></a></li>
-                            <li><a href="/library/other/"><span class="dir-item-name">其他文库</span><span class="dir-item-note">补充与工具书</span></a></li>
-                        </ul>
-                    </div>
-
-                    <div class="dir-box">
-                        <h3>学习与多媒体资源</h3>
-                        <p class="dir-intro">聚合视频科普、国内外资料库、新闻媒体与公民宪法法律索引。</p>
-                        <ul class="dir-list">
-                            <li><a href="/resources/websites/"><span class="dir-item-name">网站与多媒体</span><span class="dir-item-note">精选外站索引</span></a></li>
-                            <li><a href="/resources/video/"><span class="dir-item-name">站内视频</span><span class="dir-item-note">宣传片 / 科普</span></a></li>
-                            <li><a href="/resources/media/"><span class="dir-item-name">新闻媒体</span><span class="dir-item-note">资讯来源整理</span></a></li>
-                            <li><a href="/resources/database/"><span class="dir-item-name">公开资料库</span><span class="dir-item-note">档案与文献库</span></a></li>
-                            <li><a href="/resources/law/"><span class="dir-item-name">学习法律</span><span class="dir-item-note">宪法权利边界</span></a></li>
-                            <li><a href="/navigation/"><span class="dir-item-name">全站检索与导航</span><span class="dir-item-note">一站搜全库</span></a></li>
-                        </ul>
-                    </div>
-
-                    <div class="dir-box">
-                        <h3>公益 · 开源 · 透明</h3>
-                        <p class="dir-intro">非营利纯公益运行：账目、流量、源代码与全链路建站工艺完全公开。</p>
-                        <ul class="dir-list">
-                            <li><a href="/about/"><span class="dir-item-name">关于本站与招募</span><span class="dir-item-note">宗旨 / 联系我们</span></a></li>
-                            <li><a href="/investment/"><span class="dir-item-name">投入预算与账目</span><span class="dir-item-note">财务全程公开</span></a></li>
-                            <li><a href="/stats/"><span class="dir-item-name">公开访问统计</span><span class="dir-item-note">近 30 天趋势</span></a></li>
-                            <li><a href="/contribute/"><span class="dir-item-name">投稿与资源贡献</span><span class="dir-item-note">共建学习资料</span></a></li>
-                            <li><a href="/feedback/"><span class="dir-item-name">匿名反馈与建议</span><span class="dir-item-note">无需登录</span></a></li>
-                            <li><a href="/other/workflow/"><span class="dir-item-name">开源建站工艺导图</span><span class="dir-item-note">交互式架构图</span></a></li>
-                        </ul>
-                    </div>
                 </div>
             </div>
         </section>
@@ -3214,7 +3223,7 @@
 
     <!-- 加载外部顶栏与页脚 -->
     <script>
-        fetch('/components/nav.html?v=159')
+        fetch('/components/nav.html?v=160')
             .then(function (res) { if (!res.ok) throw new Error('导航栏加载失败'); return res.text(); })
             .then(function (data) { document.getElementById('nav-placeholder').innerHTML = data; })
             .catch(function (err) { console.warn('导航栏加载失败:', err); });
@@ -3337,155 +3346,150 @@
     </script>
     <!-- 临时新年烟花彩蛋脚本（节后可直接整段删除） -->
     <script>
+        /* ===== 四层滚动视差 + 星火粒子层（GPU 合成，滚出视口自动暂停省电） ===== */
         (function () {
             'use strict';
-            var btn = document.getElementById('newYearFireworkBtn');
-            if (!btn) return;
+            var stage = document.getElementById('homeParallax');
+            if (!stage) return;
 
-            var COLORS = ['#ef4444', '#facc15', '#fb923c', '#fde047', '#f43f5e', '#fff7ed', '#f59e0b'];
-            var canvas = null;
-            var ctx = null;
-            var rafId = 0;
-            var rockets = [];
-            var particles = [];
+            var layers = Array.prototype.slice.call(stage.querySelectorAll('.parallax-layer'));
+            var canvas = document.getElementById('parallaxSparksCanvas');
+            var ctx = canvas ? canvas.getContext('2d') : null;
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var inView = true;
+            var pointerX = 0;
+            var smoothPointerX = 0;
+            var scrollTicking = false;
+            var sparkRaf = 0;
+            var sparks = [];
+            var cw = 0;
+            var ch = 0;
 
-            function resizeCanvas() {
-                if (!canvas) return;
+            function applyParallax() {
+                scrollTicking = false;
+                if (reduced) return;
+                var rect = stage.getBoundingClientRect();
+                var vh = window.innerHeight || 800;
+                var halfSpan = (vh + rect.height) * 0.5 || 1;
+                var progress = ((rect.top + rect.height * 0.5) - vh * 0.5) / halfSpan;
+                if (progress < -1) progress = -1;
+                if (progress > 1) progress = 1;
+
+                layers.forEach(function (el) {
+                    var sy = parseFloat(el.getAttribute('data-parallax-y')) || 0;
+                    var sx = parseFloat(el.getAttribute('data-parallax-x')) || 0;
+                    var ty = (progress * sy).toFixed(2);
+                    var tx = (smoothPointerX * sx).toFixed(2);
+                    el.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+                });
+            }
+
+            function onScroll() {
+                if (!inView || scrollTicking) return;
+                scrollTicking = true;
+                window.requestAnimationFrame(applyParallax);
+            }
+
+            function resizeSparks() {
+                if (!canvas || !ctx) return;
+                var rect = stage.getBoundingClientRect();
                 var dpr = Math.min(window.devicePixelRatio || 1, 2);
-                canvas.width = Math.floor(window.innerWidth * dpr);
-                canvas.height = Math.floor(window.innerHeight * dpr);
-                canvas.style.width = window.innerWidth + 'px';
-                canvas.style.height = window.innerHeight + 'px';
+                cw = Math.max(1, Math.floor(rect.width));
+                ch = Math.max(1, Math.floor(rect.height));
+                canvas.width = Math.floor(cw * dpr);
+                canvas.height = Math.floor(ch * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
 
-            function ensureCanvas() {
-                if (canvas) return;
-                canvas = document.createElement('canvas');
-                canvas.setAttribute('aria-hidden', 'true');
-                canvas.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;';
-                document.body.appendChild(canvas);
-                ctx = canvas.getContext('2d');
-                resizeCanvas();
-                window.addEventListener('resize', resizeCanvas);
+            function spawnSpark(randomY) {
+                return {
+                    x: Math.random() * cw,
+                    y: randomY ? Math.random() * ch : ch + 6 + Math.random() * 24,
+                    r: 1.1 + Math.random() * 2.2,
+                    vy: -(0.35 + Math.random() * 0.85),
+                    vx: (Math.random() - 0.35) * 0.45,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.45 + Math.random() * 0.55,
+                    color: Math.random() < 0.62 ? '#ffd66b' : '#ff6b3d'
+                };
             }
 
-            function cleanupCanvas() {
-                if (rafId) {
-                    window.cancelAnimationFrame(rafId);
-                    rafId = 0;
-                }
-                if (canvas) {
-                    window.removeEventListener('resize', resizeCanvas);
-                    canvas.remove();
-                    canvas = null;
-                    ctx = null;
-                }
+            function initSparks() {
+                if (!canvas || !ctx || reduced) return;
+                resizeSparks();
+                var target = cw < 640 ? 26 : 44;
+                sparks = [];
+                for (var i = 0; i < target; i++) sparks.push(spawnSpark(true));
             }
 
-            function explode(x, y, baseColor) {
-                var count = particles.length > 360 ? 28 : 52;
-                for (var i = 0; i < count; i++) {
-                    var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-                    var speed = 1.8 + Math.random() * 4.4;
-                    particles.push({
-                        x: x,
-                        y: y,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        alpha: 1,
-                        decay: 0.014 + Math.random() * 0.014,
-                        size: 1.8 + Math.random() * 2.2,
-                        color: Math.random() < 0.7 ? baseColor : COLORS[Math.floor(Math.random() * COLORS.length)]
-                    });
+            function tickSparks() {
+                sparkRaf = 0;
+                if (!inView || !ctx || reduced) return;
+                if (Math.abs(pointerX - smoothPointerX) > 0.002) {
+                    smoothPointerX += (pointerX - smoothPointerX) * 0.08;
+                    applyParallax();
                 }
-            }
-
-            function launchSalvo() {
-                ensureCanvas();
-                var w = window.innerWidth;
-                var h = window.innerHeight;
-                var count = w < 640 ? 3 : 5;
-                for (var i = 0; i < count; i++) {
-                    var sx = w * (0.15 + Math.random() * 0.7);
-                    var ty = h * (0.16 + Math.random() * 0.34);
-                    var delay = i * 6;
-                    rockets.push({
-                        x: sx,
-                        y: h + 10,
-                        vx: (Math.random() - 0.5) * 1.6,
-                        vy: -(8.5 + Math.random() * 3.2),
-                        targetY: ty,
-                        delay: delay,
-                        color: COLORS[Math.floor(Math.random() * COLORS.length)]
-                    });
-                }
-                if (!rafId) rafId = window.requestAnimationFrame(tick);
-            }
-
-            function tick() {
-                if (!ctx || !canvas) return;
-                var w = window.innerWidth;
-                var h = window.innerHeight;
-                ctx.clearRect(0, 0, w, h);
-
-                for (var i = rockets.length - 1; i >= 0; i--) {
-                    var r = rockets[i];
-                    if (r.delay > 0) {
-                        r.delay -= 1;
+                ctx.clearRect(0, 0, cw, ch);
+                for (var i = 0; i < sparks.length; i++) {
+                    var s = sparks[i];
+                    s.phase += 0.035;
+                    s.x += s.vx + Math.sin(s.phase) * 0.32;
+                    s.y += s.vy;
+                    var fade = Math.min(1, s.y / (ch * 0.32));
+                    if (s.y < -8 || s.x < -12 || s.x > cw + 12) {
+                        sparks[i] = spawnSpark(false);
                         continue;
                     }
-                    r.x += r.vx;
-                    r.y += r.vy;
-                    r.vy += 0.12;
-
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, s.alpha * fade);
+                    ctx.fillStyle = s.color;
+                    ctx.shadowBlur = 7;
+                    ctx.shadowColor = s.color;
                     ctx.beginPath();
-                    ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
-                    ctx.fillStyle = r.color;
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                     ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.moveTo(r.x, r.y);
-                    ctx.lineTo(r.x - r.vx * 3, r.y - r.vy * 3);
-                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-
-                    if (r.y <= r.targetY || r.vy >= -0.8) {
-                        explode(r.x, r.y, r.color);
-                        rockets.splice(i, 1);
-                    }
+                    ctx.restore();
                 }
-
-                for (var j = particles.length - 1; j >= 0; j--) {
-                    var p = particles[j];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vx *= 0.985;
-                    p.vy = p.vy * 0.985 + 0.065;
-                    p.alpha -= p.decay;
-                    if (p.alpha <= 0) {
-                        particles.splice(j, 1);
-                        continue;
-                    }
-                    ctx.globalAlpha = Math.max(0, p.alpha);
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
-                    ctx.fill();
-                }
-                ctx.globalAlpha = 1;
-
-                if (rockets.length || particles.length) {
-                    rafId = window.requestAnimationFrame(tick);
-                } else {
-                    cleanupCanvas();
-                }
+                sparkRaf = window.requestAnimationFrame(tickSparks);
             }
 
-            btn.addEventListener('click', launchSalvo);
+            function startSparks() {
+                if (reduced || !ctx || sparkRaf) return;
+                sparkRaf = window.requestAnimationFrame(tickSparks);
+            }
+
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    inView = Boolean(entries[0] && entries[0].isIntersecting);
+                    if (inView) {
+                        applyParallax();
+                        startSparks();
+                    }
+                }, { rootMargin: '120px 0px' });
+                io.observe(stage);
+            }
+
+            if (!reduced && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+                stage.addEventListener('pointermove', function (e) {
+                    var rect = stage.getBoundingClientRect();
+                    pointerX = ((e.clientX - rect.left) / (rect.width || 1) - 0.5) * 2;
+                }, { passive: true });
+                stage.addEventListener('pointerleave', function () {
+                    pointerX = 0;
+                }, { passive: true });
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', function () {
+                resizeSparks();
+                applyParallax();
+            }, { passive: true });
+
+            initSparks();
+            applyParallax();
+            startSparks();
         })();
     </script>
-    <script src="/components/nav.js?v=162"></script>
+    <script src="/components/nav.js?v=163"></script>
 </body>
 </html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1010"/>
+      <stop offset="38%" stop-color="#7c1d18"/>
+      <stop offset="72%" stop-color="#c94a29"/>
+      <stop offset="100%" stop-color="#f2b866"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/>
+      <stop offset="28%" stop-color="#f7b24d" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#c83722" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#7c1d18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farMount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e1f1a" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#3c1110" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="420" fill="url(#skyGrad)"/>
+  <rect width="1600" height="420" fill="url(#sunGlow)"/>
+  <!-- 晨曦光芒射线 -->
+  <g opacity="0.16" fill="#ffe7a8">
+    <polygon points="800,320 120,0 240,0"/>
+    <polygon points="800,320 420,0 520,0"/>
+    <polygon points="800,320 680,0 770,0"/>
+    <polygon points="800,320 860,0 950,0"/>
+    <polygon points="800,320 1090,0 1200,0"/>
+    <polygon points="800,320 1360,0 1490,0"/>
+    <polygon points="800,320 0,80 0,165"/>
+    <polygon points="800,320 1600,80 1600,165"/>
+  </g>
+  <!-- 朝阳半轮 -->
+  <circle cx="800" cy="318" r="102" fill="#ffe9ad" opacity="0.78"/>
+  <circle cx="800" cy="318" r="76" fill="#fff7d6" opacity="0.88"/>
+  <!-- 远山连绵 -->
+  <path d="M0,330 Q180,255 360,295 T760,275 T1180,298 T1600,260 L1600,420 L0,420 Z" fill="url(#farMount)"/>
+  <path d="M0,355 Q240,300 490,330 T980,315 T1420,335 L1600,318 L1600,420 L0,420 Z" fill="#471311" opacity="0.72"/>
+</svg>

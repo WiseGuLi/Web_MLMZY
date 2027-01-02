@@ -175,7 +175,11 @@ export function validateEmail(raw) {
 }
 
 export function validateUsername(raw) {
-    const username = String(raw || '').trim();
+    const rawStr = String(raw || '');
+    if (/\s/.test(rawStr)) {
+        return { ok: false, error: '用户名不能包含空格。' };
+    }
+    const username = rawStr;
     if (!username) return { ok: false, error: '请输入用户名。' };
     const chars = Array.from(username);
     if (chars.length < 2 || chars.length > 16) {

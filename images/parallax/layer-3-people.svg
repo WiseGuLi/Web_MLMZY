@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="flagRed" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#d81f1f"/>
+      <stop offset="55%" stop-color="#b51414"/>
+      <stop offset="100%" stop-color="#7c0d0d"/>
+    </linearGradient>
+    <linearGradient id="peopleDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#271211"/>
+      <stop offset="100%" stop-color="#140908"/>
+    </linearGradient>
+  </defs>
+  <!-- 飘扬红旗群 -->
+  <g>
+    <!-- 主大红旗（中偏左） -->
+    <line x1="658" y1="108" x2="632" y2="330" stroke="#2c100f" stroke-width="5"/>
+    <path d="M656,112 C718,96 765,134 838,110 C820,148 832,175 846,192 C772,216 718,180 647,196 Z" fill="url(#flagRed)"/>
+    <!-- 左侧副红旗 -->
+    <line x1="418" y1="158" x2="402" y2="335" stroke="#2c100f" stroke-width="4"/>
+    <path d="M417,160 C464,148 502,176 554,158 C542,188 548,208 558,220 C504,238 462,210 411,222 Z" fill="url(#flagRed)" opacity="0.92"/>
+    <!-- 右侧副红旗 -->
+    <line x1="992" y1="142" x2="972" y2="335" stroke="#2c100f" stroke-width="4"/>
+    <path d="M990,144 C1048,128 1094,162 1158,140 C1142,174 1152,196 1164,210 C1098,232 1048,200 983,214 Z" fill="url(#flagRed)" opacity="0.94"/>
+    <!-- 远右小旗 -->
+    <line x1="1256" y1="186" x2="1244" y2="345" stroke="#2c100f" stroke-width="3.5"/>
+    <path d="M1255,188 C1292,178 1322,198 1362,186 C1352,210 1358,224 1366,232 C1324,244 1292,226 1250,234 Z" fill="url(#flagRed)" opacity="0.88"/>
+  </g>
+
+  <!-- 工人、农民、劳动人民群像剪影 -->
+  <g fill="url(#peopleDark)">
+    <!-- 底部地平线人群基座 -->
+    <path d="M0,375 Q380,350 800,362 T1600,355 L1600,420 L0,420 Z"/>
+
+    <!-- 人物 1：左侧农民（戴斗笠/草帽，肩扛农具） -->
+    <g transform="translate(295,0)">
+      <path d="M18,248 Q45,232 72,248 Z"/>
+      <circle cx="45" cy="256" r="13"/>
+      <path d="M22,276 Q45,268 68,278 L78,358 L14,358 Z"/>
+      <path d="M62,282 L94,250" stroke="#1e0d0c" stroke-width="8" stroke-linecap="round"/>
+    </g>
+
+    <!-- 人物 2：左中青年工人（举旗） -->
+    <g transform="translate(382,0)">
+      <circle cx="38" cy="246" r="14"/>
+      <path d="M16,266 Q38,258 60,268 L68,364 L10,364 Z"/>
+      <path d="M50,274 L30,224" stroke="#1e0d0c" stroke-width="9" stroke-linecap="round"/>
+    </g>
+
+    <!-- 人物 3：女劳动者（挥臂向前） -->
+    <g transform="translate(495,0)">
+      <circle cx="36" cy="254" r="13"/>
+      <path d="M14,274 Q36,266 58,274 L68,362 L6,362 Z"/>
+      <path d="M52,278 L88,244" stroke="#1e0d0c" stroke-width="8" stroke-linecap="round"/>
+    </g>
+
+    <!-- 人物 4：中央主旗手（昂首挺胸的工人，戴工帽） -->
+    <g transform="translate(598,0)">
+      <path d="M24,224 L58,224 L66,232 L22,232 Z"/>
+      <circle cx="42" cy="238" r="15"/>
+      <path d="M14,260 Q42,250 70,260 L80,368 L6,368 Z"/>
+      <path d="M58,266 L44,205" stroke="#1e0d0c" stroke-width="10" stroke-linecap="round"/>
+      <path d="M22,272 L-8,248" stroke="#1e0d0c" stroke-width="9" stroke-linecap="round"/>
+    </g>
+
+    <!-- 人物 5：中央偏右钢铁工人（手举大铁锤） -->
+    <g transform="translate(725,0)">
+      <circle cx="42" cy="240" r="15"/>
+      <path d="M15,262 Q42,252 70,262 L78,368 L8,368 Z"/>
+      <path d="M58,266 L94,216" stroke="#1e0d0c" stroke-width="10" stroke-linecap="round"/>
+      <!-- 铁锤 -->
+      <rect x="82" y="196" width="32" height="14" rx="2" transform="rotate(-24 98 203)"/>
+    </g>
+
+    <!-- 人物 6：右中农民（戴草帽、怀抱麦束） -->
+    <g transform="translate(845,0)">
+      <path d="M14,244 Q44,226 74,244 Z"/>
+      <circle cx="44" cy="252" r="14"/>
+      <path d="M18,272 Q44,264 70,274 L78,366 L12,366 Z"/>
+    </g>
+
+    <!-- 人物 7：右侧旗手与群众 -->
+    <g transform="translate(945,0)">
+      <circle cx="38" cy="246" r="14"/>
+      <path d="M14,268 Q38,258 64,268 L72,364 L8,364 Z"/>
+      <path d="M50,272 L36,214" stroke="#1e0d0c" stroke-width="9" stroke-linecap="round"/>
+    </g>
+
+    <!-- 人物 8：右群像（工程/知识分子/劳动者） -->
+    <g transform="translate(1062,0)">
+      <circle cx="34" cy="256" r="13"/>
+      <path d="M14,274 Q34,266 56,274 L62,362 L8,362 Z"/>
+    </g>
+    <g transform="translate(1152,0)">
+      <circle cx="36" cy="252" r="13.5"/>
+      <path d="M14,272 Q36,264 58,272 L66,362 L8,362 Z"/>
+      <path d="M50,278 L80,248" stroke="#1e0d0c" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1224,0)">
+      <circle cx="32" cy="260" r="12.5"/>
+      <path d="M12,278 Q32,270 52,278 L58,362 L6,362 Z"/>
+    </g>
+  </g>
+</svg>

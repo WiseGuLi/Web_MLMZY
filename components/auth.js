@@ -863,7 +863,12 @@
         var oauthCompleteSubmit = modalEl.querySelector('#mlmzyOAuthCompleteSubmit');
         oauthCompleteForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            var username = (modalEl.querySelector('#mlmzyOAuthUser').value || '').trim();
+            var usernameRaw = modalEl.querySelector('#mlmzyOAuthUser').value || '';
+            if (/\s/.test(usernameRaw)) {
+                showModalMsg(oauthCompleteMsg, false, '用户名不能包含空格。');
+                return;
+            }
+            var username = usernameRaw;
             var avWrap = modalEl.querySelector('#mlmzyOAuthAvWrap');
             var useAv = !avWrap.hidden && Boolean(modalEl.querySelector('#mlmzyOAuthUseAv').checked);
             if (!username) {
@@ -1091,12 +1096,14 @@
             e.preventDefault();
             var email = (modalEl.querySelector('#mlmzyRegEmail').value || '').trim();
             var code = (modalEl.querySelector('#mlmzyRegCode').value || '').trim();
-            var username = (modalEl.querySelector('#mlmzyRegUser').value || '').trim();
+            var usernameRaw = modalEl.querySelector('#mlmzyRegUser').value || '';
             var password = modalEl.querySelector('#mlmzyRegPass').value || '';
             var password2 = modalEl.querySelector('#mlmzyRegPass2').value || '';
 
             if (!email) { showModalMsg(regMsg, false, '请输入邮箱地址。'); return; }
             if (!/^\d{6}$/.test(code)) { showModalMsg(regMsg, false, '请输入 6 位数字邮箱验证码。'); return; }
+            if (/\s/.test(usernameRaw)) { showModalMsg(regMsg, false, '用户名不能包含空格。'); return; }
+            var username = usernameRaw;
             if (!username) { showModalMsg(regMsg, false, '请输入用户名。'); return; }
             if (password !== password2) { showModalMsg(regMsg, false, '两次输入的密码不一致，请核对。'); return; }
 

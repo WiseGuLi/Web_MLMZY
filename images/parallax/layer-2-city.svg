@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="cityFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e1815" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#220a0a" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+  <!-- 轻烟 -->
+  <g fill="#f7c89c" opacity="0.16">
+    <ellipse cx="188" cy="148" rx="44" ry="14"/>
+    <ellipse cx="222" cy="134" rx="58" ry="16"/>
+    <ellipse cx="275" cy="120" rx="68" ry="18"/>
+    <ellipse cx="1290" cy="138" rx="46" ry="14"/>
+    <ellipse cx="1335" cy="122" rx="64" ry="18"/>
+  </g>
+  <!-- 左侧大型工业齿轮 -->
+  <g transform="translate(275,265)" fill="#5d1d18" opacity="0.82">
+    <circle r="54"/>
+    <g>
+      <rect x="-8" y="-68" width="16" height="136" rx="2"/>
+      <rect x="-8" y="-68" width="16" height="136" rx="2" transform="rotate(30)"/>
+      <rect x="-8" y="-68" width="16" height="136" rx="2" transform="rotate(60)"/>
+      <rect x="-8" y="-68" width="16" height="136" rx="2" transform="rotate(90)"/>
+      <rect x="-8" y="-68" width="16" height="136" rx="2" transform="rotate(120)"/>
+      <rect x="-8" y="-68" width="16" height="136" rx="2" transform="rotate(150)"/>
+    </g>
+    <circle r="24" fill="#a83622" opacity="0.55"/>
+  </g>
+  <!-- 右侧大型工业齿轮 -->
+  <g transform="translate(1155,270)" fill="#5d1d18" opacity="0.82">
+    <circle r="48"/>
+    <g>
+      <rect x="-7" y="-60" width="14" height="120" rx="2"/>
+      <rect x="-7" y="-60" width="14" height="120" rx="2" transform="rotate(36)"/>
+      <rect x="-7" y="-60" width="14" height="120" rx="2" transform="rotate(72)"/>
+      <rect x="-7" y="-60" width="14" height="120" rx="2" transform="rotate(108)"/>
+      <rect x="-7" y="-60" width="14" height="120" rx="2" transform="rotate(144)"/>
+    </g>
+    <circle r="20" fill="#a83622" opacity="0.55"/>
+  </g>
+  <!-- 工厂锯齿厂房 + 高炉烟囱 + 城市楼群 + 塔吊剪影 -->
+  <path fill="url(#cityFill)" d="
+    M0,420 L0,315 L36,315 L36,272 L96,298 L96,272 L156,298 L156,165 L176,165 L182,298 L206,298 L210,185 L226,185 L230,298
+    L310,298 L310,250 L352,250 L352,226 L396,226 L396,282 L438,282 L438,242 L488,242 L488,288
+    L550,288 L550,208 L592,208 L592,262 L636,262 L636,232 L682,232 L682,294
+    L745,294 L745,256 L845,256 L845,294
+    L910,294 L910,225 L958,225 L958,195 L1005,195 L1005,268 L1048,268 L1048,238 L1098,238 L1098,286
+    L1195,286 L1195,260 L1264,286 L1264,155 L1284,155 L1290,286 L1335,286 L1335,258 L1405,286 L1405,258 L1475,286 L1475,232 L1545,232 L1545,292 L1600,292 L1600,420 Z"/>
+  <!-- 建筑塔吊（左中 & 右中） -->
+  <g stroke="#3d1210" stroke-width="4" fill="none">
+    <path d="M462,242 L462,145 M430,156 L558,142 M462,145 L535,144 M540,144 L540,185"/>
+    <path d="M1070,238 L1070,140 M1005,146 L1132,155 M1070,140 L1022,148 M1022,148 L1022,190"/>
+  </g>
+  <!-- 高压输电塔 -->
+  <g stroke="#3d1210" stroke-width="3" fill="none" opacity="0.88">
+    <path d="M695,295 L712,210 L729,295 M700,236 L724,236 M692,258 L732,258 M704,220 L720,220"/>
+    <path d="M872,295 L889,210 L906,295 M877,236 L901,236 M869,258 L909,258 M881,220 L897,220"/>
+    <path d="M712,236 Q800,262 889,236" stroke-width="1.6" opacity="0.65"/>
+  </g>
+</svg>

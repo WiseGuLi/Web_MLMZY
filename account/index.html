@@ -1827,7 +1827,9 @@
                     var inp = document.getElementById('acctNewUsername');
                     var btn = document.getElementById('acctChangeNameBtn');
                     var st = document.getElementById('acctChangeNameStatus');
-                    var val = (inp.value || '').trim();
+                    var rawVal = inp.value || '';
+                    if (/\s/.test(rawVal)) { setStatus(st, false, '用户名不能包含空格。'); return; }
+                    var val = rawVal;
                     if (!val) { setStatus(st, false, '请输入新用户名。'); return; }
                     btn.disabled = true;
                     btn.textContent = '保存中…';
